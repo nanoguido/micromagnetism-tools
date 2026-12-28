@@ -1,0 +1,323 @@
+"""CLI: python3 -m mmfmr {spectrum,modes,info} ...  (ver README.md)."""
+from __future__ import annotations
+
+import argparse
+import csv
+import glob
+import json
+import os
+import sys
+
+import numpy as np
+
+
+def _outdir(run_dir, out):
+    d = out or os.path.join(run_dir, "analysis")
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def _ghz_list(s):
+    return [float(x) * 1e9 for x in s.split(",") if x.strip()]
+
+
+# --------------------------------------------------------------------------- spectrum
+def cmd_spectrum(a):
+    import matplotlib
+    matplotlib.use("Agg")
+    from .io import find_file, read_table
+    from .spectrum import susceptibility, psd, find_spectrum_peaks
+    from .plot import plot_spectrum, save
+
+    tpath = a.table if a.table else find_file(a.run_dir, "table.txt")
+    tab = read_table(tpath)
+    print(f"tabla: {tpath}  ({len(tab)} filas; columnas: {', '.join(tab.names)})")
+    t = tab["t"]
+    m = tab[a.m]
+    fmin = a.fmin * 1e9 if a.fmin is not None else None
+    fmax = a.fmax * 1e9 if a.fmax is not None else None
+    tmin = a.tmin * 1e-9 if a.tmin is not None else None
+    if a.b:
+        sp = susceptibility(t, m, tab[a.b], window=a.window, pad=a.pad, rel_tol=a.rel_tol,
+                            subtract=a.subtract, t_min=tmin)
+        y = sp.quantity(a.quantity)
+        if a.quantity == "abs":   # para el ajuste se usa |χ|², que es Lorentziana
+            y = sp.quantity("abs2")
+        ylabel = {"imag": r"Im $\chi$", "real": r"Re $\chi$", "abs": r"$|\chi|^2$"}[a.quantity] \
+            + f"  ({a.m} / {a.b}, arb. u.)"
+        tag = f"chi_{a.m}_{a.b}"
+        masked = np.isnan(np.real(sp.value))
+        if masked.any():
+            ok = sp.f[~masked]
+            print(f"χ válido (|B̃| ≥ {a.rel_tol:g}·max) entre {ok.min() * 1e-9:.2f} y {ok.max() * 1e-9:.2f} GHz")
+            if fmax is None:
+                fmax = ok.max()
+    else:
+        sp = psd(t, m, window=a.window, pad=a.pad, t_min=tmin)
+        y = sp.quantity()
+        ylabel = f"PSD of δ{a.m} (arb. u.)"
+        tag = f"psd_{a.m}"
+    print(f"dt = {sp.dt:.4e} s, N = {sp.n_samples}, resolución Δf = {1 / (sp.n_samples * sp.dt) * 1e-9:.4f} GHz, "
+          f"Nyquist {0.5 / sp.dt * 1e-9:.2f} GHz{'  [remuestreado]' if sp.resampled else ''}")
+    if fmin is None:
+        fmin = 2.0 / (sp.n_samples * sp.dt)  # evita el pico de DC
+    peaks = find_spectrum_peaks(sp.f, y, fmin=fmin, fmax=fmax, rel_prominence=a.prominence,
+                                fit=not a.no_fit)
+    out = _outdir(a.run_dir, a.out)
+    # datos del espectro
+    with open(os.path.join(out, f"{tag}.csv"), "w", newline="") as fh:
+        w = csv.writer(fh)
+        if sp.kind == "chi":
+            w.writerow(["f_Hz", "re", "im"])
+            for fi, v in zip(sp.f, sp.value):
+                w.writerow([f"{fi:.6e}", f"{v.real:.6e}", f"{v.imag:.6e}"])
+        else:
+            w.writerow(["f_Hz", "psd"])
+            for fi, v in zip(sp.f, sp.value):
+                w.writerow([f"{fi:.6e}", f"{v:.6e}"])
+    # picos
+    rows = [p.to_dict() for p in peaks]
+    with open(os.path.join(out, f"peaks_{tag}.json"), "w") as fh:
+        json.dump({"table": os.path.abspath(tpath), "m": a.m, "b": a.b, "quantity": a.quantity,
+                   "window": a.window, "pad": a.pad, "dt": sp.dt, "n_samples": sp.n_samples,
+                   "peaks": rows}, fh, indent=2)
+    with open(os.path.join(out, f"peaks_{tag}.csv"), "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["f0_GHz", "fwhm_GHz", "Q", "height", "prominence", "fit_ok"])
+        for p in peaks:
+            w.writerow([f"{p.f0 * 1e-9:.5f}", f"{p.fwhm * 1e-9:.5f}", f"{p.q_factor:.2f}",
+                        f"{p.height:.4e}", f"{p.prominence:.4e}", int(p.fit_ok)])
+    fig, ax = plot_spectrum(sp.f, y, peaks, ylabel=ylabel, fmax=fmax)
+    save(fig, os.path.join(out, tag))
+    print(f"{len(peaks)} picos:")
+    for p in peaks:
+        print(f"  f0 = {p.f0 * 1e-9:8.4f} GHz   FWHM = {p.fwhm * 1e-9:7.4f} GHz   Q = {p.q_factor:6.1f}"
+              f"{'' if p.fit_ok else '   (sin ajuste)'}")
+    print(f"resultados en {out}/{tag}.*, peaks_{tag}.json/csv")
+
+
+# --------------------------------------------------------------------------- modes
+def _load_geometry(a, mesh, X, Y, Z, ground_m):
+    """Normal por celda: --normal OVF > --profile > normal*.ovf en el run > cilindro."""
+    from .io import find_file, read_ovf, read_profile
+    from .modes import normal_from_profile, cylinder_normal
+    profile = None
+    if a.profile:
+        profile = read_profile(a.profile)
+    if a.normal:
+        nrm = read_ovf(find_file(a.run_dir, a.normal))[0]
+        src = a.normal
+    elif profile is not None:
+        nrm = normal_from_profile(X, Y, Z, *profile)
+        src = f"perfil {a.profile}"
+    else:
+        p = find_file(a.run_dir, "normal*.ovf", required=False)
+        if p:
+            nrm = read_ovf(p)[0]
+            src = p
+        else:
+            nrm = cylinder_normal(X, Y)
+            src = "cilindro (sin normal.ovf ni perfil)"
+            print("AVISO: usando normal de cilindro; pase --normal o --profile para tubos curvos")
+    return nrm, profile, src
+
+
+def cmd_modes(a):
+    import matplotlib
+    matplotlib.use("Agg")
+    from .io import (find_file, find_mode_pairs, read_ovf, mesh_from_ovf, Mesh, list_snapshots,
+                     write_ovf, DEFAULT_FREQ_REGEX)
+    from .modes import (tube_frame, project_local, magnetic_mask, skyrmion_center, surface_coords,
+                        harmonic_decomposition, amplitude_phase, unroll_tube)
+    from .spectrum import dft_snapshots
+    from .plot import plot_mode_summary, save
+
+    out = _outdir(a.run_dir, a.out)
+    # ---- mapas complejos: pares re/im o DFT de snapshots
+    maps = []  # [(f, A (nz,ny,nx,3) complex)]
+    step = None
+    if a.snapshots:
+        files = []
+        for d in [a.run_dir] + sorted(glob.glob(os.path.join(a.run_dir, "*.out"))):
+            files = list_snapshots(d, a.snapshots)
+            if files:
+                break
+        if not files:
+            sys.exit(f"ERROR: no hay snapshots '{a.snapshots}' en {a.run_dir}")
+        freqs = _ghz_list(a.freqs) if a.freqs else []
+        if a.from_peaks:
+            with open(a.from_peaks) as fh:
+                freqs += [p["f0"] for p in json.load(fh)["peaks"]]
+        if not freqs:
+            sys.exit("ERROR: indique --freqs (GHz) o --from-peaks peaks_*.json")
+        dt = a.dt * 1e-12 if a.dt else None
+        print(f"DFT de {len(files)} snapshots a {len(freqs)} frecuencias...")
+        fr, acc = dft_snapshots(files, freqs, dt=dt, window=a.window, progress=True)
+        if files[0].endswith(".ovf"):
+            step = read_ovf(files[0])[2]
+        for f, A in zip(fr, acc):
+            maps.append((f, A))
+            if a.save_ovf and step is not None:
+                write_ovf(os.path.join(out, f"modemap_f{f * 1e-9:.4f}GHz_re.ovf"), A.real, step, "modemap_re")
+                write_ovf(os.path.join(out, f"modemap_f{f * 1e-9:.4f}GHz_im.ovf"), A.imag, step, "modemap_im")
+    else:
+        dirs = [a.run_dir] + sorted(glob.glob(os.path.join(a.run_dir, "*.out")))
+        pairs = []
+        for d in dirs:
+            pairs = find_mode_pairs(d, a.pairs, regex=a.freq_regex or DEFAULT_FREQ_REGEX,
+                                    default_unit=a.freq_unit)
+            if pairs:
+                break
+        if not pairs:
+            sys.exit(f"ERROR: no hay pares '{a.pairs}' (+ _im) en {a.run_dir}")
+        print(f"{len(pairs)} pares re/im: " + ", ".join(f"{p[0] * 1e-9:.3f}" for p in pairs) + " GHz")
+        for f, fre, fim in pairs:
+            re_, _, step = read_ovf(fre)
+            im_ = read_ovf(fim)[0]
+            maps.append((f, re_ + 1j * im_))
+    # ---- malla y geometría
+    nz, ny, nx = maps[0][1].shape[:3]
+    if step is None:
+        if a.cell:
+            step = [float(x) * 1e-9 for x in a.cell.split(",")]
+        else:
+            sys.exit("ERROR: con snapshots .npy indique --cell dx,dy,dz (nm)")
+    mesh = Mesh((nx, ny, nz), tuple(step))
+    X, Y, Z = mesh.grids()
+    ground = mn = None
+    if a.ground:
+        ground = read_ovf(find_file(a.run_dir, a.ground))[0]
+    elif a.snapshots and not a.mn and files[0].endswith(".ovf"):
+        ground = read_ovf(files[0])[0]  # primer snapshot como estado base
+    normal, profile, nsrc = _load_geometry(a, mesh, X, Y, Z, ground)
+    if a.mn:
+        mn = read_ovf(find_file(a.run_dir, a.mn))[0][..., 0]
+    elif ground is not None:
+        mn = np.sum(ground * normal, axis=-1)
+    else:
+        p = find_file(a.run_dir, "mn_relaxed*.ovf", required=False)
+        if p:
+            mn = read_ovf(p)[0][..., 0]
+            print(f"m·n del estado base: {p}")
+    mask = magnetic_mask(ground, mn) if (ground is not None or mn is not None) else None
+    if mask is None:
+        mask = magnetic_mask(*[A for _, A in maps[:1]], normal)
+    frame = tube_frame(X, Y, normal)
+    print(f"normal: {nsrc};  celdas magnéticas: {int(mask.sum())}")
+    # ---- centro del skyrmion
+    center = None
+    if a.center:
+        from .modes import SkyrmionCenter
+        zc, phc = [float(v) for v in a.center.split(",")]
+        center = SkyrmionCenter(zc * 1e-9, np.radians(phc), np.nan, 0, np.nan, np.nan, 0)
+    elif mn is not None:
+        center = skyrmion_center(mn, X, Y, Z, mask)
+    if center is None:
+        print("AVISO: sin centro de skyrmion (no hay m·n o no hay núcleo): solo mapas, sin armónicos")
+    else:
+        print(f"skyrmion: z = {center.z * 1e9:+.2f} nm, φ = {np.degrees(center.phi):+.1f}°, "
+              f"R_est = {center.radius_estimate * 1e9:.1f} nm")
+        s, u, r, th = surface_coords(X, Y, Z, center, mask, profile)
+        if a.rmax:
+            rmax = a.rmax * 1e-9
+        elif np.isfinite(center.radius_estimate) and center.radius_estimate > 0:
+            rmax = max(2.0 * center.radius_estimate, 4 * max(step))
+        else:
+            rmax = 10 * max(step)
+    rbar = float(np.mean(np.hypot(X, Y)[mask]))  # radio medio para el eje de arco
+    comp_idx = {"s": [0], "phi": [1], "n": [2], "all": [0, 1, 2], "inplane": [0, 1]}[a.component]
+    results = []
+    for f, A in maps:
+        if a.conj:
+            A = np.conj(A)
+        Aloc = project_local(A, frame)
+        Ac = Aloc[..., comp_idx]
+        Ashow = Aloc[..., 2] if a.component in ("n", "all") else Aloc[..., comp_idx[0]]
+        # mapa desenrollado en la capa media; fase relativa al bin de mayor amplitud
+        zax, phax, uc = unroll_tube(np.where(mask, Ashow, 0), X, Y, Z, mask)
+        ua, uph = amplitude_phase(uc, np.isfinite(uc))
+        res = None
+        rec = {"f_Hz": float(f), "f_GHz": float(f * 1e-9), "component": a.component}
+        if center is not None:
+            res = harmonic_decomposition(Ac, r, th, mask, rmax, nmax=a.nmax, dr=max(step[0], step[2]))
+            rec.update(res.to_dict())
+        results.append(rec)
+        fig = plot_mode_summary(f, zax, phax, ua, uph, res, center, radius=rbar)
+        save(fig, os.path.join(out, f"mode_f{f * 1e-9:.3f}GHz"))
+        lab = f"  {res.label:<24s} pureza {res.purity:.2f}" if res is not None else ""
+        print(f"  f = {f * 1e-9:8.4f} GHz{lab}")
+    meta = {"run_dir": os.path.abspath(a.run_dir), "normal_source": nsrc, "component": a.component,
+            "center": center.to_dict() if center is not None else None, "modes": results}
+    with open(os.path.join(out, "modes.json"), "w") as fh:
+        json.dump(meta, fh, indent=2)
+    with open(os.path.join(out, "modes.csv"), "w", newline="") as fh:
+        w = csv.writer(fh)
+        ns = list(range(-a.nmax, a.nmax + 1))
+        w.writerow(["f_GHz", "label", "dominant_n", "purity"] + [f"w_n{n:+d}" for n in ns])
+        for rec in results:
+            if "weights" in rec:
+                w.writerow([f"{rec['f_GHz']:.5f}", rec["label"], rec["dominant"], f"{rec['purity']:.3f}"]
+                           + [f"{x:.4f}" for x in rec["weights"]])
+            else:
+                w.writerow([f"{rec['f_GHz']:.5f}", "", "", ""] + [""] * len(ns))
+    print(f"resultados en {out}/modes.json, modes.csv, mode_f*.png/pdf")
+
+
+# --------------------------------------------------------------------------- main
+def main(argv=None):
+    p = argparse.ArgumentParser(prog="python3 -m mmfmr",
+                                description="Análisis FMR / modos de espín para salidas de mumax3")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("spectrum", help="χ(f) o PSD desde table.txt")
+    s.add_argument("run_dir")
+    s.add_argument("--table", help="ruta a table.txt (por defecto se busca en run_dir y *.out)")
+    s.add_argument("--m", default="mz", help="columna de respuesta (default mz)")
+    s.add_argument("--b", default=None, help="columna del campo de excitación (p. ej. B_extz); sin ella: PSD")
+    s.add_argument("--window", default="none", choices=["none", "hann", "half-hann"])
+    s.add_argument("--pad", type=float, default=2, help="factor de zero padding (default 2)")
+    s.add_argument("--rel-tol", type=float, default=1e-3, help="máscara |B̃| < rel_tol·max (default 1e-3)")
+    s.add_argument("--subtract", default="first", choices=["first", "mean", "linear", "none"])
+    s.add_argument("--quantity", default="imag", choices=["imag", "real", "abs"],
+                   help="cantidad para picos (abs → se usa |χ|²)")
+    s.add_argument("--fmin", type=float, help="GHz"); s.add_argument("--fmax", type=float, help="GHz")
+    s.add_argument("--tmin", type=float, help="descartar t < tmin (ns)")
+    s.add_argument("--prominence", type=float, default=0.05, help="prominencia relativa al máximo")
+    s.add_argument("--no-fit", action="store_true", help="no ajustar Lorentzianas")
+    s.add_argument("-o", "--out", help="carpeta de salida (default run_dir/analysis)")
+    s.set_defaults(func=cmd_spectrum)
+
+    m = sub.add_parser("modes", help="mapas de modos y descomposición azimutal alrededor del skyrmion")
+    m.add_argument("run_dir")
+    src = m.add_mutually_exclusive_group()
+    src.add_argument("--pairs", default="*_re.ovf", help="glob de mapas *_re.ovf (default)")
+    src.add_argument("--snapshots", help="glob de snapshots (p. ej. 'm*.ovf' o '*.npy') para DFT")
+    m.add_argument("--freq-regex", help="regex con grupos (?P<f>) y opcional (?P<unit>) para la frecuencia")
+    m.add_argument("--freq-unit", default="Hz", help="unidad si el nombre no la trae (Hz, GHz...)")
+    m.add_argument("--freqs", help="frecuencias en GHz, separadas por coma (modo snapshots)")
+    m.add_argument("--from-peaks", help="peaks_*.json de 'spectrum' (modo snapshots)")
+    m.add_argument("--dt", type=float, help="paso entre snapshots en ps (solo si no hay tiempo en el OVF)")
+    m.add_argument("--window", default="none", choices=["none", "hann", "half-hann"])
+    m.add_argument("--cell", help="dx,dy,dz en nm (necesario con .npy)")
+    m.add_argument("--save-ovf", action="store_true", help="guardar los mapas DFT como OVF re/im")
+    m.add_argument("--ground", help="OVF de m del estado base (para m·n y máscara)")
+    m.add_argument("--mn", help="OVF escalar m·n del estado base (default: busca mn_relaxed*.ovf)")
+    m.add_argument("--normal", help="OVF de la normal (default: busca normal*.ovf)")
+    m.add_argument("--profile", help="perfil 'z R' (m) para normal y longitud de arco")
+    m.add_argument("--center", help="centro manual 'z_nm,phi_deg'")
+    m.add_argument("--component", default="n", choices=["n", "s", "phi", "inplane", "all"],
+                   help="componente local para los armónicos (default n)")
+    m.add_argument("--nmax", type=int, default=4)
+    m.add_argument("--rmax", type=float, help="radio de integración en nm (default 2·R_est)")
+    m.add_argument("--conj", action="store_true", help="conjugar mapas (DFT con e^{+iωt})")
+    m.add_argument("-o", "--out", help="carpeta de salida (default run_dir/analysis)")
+    m.set_defaults(func=cmd_modes)
+
+    a = p.parse_args(argv)
+    if a.cmd == "spectrum" and a.subtract == "none":
+        a.subtract = None
+    a.func(a)
+
+
+if __name__ == "__main__":
+    main()

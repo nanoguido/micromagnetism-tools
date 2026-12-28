@@ -1,0 +1,54 @@
+/*
+	Control: película plana, mismo material que SIMU_P1 (DMI de volumen, espesor 10 nm,
+	anisotropía z), núcleo invertido de radio 10 nm. Compara relax(), minimize() y
+	run() con alpha=0.5 desde el mismo estado inicial.
+*/
+SetGridSize(128, 128, 10)
+SetCellSize(1e-9, 1e-9, 1e-9)
+SetPBC(8, 8, 0)
+
+Msat  = 1.1e5
+Aex   = 8.78e-12
+Dbulk = 1.2e-3
+Ku1   = 2.1e5
+AnisU = vector(0, 0, 1)
+alpha = 0.5
+
+TableAdd(E_total)
+TableAdd(E_exch)
+TableAdd(E_anis)
+TableAdd(E_demag)
+TableAdd(ext_topologicalcharge)
+TableAdd(MaxTorque)
+
+core := Circle(20e-9)   // diámetro 20 nm = radio 10 nm
+
+m = Uniform(0, 0, 1)
+m.SetInShape(core, Uniform(0, 0, -1))
+SaveAs(m, "m_initial")
+TableSave()
+relax()
+TableSave()
+SaveAs(m, "m_relax")
+print("RELAX    E=", E_total.Get(), " Q=", ext_topologicalcharge.Get(), " mz=", m.Comp(2).Average())
+
+m = Uniform(0, 0, 1)
+m.SetInShape(core, Uniform(0, 0, -1))
+minimize()
+TableSave()
+SaveAs(m, "m_minimize")
+print("MINIMIZE E=", E_total.Get(), " Q=", ext_topologicalcharge.Get(), " mz=", m.Comp(2).Average())
+
+m = Uniform(0, 0, 1)
+m.SetInShape(core, Uniform(0, 0, -1))
+t = 0
+run(5e-9)
+TableSave()
+SaveAs(m, "m_run")
+print("RUN5ns   E=", E_total.Get(), " Q=", ext_topologicalcharge.Get(), " mz=", m.Comp(2).Average())
+
+// uniforme, para la energía de referencia
+m = Uniform(0, 0, 1)
+relax()
+TableSave()
+print("UNIFORM  E=", E_total.Get())

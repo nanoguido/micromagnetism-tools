@@ -1,0 +1,47 @@
+/*
+	Paso 1: estabilizar un skyrmion (DMI de volumen) en un nanotubo modulado.
+	R(z) = R0 + A exp(-(z/B)^2) (perfil en @PROFILE@), espesor radial d,
+	anisotropía uniaxial normal a la superficie (ext_AnisUAlongNormal).
+	Estado inicial: m a lo largo de la normal con núcleo invertido de radio eps
+	en el lado x>0, centrado en z0.
+*/
+
+profile := "@PROFILE@"
+d       := 10e-9
+eps     := 10e-9
+z0      := @Z0@
+
+SetGridSize(@NXY@, @NXY@, 512)
+SetCellSize(1e-9, 1e-9, 1e-9)
+SetGeom(ext_ProfileTube(profile, d))
+
+Msat  = 1.1e5
+Aex   = 8.78e-12
+Dbulk = 1.2e-3
+Ku1   = 2.1e5
+alpha = 0.5
+
+ext_NormalFromProfile(profile)
+ext_AnisUAlongNormal = true
+
+m = ext_NormalConfig()
+m.SetInShape(Circle(2*eps).RotY(pi/2).Intersect(XRange(0, inf)).Transl(0, 0, z0), Uniform(-1, 0, 0))
+
+mn := Dot(m, ext_normal) // componente normal: < 0 en el núcleo del skyrmion
+TableAdd(E_total)
+TableAdd(E_exch)
+TableAdd(E_anis)
+TableAdd(E_demag)
+TableAdd(MaxTorque)
+
+SaveAs(m, "m_initial")
+SaveAs(geom, "geom")
+SaveAs(ext_normal, "normal")
+TableSave()
+
+relax()
+
+SaveAs(m, "m_relaxed")
+SaveAs(mn, "mn_relaxed")
+TableSave()
+print("E_total relaxed:", E_total.Get())

@@ -1,0 +1,57 @@
+% Intercambio, orden 0 (isotropo + conexion Omega)
+A \left(\Omega^{2} m_{u}^{2} + \Omega^{2} m_{v}^{2} - 2 \Omega m_{u} mv_{u} + 2 \Omega m_{v} \mu_{u} + mn_{u}^{2} + mn_{v}^{2} + \mu_{u}^{2} + \mu_{v}^{2} + mv_{u}^{2} + mv_{v}^{2}\right)
+
+% Intercambio, orden 1: DMI efectiva tipo Neel inducida por curvatura
+2 A \left(\Omega \kappa_{\phi} m_{n} m_{v} + \kappa_{\phi} m_{n} \mu_{u} - \kappa_{\phi} m_{u} mn_{u} + \kappa_{s} m_{n} mv_{v} - \kappa_{s} m_{v} mn_{v}\right)
+
+% Intercambio, orden 2: anisotropia efectiva inducida por curvatura
+A \left(\kappa_{\phi}^{2} m_{n}^{2} + \kappa_{\phi}^{2} m_{u}^{2} + \kappa_{s}^{2} m_{n}^{2} + \kappa_{s}^{2} m_{v}^{2}\right)
+
+% DMI de volumen, orden 0 (plana en el marco local)
+D \left(- \Omega m_{n} m_{u} - m_{n} \mu_{v} + m_{n} mv_{u} + m_{u} mn_{v} - m_{v} mn_{u}\right)
+
+% DMI de volumen, orden 1: anisotropia (fuera de la diagonal) inducida
+D m_{u} m_{v} \left(\kappa_{\phi} - \kappa_{s}\right)
+
+% Cilindro: terminos de curvatura del intercambio
+\frac{2 A m_{n} \mu_{u}}{R} - \frac{2 A m_{u} mn_{u}}{R} + \frac{A m_{n}^{2}}{R^{2}} + \frac{A m_{u}^{2}}{R^{2}}
+
+% Cilindro: termino de curvatura de la DMI de volumen
+\frac{D m_{u} m_{v}}{R}
+
+% <ex0>_chi para el skyrmion
+A \left(\frac{d}{d r} \theta{\left(r \right)}\right)^{2} + \frac{A \sin^{2}{\left(\theta{\left(r \right)} \right)}}{r^{2}}
+
+% <ex1>_chi para el skyrmion
+\frac{A \left(\frac{\kappa_{\phi} \sin{\left(2 \theta{\left(r \right)} \right)}}{2} + \frac{\kappa_{s} \sin{\left(2 \theta{\left(r \right)} \right)}}{2} + r \left(\kappa_{\phi} + \kappa_{s}\right) \frac{d}{d r} \theta{\left(r \right)}\right) \cos{\left(\psi \right)}}{r}
+
+% <ex2>_chi para el skyrmion
+\frac{A \left(\kappa_{\phi}^{2} \cos^{2}{\left(\theta{\left(r \right)} \right)} + \kappa_{\phi}^{2} + \kappa_{s}^{2} \cos^{2}{\left(\theta{\left(r \right)} \right)} + \kappa_{s}^{2}\right)}{2}
+
+% <dm0>_chi para el skyrmion
+\frac{D \left(r \frac{d}{d r} \theta{\left(r \right)} + \frac{\sin{\left(2 \theta{\left(r \right)} \right)}}{2}\right) \sin{\left(\psi \right)}}{r}
+
+% <dm1>_chi para el skyrmion
+0
+
+% Gaussiana: kappa_s(x)
+\frac{2 a \left(1 - 2 x^{2}\right) e^{2 x^{2}} \left|{b}\right|}{R_{0} \left(4 a^{2} x^{2} + b^{2} e^{2 x^{2}}\right)^{\frac{3}{2}}}
+
+% Gaussiana: kappa_phi(x)
+\frac{e^{2 x^{2}} \left|{b}\right|}{R_{0} \left(a + e^{x^{2}}\right) \sqrt{4 a^{2} x^{2} + b^{2} e^{2 x^{2}}}}
+
+% kappa_s, O(a)
+\frac{2 a \left(1 - 2 x^{2}\right) e^{- x^{2}}}{R_{0} b^{2}}
+
+% kappa_phi, O(a)
+- \frac{a e^{- x^{2}}}{R_{0}} + \frac{1}{R_{0}}
+
+% kappa_s^2 + kappa_phi^2, O(a)
+\frac{\left(- 2 a + e^{x^{2}}\right) e^{- x^{2}}}{R_{0}^{2}}
+
+% d/dz (kappa_s^2+kappa_phi^2), O(a)
+\frac{4 a x e^{- x^{2}}}{R_{0}^{3} b}
+
+% d^2/dz^2 (kappa_s^2+kappa_phi^2) en z=0, O(a^2)
+- \frac{12 a^{2}}{R_{0}^{4} b^{2}} - \frac{8 a^{2}}{R_{0}^{4} b^{4}} - \frac{48 a^{2}}{R_{0}^{4} b^{6}} + \frac{4 a}{R_{0}^{4} b^{2}}
+

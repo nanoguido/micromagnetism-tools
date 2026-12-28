@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+*.pyc
+.pytest_cache/
+# salidas de mumax3 y corridas (viven en el cluster, con su PROVENANCE)
+*.out/
+run/
+*.ovf
+*.npy

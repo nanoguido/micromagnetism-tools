@@ -1,0 +1,52 @@
+/*
+	Validación contra OOMMF (SIMU_P1.py): skyrmion en nanotubo con perfil tanh,
+	R(z) = R0 + amp[tanh(δz+a) - tanh(δz-a)], R0 = 50 nm, espesor 10 nm,
+	anisotropía uniaxial normal a la superficie. Perfil en @PROFILE@.
+	Estado inicial: m normal, núcleo m = (-1,0,0) en x>0, y²+(z-z0)² <= (10 nm)².
+	Celdas 1 nm, caja @NXY@ x @NXY@ x @NZ@ (100x100x600 = caja de SIMU_P1).
+	Relajación: ver bloque de abajo. Energías finales en el log (print); E_DMI = E_exch+dmi - E_exch(D=0).
+	Opcional: pulido con relax() tras guardar m_relaxed (mn_polished.ovf), para ver si cambia el estado.
+*/
+profile := "@PROFILE@"
+d       := 10e-9
+eps     := 10e-9
+z0      := @Z0@
+
+SetGridSize(@NXY@, @NXY@, @NZ@)
+SetCellSize(1e-9, 1e-9, 1e-9)
+SetGeom(ext_ProfileTube(profile, d))
+
+Msat  = 1.1e5
+Aex   = 8.78e-12
+Dbulk = 1.2e-3
+Ku1   = 2.1e5
+alpha = 0.5
+
+ext_NormalFromProfile(profile)
+ext_AnisUAlongNormal = true
+
+m = ext_NormalConfig()
+m.SetInShape(Circle(2*eps).RotY(pi/2).Intersect(XRange(0, inf)).Transl(0, 0, z0), Uniform(-1, 0, 0))
+
+mn := Dot(m, ext_normal)
+TableAdd(E_total)
+TableAdd(E_exch)
+TableAdd(E_anis)
+TableAdd(E_demag)
+TableAdd(MaxTorque)
+
+SaveAs(m, "m_initial")
+TableSave()
+
+@SOLVE@
+
+TableSave()
+SaveAs(m, "m_relaxed")
+SaveAs(mn, "mn_relaxed")
+print("FINAL t:", t, " MaxTorque:", MaxTorque.Get())
+print("E_total:", E_total.Get(), " E_exch+dmi:", E_exch.Get(), " E_anis:", E_anis.Get(), " E_demag:", E_demag.Get())
+Dbulk = 0
+print("E_exch (D=0):", E_exch.Get())
+Dbulk = 1.2e-3
+
+@POLISH@
