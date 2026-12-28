@@ -1,0 +1,23 @@
+/*
+	Control plano para la validación Costilla: film de 4 nm (4 celdas), Pt/Co/AlOx,
+	Dind estándar (normal z), sin dipolar. Costilla reporta r_sk ≈ 7.5 nm.
+*/
+SetGridSize(128, 128, 4)
+SetCellSize(1e-9, 1e-9, 1e-9)
+SetPBC(2, 2, 0)
+EnableDemag = false
+Msat  = 1.1e6
+Aex   = 1.6e-11
+Ku1   = 5.8e5
+anisU = vector(0, 0, 1)
+Dind  = 2.8e-3
+alpha = 0.02
+m = Uniform(0, 0, 1)
+m.SetInShape(Circle(16e-9), Uniform(0, 0, -1))
+mn := Dot(m, ConstVector(0, 0, 1))
+TableAdd(E_total); TableAdd(MaxTorque)
+minimize()
+relax()
+TableSave()
+SaveAs(m, "m_relaxed")
+print("flat: E_total:", E_total.Get(), "<mz>:", m.Average()[2])

@@ -1,0 +1,41 @@
+/*
+	Validación contra Costilla et al. (arXiv 2612.27145): Pt/Co/AlOx, skyrmion de Néel.
+	Tubo R(z) desde @PROFILE@, cáscara efectiva t = 4 nm (el modelo 2D de Costilla
+	no depende del espesor; densidades A, D, K_eff sin reescalar), sin dipolar
+	(incluido en K_eff), anisotropía y DMI interfacial respecto de la normal local.
+	Skyrmion inicial en phi = 0, z = @Z0@.
+*/
+profile := "@PROFILE@"
+t   := 4e-9
+rsk := 8e-9   // radio del núcleo invertido inicial
+
+SetGridSize(@NXY@, @NXY@, @NZ@)
+SetCellSize(1e-9, 1e-9, 1e-9)
+SetGeom(ext_ProfileTube(profile, t))
+EnableDemag = false
+
+Msat  = 1.1e6
+Aex   = 1.6e-11
+Ku1   = 5.8e5
+Dind  = 2.8e-3
+alpha = 0.02
+
+ext_NormalFromProfile(profile)
+ext_AnisUAlongNormal = true
+ext_DindAlongNormal  = true
+
+m = ext_NormalConfig()
+m.SetInShape(Circle(2*rsk).RotY(pi/2).Intersect(XRange(0, inf)).Transl(0, 0, @Z0@), Uniform(-1, 0, 0))
+
+mn := Dot(m, ext_normal)
+TableAdd(mn); TableAdd(E_total); TableAdd(E_exch); TableAdd(E_anis); TableAdd(MaxTorque)
+SaveAs(m, "m_initial"); SaveAs(ext_normal, "normal")
+
+TableSave()
+minimize()
+TableSave()
+relax()
+TableSave()
+SaveAs(m, "m_relaxed")
+SaveAs(mn, "mn_relaxed")
+print("relaxed: E_total:", E_total.Get(), "MaxTorque:", MaxTorque.Get())
