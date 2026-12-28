@@ -6,12 +6,12 @@
 	Skyrmion inicial en phi = 0, z = @Z0@.
 */
 profile := "@PROFILE@"
-t   := 4e-9
+thk := 4e-9
 rsk := 8e-9   // radio del núcleo invertido inicial
 
 SetGridSize(@NXY@, @NXY@, @NZ@)
 SetCellSize(1e-9, 1e-9, 1e-9)
-SetGeom(ext_ProfileTube(profile, t))
+SetGeom(ext_ProfileTube(profile, thk))
 EnableDemag = false
 
 Msat  = 1.1e6

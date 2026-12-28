@@ -5,7 +5,7 @@ set -euo pipefail
 source "$HOME/micromagnetism/env.sh"
 IN="$MM_ROOT/run/inputs/costilla"; OUT="$IN/gen"; mkdir -p "$OUT"
 BUILD=$(ls -d $MM_ROOT/mumax3/builds/*curvilinear-dmi_0afbb98c*)
-"$MM_ROOT/run/submit.sh" "$IN/flat.mx3" cost_flat --build "$BUILD" --time 01:00:00
+[ -n "${SKIP_FLAT:-}" ] || "$MM_ROOT/run/submit.sh" "$IN/flat.mx3" cost_flat --build "$BUILD" --time 01:00:00
 mk() { # tag A B NXY NZ Z0nm
   local tag=$1 A=$2 B=$3 NXY=$4 NZ=$5 Z0=$6
   local prof="gauss_R100_A${A}_B${B}.txt"; local half=$(( NZ/2 ))
