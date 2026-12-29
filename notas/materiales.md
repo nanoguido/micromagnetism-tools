@@ -154,3 +154,17 @@ Resultado esperado: r_sk ≈ 7.5 nm (r_sk plano; verificar convergencia en Δ). 
 - [Materials Project CoPt (OSTI 1313278)](https://www.osti.gov/biblio/1313278) — CoPt P4/mmm
 - [Belashchenko & Antropov, arXiv cond-mat/0110526](https://arxiv.org/pdf/cond-mat/0110526) — K(CoPt) = 4.9×10⁷ erg/cm³, pared de 5–10 nm
 - [arXiv 2203.05220](https://arxiv.org/abs/2203.05220) — DMI de 0.15 mJ/m² en films de CoPt/FePt solo por gradiente de composición
+
+## 6. Par Néel/Bloch a campo cero (2026-12-29)
+
+| | Néel: Pt/Co/MgO (Boulle 2016, arXiv:1601.02278) | Bloch: FeGe (Beg 2015) |
+|---|---|---|
+| Ms | 1.4e6 A/m | 3.84e5 A/m |
+| A | 27.5 pJ/m | 8.78 pJ/m |
+| D | 2.05 mJ/m², interfacial | 1.58 mJ/m², de volumen |
+| K | Ku 1.45e6 (K_eff 2.18e5, si Ku es uniaxial pura: verificar) | 0 (solo forma, μ0Ms²/2 = 9.3e4, plano fácil) |
+| t real | 1.06 nm | libre (10–20 nm en discos de Beg) |
+| Escalas | ℓ_w 11.2 nm, ℓ_ex 4.7 nm, κ ≈ 0.66 | L_D = 4πA/D ≈ 70 nm, ℓ_ex 9.7 nm |
+| r_sk plano (ansatz local) | ≈ 9 nm | ~15–20 nm (diámetro ~L_D/2, estimación) |
+| Estabilización a H = 0 | metaestable por anisotropía + DMI (κ < 1) | confinamiento + curvatura + dipolar (por probar en tubo) |
+Las escalas y r_sk son cálculo propio.
