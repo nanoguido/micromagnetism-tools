@@ -1,0 +1,33 @@
+/*
+	Skyrmion de Bloch a campo cero en un tubo de FeGe (Beg et al. 2015): cilindro desde @PROFILE@,
+	R = @R@ nm, pared de 10 nm, largo ±150 nm, celdas de @CELL@ m, dipolar completa, sin anisotropía.
+	Semilla: fondo radial (m = n) y núcleo invertido de radio 18 nm en phi = 0, z = 0. Solo relax().
+*/
+profile := "@PROFILE@"
+thk := 10e-9
+rsk := 18e-9
+c   := @CELL@
+
+SetGridSize(@NXY@, @NXY@, @NZ@)
+SetCellSize(c, c, c)
+SetGeom(ext_ProfileTube(profile, thk))
+EdgeSmooth = @SMOOTH@
+EnableDemag = true
+
+Msat  = 384e3
+Aex   = 8.78e-12
+Dbulk = 1.58e-3
+alpha = 0.3
+
+ext_NormalFromProfile(profile)   // solo para la semilla y para m·n; sin anisotropía
+m = ext_NormalConfig()
+m.SetInShape(Circle(2*rsk).RotY(pi/2).Intersect(XRange(0, inf)), Uniform(-1, 0, 0))
+
+mn := Dot(m, ext_normal)
+TableAdd(E_total); TableAdd(E_exch); TableAdd(E_demag); TableAdd(MaxTorque)
+SaveAs(m, "m_initial")
+relax()
+TableSave()
+SaveAs(m, "m_relaxed")
+SaveAs(mn, "mn_relaxed")
+print("relaxed: E_total:", E_total.Get(), "E_demag:", E_demag.Get(), "MaxTorque:", MaxTorque.Get())

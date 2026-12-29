@@ -1,0 +1,30 @@
+/*
+	Escalonado para skyrmions de Bloch: disco de FeGe (Beg et al. 2015) de 120 nm de diámetro y
+	10 nm de espesor, inclinado @TH@° respecto de la malla, celdas de @CELL@ m, dipolar completa,
+	campo cero. En un disco así el skyrmion es el estado fundamental por confinamiento.
+	Sin artefactos de malla, el skyrmion no debería depender de θ.
+*/
+th := @TH@ * pi / 180
+c  := @CELL@
+L  := @BOX@
+SetGridSize(trunc(L/c + 0.5), trunc(L/c + 0.5), trunc(@BOXZ@/c + 0.5))
+SetCellSize(c, c, c)
+SetGeom(Cylinder(120e-9, 10e-9).RotY(th))
+EdgeSmooth = @SMOOTH@
+EnableDemag = true
+
+Msat  = 384e3
+Aex   = 8.78e-12
+Dbulk = 1.58e-3
+alpha = 0.3
+
+nx := sin(th)
+nz := cos(th)
+m = Uniform(nx, 0, nz)
+m.SetInShape(Cylinder(36e-9, 12e-9).RotY(th), Uniform(-nx, 0, -nz))
+
+TableAdd(E_total); TableAdd(E_demag); TableAdd(MaxTorque)
+relax()
+TableSave()
+SaveAs(m, "m_relaxed")
+print("tilt", @TH@, "E_total:", E_total.Get(), "E_demag:", E_demag.Get())
