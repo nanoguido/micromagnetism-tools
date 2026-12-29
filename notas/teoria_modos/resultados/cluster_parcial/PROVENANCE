@@ -1,0 +1,39 @@
+created 2026-12-29T13:39:51+01:00 by Claude agent (teoria de modos, paso 3)
+command: sbatch job_teoria.sh  (barrido.py --conv; barrido_ab.py; validacion.py)
+python: Python 3.12.16 numpy 2.3.5 scipy 1.18.1
+sha256 scripts:
+122ed0b98fb62502f8b81628b69a9dc160859afffd726e44d9cfcd087f187bc7  scripts/barrido_ab.py
+183ba6437d639fc76dd75733e8682573a094dbe970370054971a42e3353fbf91  scripts/barrido.py
+45ea2b7bdf24fb9ff4f1f65a4613029c45bc215f7f99cef67bf385f434518523  scripts/derivacion_curvilinea.py
+8be7eee45083093176542b9c09d10cfad4f803b0d3802be1f54aaa52b4d7b99f  scripts/job_teoria.sh
+021c6ad1ec5172044c8fb1e70cd098933bdd78b98924cbcd0fb73b62e433a397  scripts/modos_solver.py
+dc38a6bdd53038f2a055a87a132fd5aaeb90ad224512472141b2c780d6f107b6  scripts/radial1d.py
+e6dda66566fba797bf6701e5e59a0d7fecfd1ccd80f2caa48ac61bbc4d23b750  scripts/validacion.py
+start Tue Dec 29 01:39:52 PM CET 2026 host iffcluster1902 job 807937
+
+2026-12-29T13:55:44+01:00: job 807937 cancelado (lento: falsa convergencia de L-BFGS con |v| creciente y ramas inestables). Scripts actualizados: reinicios con torque, parada temprana, corte de ramas, convergencia en paralelo. Resultados parciales en res_abortado_v1/
+sha256 scripts (v2):
+d0161b9bc18028818cdd27d31b81ca95c2fcca7c6dba6f7ab720fed1dcd8c36e  scripts/barrido_ab.py
+72b99ae3591722bf487ce9886925c4729ff22558d03545a1573c76de352dd5fc  scripts/barrido.py
+45ea2b7bdf24fb9ff4f1f65a4613029c45bc215f7f99cef67bf385f434518523  scripts/derivacion_curvilinea.py
+8be7eee45083093176542b9c09d10cfad4f803b0d3802be1f54aaa52b4d7b99f  scripts/job_teoria.sh
+eb75e203b7f376804305c9703ab61a21b4219f6d5b08a1cb4b04cd5a6863362c  scripts/modos_solver.py
+dc38a6bdd53038f2a055a87a132fd5aaeb90ad224512472141b2c780d6f107b6  scripts/radial1d.py
+e6dda66566fba797bf6701e5e59a0d7fecfd1ccd80f2caa48ac61bbc4d23b750  scripts/validacion.py
+d0161b9bc18028818cdd27d31b81ca95c2fcca7c6dba6f7ab720fed1dcd8c36e  scripts/barrido_ab.py
+72b99ae3591722bf487ce9886925c4729ff22558d03545a1573c76de352dd5fc  scripts/barrido.py
+45ea2b7bdf24fb9ff4f1f65a4613029c45bc215f7f99cef67bf385f434518523  scripts/derivacion_curvilinea.py
+eb75e203b7f376804305c9703ab61a21b4219f6d5b08a1cb4b04cd5a6863362c  scripts/modos_solver.py
+dc38a6bdd53038f2a055a87a132fd5aaeb90ad224512472141b2c780d6f107b6  scripts/radial1d.py
+e6dda66566fba797bf6701e5e59a0d7fecfd1ccd80f2caa48ac61bbc4d23b750  scripts/validacion.py
+8be7eee45083093176542b9c09d10cfad4f803b0d3802be1f54aaa52b4d7b99f  scripts/job_teoria.sh
+start Tue Dec 29 01:55:53 PM CET 2026 host iffcluster1902 job 807939
+
+2026-12-29T14:02:19+01:00: job 807939 cancelado: el corte de ramas tras 2 fallos omitia regiones estables no contiguas a ks=0 (p.ej. Neel B, R0=50, cuello). v3 sin corte. Parcial en res_abortado_v2/
+8eac926b0efc581f86997ec8722505777b53685511d2ca71f4281c30fea97b97  scripts/barrido_ab.py
+617fe4da478f7ea94645a9f14b9bea652e053c7930e249ba1ef09c47bc0715d6  scripts/barrido.py
+45ea2b7bdf24fb9ff4f1f65a4613029c45bc215f7f99cef67bf385f434518523  scripts/derivacion_curvilinea.py
+eb75e203b7f376804305c9703ab61a21b4219f6d5b08a1cb4b04cd5a6863362c  scripts/modos_solver.py
+dc38a6bdd53038f2a055a87a132fd5aaeb90ad224512472141b2c780d6f107b6  scripts/radial1d.py
+e6dda66566fba797bf6701e5e59a0d7fecfd1ccd80f2caa48ac61bbc4d23b750  scripts/validacion.py
+start Tue Dec 29 02:02:19 PM CET 2026 host iffcluster1902 job 807940

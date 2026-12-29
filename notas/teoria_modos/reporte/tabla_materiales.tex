@@ -1,0 +1,40 @@
+\begin{table}[h]
+\centering\small
+\caption{Parámetros. $K_{\rm eff}=K_u-\mu_0M_s^2/2$; $\ell=\sqrt{A/K_{\rm eff}}$; $d=|D|/\sqrt{AK_{\rm eff}}$;
+$\delta=\pi d/4$ (para $\delta<1$ hay skyrmion aislado metaestable a campo cero); $\Omega_0/2\pi=2\gamma K_{\rm eff}/(2\pi M_s)$
+es el borde del continuo en el plano; $E_{\rm BP}=8\pi A t$ es la energía de Belavin--Polyakov con el espesor real
+$t$. $\alpha=0.02$ en todos los casos.}
+\label{tab:mat}
+\resizebox{\textwidth}{!}{\begin{tabular}{lccccccccccc}
+\toprule
+material & $M_s$ & $A$ & $K_{\rm eff}$ & $|D|$ & DMI & $t$ & $\ell$ & $d$ & $\delta$ & $\Omega_0/2\pi$ & $E_{\rm BP}$\\
+ & (MA/m) & (pJ/m) & ($10^5$ J/m$^3$) & (mJ/m$^2$) & & (nm) & (nm) & & & (GHz) & ($k_BT_{300}$)\\
+\midrule
+Néel A: Pt/Co/AlOx & 1.10 & 16.0 & 5.80 & 2.80 & interf. & 1.5 & 5.25 & 0.919 & 0.722 & 29.55 & 146 \\
+Néel B: Pt/Co/MgO & 1.40 & 27.5 & 2.18 & 2.05 & interf. & 1.06 & 11.22 & 0.836 & 0.657 & 8.75 & 177 \\
+Bloch (gemelo de B) & 1.40 & 27.5 & 2.18 & 2.05 & volumen & 1.06 & 11.22 & 0.836 & 0.657 & 8.75 & 177 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Origen de los parámetros.}
+\begin{itemize}
+\item Néel A: son los valores de Costilla \emph{et al.} \cite{Costilla2026}, con $K=5.8\times10^5$~J/m$^3$
+\emph{ya efectiva} ($K=K_a-K_d$ en ese trabajo).
+\item Néel B: Boulle \emph{et al.} \cite{Boulle2016} dan, en los métodos de la versión arXiv:1601.02278,
+``$K=1.45\times10^6$ J/m$^3$, $M_s=1.4\times10^6$ A/m, $A=27.5$ pJ/m, $D=2.05$ mJ/m$^2$ and a film thickness
+$t=1.06$ nm''. En el texto principal $K$ se llama ``magnetocrystalline anisotropy constant'' y se define
+$K_{\rm eff}=K-\mu_0M_s^2(1-N_{\rm DW})/2$. Además, sus simulaciones de mumax3/OOMMF incluyen la magnetostática
+completa. \textbf{Por lo tanto $1.45\times10^6$ es $K_u$ (no efectiva)}, y en nuestro modelo local
+$K_{\rm eff}=1.45\times10^6-\mu_0(1.4\times10^6)^2/2=2.18\times10^5$~J/m$^3$.
+\item Advertencia: el skyrmion de 128~nm de Boulle (en un punto de 420~nm) está estabilizado en parte por la
+magnetostática no local y el confinamiento. En nuestro modelo local, sin esos efectos, el skyrmion aislado de
+Néel B mide $r_0\simeq9$~nm.
+\item Advertencia sobre Néel A: Costilla \emph{et al.} reportan $r_{\rm sk}\approx7.5$~nm, mientras que nuestro
+contorno $m_n=0$ da $r_0=5.56$~nm en el plano (verificado con la solución radial 1D). La diferencia
+probablemente viene de la definición de radio o del ancho de la cáscara de su simulación; no la investigamos más.
+\item La quiralidad física de Pt/Co/MgO es de paredes Néel ``left-handed'' \cite{Boulle2016}. Cuál de los
+signos de $D$ (respecto de la normal \emph{exterior} del tubo) corresponde a un tubo real depende de si el metal
+pesado está por dentro o por fuera de la capa de Co. Por eso damos los dos signos. $D>0$ es la convención de
+Costilla, en la que la DMI y la DMI de curvatura cooperan en zonas convexas.
+\end{itemize}

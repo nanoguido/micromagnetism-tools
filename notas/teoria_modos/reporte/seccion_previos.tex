@@ -1,0 +1,58 @@
+Esta sección resume la revisión bibliográfica de \texttt{notas/estado\_del\_arte.md}, en la que se leyó el texto
+completo de los trabajos citados y se hizo una búsqueda de 2023--2026. ``No encontrado'' significa que no lo
+encontramos en esa búsqueda, no que se haya demostrado que no existe.
+
+\paragraph{Lo que ya está publicado.}
+\begin{itemize}
+\item \textbf{Costilla \emph{et al.}, arXiv:2612.27145} \cite{Costilla2026}. Tiene la \emph{misma geometría}
+($z(x)=R+A\e^{-(x/B)^2}$, $R=100$~nm) y el \emph{mismo material} (Pt/Co/AlOx, nuestro Néel A), y trata sólo
+Néel. Calcula el pozo o la barrera del skyrmion rígido a primer orden en $H$, la anchura crítica
+$B_c\approx\sqrt6R$ (Ec.~A1) a la que el centro pasa de mínimo a máximo, y la dinámica de Thiele con
+spin-transfer: una rotación azimutal espontánea de hasta 13.1~MHz y la corriente de desanclaje. \emph{No}
+calcula modos internos, FMR ni susceptibilidad, ni trata Bloch. El criterio $\sqrt6R$ y la regla ``Néel con
+$D>0$ anclado en el bulto para $B=R$'' son suyos.
+\item \textbf{Costilla \emph{et al.}, arXiv:2603.15545} \cite{Costilla2026b}. Formula Thiele generalizado con
+torque de Zhang--Li en superficies curvas, con un toro como caso de estudio. Para Bloch sólo da datos
+numéricos y encuentra un paisaje de energía ``dos órdenes de magnitud'' más débil. No calcula modos.
+\item \textbf{Korniienko \emph{et al.} 2020} \cite{Korniienko2020}. Calcula los autoestados de un skyrmion de Néel
+sobre un \emph{bulto gaussiano en un film plano} (simetría rotacional, $\Delta=0$ en el centro, sólo $A>0$).
+Encuentra modos $\mu=\pm2,3$ y radiales inducidos, y el girómodo $\omega_1\approx CH''(0)$. Nuestra constante
+$C=1.5558$ reproduce la suya.
+\item \textbf{Yershov \emph{et al.} 2022} \cite{Yershov2022} y \textbf{Bichs \emph{et al.} 2025} \cite{Bichs2025}.
+Establecen que la energía es lineal en la curvatura para Néel y cuadrática para Bloch, y estudian la deformación
+estática (radial y elíptica) en cilindros, con la equivalencia $\kappa\leftrightarrow d$. No calculan
+frecuencias.
+\item Otros trabajos relacionados:
+\begin{itemize}
+\item masa del skyrmion inducida por curvatura \cite{Pavlis2020};
+\item skyrmions y skyrmionium estabilizados por el gradiente de curvatura \cite{Pylypovskyi2018};
+\item fases skyrmion/stripe en cilindros \cite{Kechrakos2020};
+\item hibridación de magnones \emph{propagantes} al enrollar un film en un tubo \cite{Brevis2024};
+\item breathing de skyrmions confinados con dipolar completo en dots planos \cite{KimJV2014};
+\item hosts curvos experimentales de Pt/Co/Ta \cite{Koraltan2025}.
+\end{itemize}
+\end{itemize}
+
+\paragraph{Lo que este informe aporta (no encontrado en la búsqueda).}
+\begin{enumerate}
+\item \textbf{Espectro de modos internos en el tubo modulado}, para Néel con los dos signos de $D$ y para Bloch,
+en función de $A$ con ambos signos (Secs.~\ref{sec:res-A}--\ref{sec:res-mu2}).
+\item \textbf{La ventana $\sqrt2R<B<\sqrt6R$} (Sec.~\ref{sec:res-A}), en la que el skyrmion está anclado pero el
+corrimiento de la respiración en el sitio de anclaje cambia de signo. Incluye la regla de signo y la corrección
+por $f_\Delta$ del cruce inferior. El cruce superior es el de Costilla.
+\item \textbf{Activación del modo elíptico $\mu=2$ en FMR con peso $\propto\Delta^2$} y su desaparición en el
+punto umbílico $2A(R+A)=B^2$ (Sec.~\ref{sec:res-mu2}). En el bulto de Korniienko $\Delta(0)=0$, así que este
+efecto no aparece allí.
+\item \textbf{Paridad en el tubo} (Sec.~\ref{sec:res-par}): Bloch es par respecto del plano, pero en el tubo tiene
+un término lineal en $A$ suprimido por $\ell/R$. También es nuevo el anclaje de Bloch tanto en bulto como en
+cuello.
+\item \textbf{Corrección métrica para Bloch}: aporta del orden de un tercio del corrimiento
+(Sec.~\ref{sec:res-kappa}).
+\item \textbf{Validez de $K_{\rm eff}$ local}: en el film de Pt/Co/AlOx de 1.5~nm, el dipolar completo baja la
+respiración un 31\% (Sec.~\ref{sec:res-plano}). Es la aproximación que usan Costilla y Korniienko en el mismo
+material.
+\end{enumerate}
+
+\paragraph{Riesgo.} El solapamiento principal es con Costilla \emph{et al.} \cite{Costilla2026}: misma geometría,
+mismo material y un grupo que ya publicó eigenmodos en el bulto. Lo nuestro es la espectroscopía de modos; su
+trabajo es estática más Thiele.

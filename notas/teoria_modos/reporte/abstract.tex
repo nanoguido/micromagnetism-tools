@@ -1,0 +1,23 @@
+Formulamos el funcional micromagnético de capa delgada de un nanotubo modulado $R(z)=R_b+A\e^{-(z/B)^2}$ con
+geometría diferencial explícita: métrica, Christoffel y conexión de espín, operador de forma y coordenadas
+normales de Riemann. Lo hacemos para DMI interfacial (Néel) y de volumen (Bloch). Lo resolvemos con un solver 2D
+polar geodésico que calcula el equilibrio y la LLG linealizada (modos propios, anchos de línea y espectros de
+FMR), y lo complementamos con la ecuación de Thiele en coordenadas generalizadas. El solver reproduce a
+Kravchuk \emph{et al.} (2018), Korniienko \emph{et al.} (2020) y Bichs \emph{et al.} (2025), y a mumax3 en el film
+plano sin dipolar (respiración 9.45 frente a 9.37~GHz).
+\textbf{Resultados en función de la amplitud $A$} (bulto $A>0$, cuello $A<0$, respecto del cilindro):
+\begin{itemize}
+\item En Néel el corrimiento de la respiración es lineal en $A$ y cambia de signo en $B\approx1.25$--$1.44\,R$. La
+fórmula local predice el cruce y lo reduce a $\sqrt2R$ si $f_\Delta\to0$. La estabilidad posicional cambia en
+$B\approx2.5$--$2.7\,R$, cerca del $\sqrt6R$ de Costilla \emph{et al.}
+\item Entre ambos cruces hay una ventana en la que el skyrmion está anclado pero su respiración sube en lugar de
+bajar. La regla vale para los dos signos de $D$ y no la encontramos publicada. Desaparece cuando
+$r_0/R\gtrsim0.2$.
+\item El modo elíptico $\mu=2$ se vuelve activo en FMR normal con peso $\propto\Delta(0)^{2.2}$ y se apaga en el
+punto umbílico $2A(R+A)=B^2$.
+\item Bloch es par en $H$ respecto del plano, pero en el tubo tiene una respuesta lineal en $A$ unas 10 veces
+menor que Néel, y queda anclado tanto en el bulto como en el cuello.
+\end{itemize}
+Limitación principal: con dipolar completo mumax3 baja la respiración del film un 31\%, algo que el modelo de
+$K_{\rm eff}$ local (el nuestro y el de la literatura) no captura. Las predicciones en el tubo están pendientes de
+validación con mumax3.

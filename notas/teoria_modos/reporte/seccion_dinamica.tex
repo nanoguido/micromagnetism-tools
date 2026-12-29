@@ -1,0 +1,107 @@
+\subsection{Ecuación de Thiele en coordenadas generalizadas}\label{sec:thiele}
+Con el ansatz de onda viajera $\mm(\bm\xi-\bm X(t))$ sobre la superficie, $\bm X=(X^1,X^2)=(s,\varphi)$, la LLG
+proyectada da \cite{Thiele1973,Korniienko2020,Costilla2026}
+\begin{equation}\label{eq:thiele}
+G\,\varepsilon_{ij}\sqrt{g}\,\dot X^j-\alpha\,\mathcal D\,g_{ij}\dot X^j=\partial_i U,\qquad
+G=\frac{M_sd}{\gamma}\int\mm\cdot(\partial_1\mm\times\partial_2\mm)\,\dd S=\frac{4\pi QM_sd}{\gamma},\quad
+\mathcal D=\frac{M_sd}{\gamma}\int(\partial_s\mm)^2\dd S ,
+\end{equation}
+con $\sqrt g=\rho$ y $U(s)=E_{\rm sk}(\ks(s),\kp(s))$ (aproximación adiabática) o el potencial rígido calculado
+con la textura de equilibrio (más abajo). Como el tubo es invariante bajo rotaciones, $\partial_\varphi U=0$. La
+componente $\varphi$ da entonces $\rho\dot\varphi=-(G\varepsilon/\alpha\mathcal D)\dot s$, y la componente $s$:
+\begin{equation}
+\dot s=-\frac{\alpha\mathcal D}{G^2+\alpha^2\mathcal D^2}\,\partial_sU,\qquad
+\rho\,\dot\varphi=\frac{G\,\varepsilon}{G^2+\alpha^2\mathcal D^2}\,\partial_s U ,
+\end{equation}
+que es la forma de Costilla \emph{et al.} ($\omega=-\Lambda_G\,g_{22}^{-1/2}F_1$). Linealizando en el centro,
+$U\simeq U_0+\tfrac12k_zs^2$:
+\begin{itemize}
+\item La traslación azimutal es un \emph{modo cero exacto}. No hay modo girotrópico oscilante: el modo
+$\mu=1$ del film, que en un bulto 2D se vuelve un giro de frecuencia $\omega_g\propto H''(0)$
+\cite{Korniienko2020}, aquí tiene frecuencia nula, porque la rigidez sólo existe en una dirección.
+\item Un desplazamiento axial $s_0$ se relaja con la tasa $\Gamma_z=\alpha\mathcal Dk_z/(G^2+\alpha^2\mathcal D^2)$
+mientras el skyrmion gira alrededor del tubo con velocidad angular
+$\dot\varphi\simeq Gk_zs_0/[(G^2+\alpha^2\mathcal D^2)R_0]$. Es un movimiento no lineal en la amplitud, no
+una resonancia.
+\item Si $k_z<0$, el centro es inestable y el skyrmion deriva hacia el flanco en espiral.
+\end{itemize}
+\paragraph{Masa e inercia.} Si se agrega un término de masa $M$ (definido, por ejemplo, con el centro de masa de
+$1-m_z$ \cite{Makhfudz2012}), la aceleración covariante introduce Christoffel. La ecuación resultante es una
+geodésica forzada:
+\begin{equation}
+M\big(\ddot X^i+\Gamma^i_{jk}\dot X^j\dot X^k\big)=g^{il}\big(-\partial_lU-G\varepsilon_{lj}\sqrt g\,\dot X^j-\alpha\mathcal Dg_{lj}\dot X^j\big),
+\end{equation}
+es decir, $M(\ddot s-\rho\rho'\dot\varphi^2)=\dots$ y $M(\ddot\varphi+2\tfrac{\rho'}{\rho}\dot s\dot\varphi)=\dots$ (fuerzas
+centrífuga y de Coriolis de la superficie de revolución, que se anulan en el centro, $\rho'=0$). Linealizando
+aparece, además del modo cero, un modo ``ciclotrón'' $\omega_c^2=G^2/M^2+k_z/M$. Kravchuk \emph{et al.}
+\cite{Kravchuk2018} mostraron que con la definición física del centro (primer momento de la carga topológica)
+la dinámica es \emph{sin masa}, y que ese modo es simplemente el modo interno $\mu=-1$ (giro CCW de alta
+frecuencia). Por eso no usamos $M$: el modo $\mu=-1$ se obtiene directamente de la linealización.
+
+\subsection{Linealización de la LLG: problema de autovalores}\label{sec:lin}
+Este es el método principal. Seguimos la formulación de modos normales de d'Aquino \emph{et al.}
+\cite{dAquino2009} y el ``método de autovalores'' del problema estándar de FMR de Baker \emph{et al.}
+\cite{Baker2017}. Con $\mm_0$ el equilibrio y $\lambda_i=\mm_{0i}\cdot(Q\mm_0)_i$ el multiplicador de Lagrange
+de $|\mm_i|=1$, la segunda variación en el espacio tangente es
+\begin{equation}
+\mathcal H=P^{\rm T}(Q-\Lambda)P,\qquad \delta\mm_i=a_i\bm e_{1i}+b_i\bm e_{2i},\quad \bm e_1=\partial_\theta\mm,\ \bm e_2=\mm\times\bm e_1 ,
+\end{equation}
+y la LLG linealizada, con $\bm x=(a,b)$ y el área nodal $w_i$, queda
+\begin{equation}\label{eq:linllg}
+(1-\alpha J)\,\dot{\bm x}=C J\mathcal H\bm x,\qquad C_i=\frac{\gamma}{M_s w_i},\quad J=\begin{pmatrix}0&-1\\1&0\end{pmatrix}.
+\end{equation}
+Con $\bm x\propto\e^{\lambda t}$ y $\alpha=0$, los autovalores son $\lambda=\mp i\omega$ (reales si y sólo si
+$\mathcal H\ge0$). Con $\alpha>0$, $\lambda=-i\omega-\Gamma$, y $\Gamma$ da el semiancho de línea (FWHM en
+frecuencia $=\Gamma/\pi$ si $\Gamma$ está en rad/s). Los autovalores más cercanos a cero se calculan con Arnoldi
+en modo shift-invert (\texttt{scipy.sparse.linalg.eigs}). Es el mismo problema de autovalores del ``método 2'' de
+Baker, pero sobre la superficie curva y en el marco local.
+
+\paragraph{Armónicos azimutales y acoplamiento por $\Delta$.} Con curvatura isótropa ($\Delta=0$) el operador
+conmuta con las rotaciones en $\chi$. Cada armónico $\delta\theta\propto f(r)\cos(\omega t+\mu\chi)$ da entonces
+un problema radial independiente: el de Schütte y Garst y Lin \emph{et al.} \cite{SchutteGarst2014,Lin2014},
+que en la forma de Kravchuk \emph{et al.} es $\hat{\mathcal H}_\mu\psi=\omega\sigma_x\psi$ \cite{Kravchuk2018}.
+Usamos la convención de Kravchuk: $\mu=+1$ es la traslación (modo cero), $\mu=-1$ el giro CCW de alta
+frecuencia, $\mu=0$ la respiración y $\mu=\pm2$ los modos elípticos. La parte anisótropa
+\eqref{eq:ex1}--\eqref{eq:dm1} contiene $\cos2\chi$ y $\sin2\chi$ y acopla $\mu\leftrightarrow\mu\pm2$. Además,
+la elipticidad estática del equilibrio es de orden $\Delta$, y la tercera variación evaluada sobre ella contribuye
+al mismo orden. Por eso el sistema truncado consistente no es ``sistema radial $+\,\Delta\times$acoplamiento'':
+hay que linealizar alrededor del equilibrio 2D exacto. Nuestra discretización espectral en $\chi$ con $N_\chi$
+puntos es precisamente el sistema acoplado de armónicos truncado en $|\mu|\le(N_\chi-1)/2$, con equilibrio y
+Hessiano consistentes. La convergencia en la truncación se discute en la Sec.~\ref{sec:res-val}. Cada modo se
+clasifica por su peso en los armónicos $\mu$ (FFT de $\delta\theta$ y $\sin\theta\,\delta\psi$ en $\chi$) y por su
+localización (fracción de la norma en $r<r_0+3\ell+5$~nm). Los modos localizados están por debajo del borde del
+continuo, que es el gap del fondo $\mm=\nn$:
+\begin{equation}
+f_{\rm gap}=\frac{\gamma}{2\pi M_s}\sqrt{4ab-c^2},\quad
+\begin{cases}a=K_{\rm eff}-A\ks^2-2DH,\ b=K_{\rm eff}-A\kp^2-2DH,\ c=0 & \text{Néel}\\
+a=K_{\rm eff}-A\ks^2,\ b=K_{\rm eff}-A\kp^2,\ c=2D\Delta & \text{Bloch.}\end{cases}
+\end{equation}
+
+\paragraph{Pesos de FMR y espectro de absorción.} Un campo de radiofrecuencia uniforme $\bm b\,\e^{-i\omega t}$
+(local a la escala del skyrmion, $r_{\rm sk}\ll R_0$) entra como un forzamiento $-\gamma JP^{\rm T}\bm b$ en
+\eqref{eq:linllg}. Calculamos la respuesta por expansión modal con los autovectores derechos e izquierdos del
+problema amortiguado:
+\begin{equation}
+\chi_b(\omega)=\sum_k\frac{(\bm b\cdot\bm x_k)(\bm y_k^{\rm T}\bm F)}{(\bm y_k^{\rm T}\bm x_k)}\,\frac{-1}{\lambda_k+i\omega},\qquad
+P(\omega)\propto\omega\,\mathrm{Im}\,\chi_b(\omega).
+\end{equation}
+Consideramos tres excitaciones en el punto del skyrmion: normal a la superficie (en el tubo, $\bm b$ radial: acopla
+$\mu=0$), tangente azimutal $\bm e_\varphi$ y tangente axial $\bm e_s$ (acoplan $\mu=\pm1$). El peso de cada modo es
+la absorción integrada atribuida a su polo.
+
+\subsection{Conexión con el método de ringdown + FFT de mumax3}
+En la validación con mumax3 (\texttt{ext\_ModeMaps}) se excita el sistema con un pulso (sinc o escalón de campo)
+y se registra $\mm(\bm r,t)$; la FFT temporal da el espectro, y la FFT espacial por celda da los mapas de modo
+\cite{Baker2017}. Las dos vías miden lo mismo en el régimen lineal:
+\begin{itemize}
+\item Los picos del ringdown están en $\omega_k$ y tienen FWHM $\simeq\Gamma_k/\pi$. Las amplitudes relativas
+siguen los pesos $(\bm b\cdot\bm x_k)(\bm y_k\cdot\bm F)$ para un pulso con la misma polarización.
+\item Para comparar mapas de modo, hay que proyectar la magnetización de mumax sobre el marco local
+$(\bm e_\varphi,\bm e_s,\nn)$ de cada celda y luego sobre $(\bm e_1,\bm e_2)$ del equilibrio. Después, la FFT en el
+ángulo alrededor del centro del skyrmion da $\mu$.
+\item El modo cero (traslación azimutal) aparece en el ringdown como una deriva lenta en $\varphi$, no como un pico.
+Las frecuencias $\lesssim0.1$~GHz no se resuelven en ventanas de unos pocos ns.
+\item Diferencias esperables: en mumax hay espesor numérico de la cáscara, escalonamiento (staircasing) y
+discretización de la normal por celda. La teoría no tiene esos errores, pero es de capa delgada y no incluye la
+dipolar no local.
+\end{itemize}

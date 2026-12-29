@@ -1,0 +1,254 @@
+==============================================================================
+A. Geometria diferencial
+==============================================================================
+
+--- Primera forma fundamental g_ij en (s, phi) ---
+⎡1    0  ⎤
+⎢        ⎥
+⎢    2   ⎥
+⎣0  ρ (s)⎦
+
+Simbolos de Christoffel no nulos:
+  Gamma^s_{phiphi} = -rho(s)*Derivative(rho(s), s)
+  Gamma^phi_{sphi} = Derivative(rho(s), s)/rho(s)
+
+--- kappa_s (meridional) ---
+          2           2                
+d        d           d         d       
+──(ρ(s))⋅───(z(s)) - ───(ρ(s))⋅──(z(s))
+ds         2           2       ds      
+         ds          ds                
+
+--- kappa_phi (azimutal) ---
+d       
+──(z(s))
+ds      
+────────
+  ρ(s)  
+
+Theorema egregium  kappa_s*kappa_phi = -rho''/rho : True
+Conexion de espin  Omega = rho'/rho = Gamma^phi_{s phi};   K = -d_s Omega - Omega^2 : True
+
+--- Laplace-Beltrami en (s,phi) ---
+                                       2          
+                                      ∂           
+               ∂           d          ───(f(s, φ))
+ 2             ──(f(s, φ))⋅──(ρ(s))     2         
+∂              ∂s          ds         ∂φ          
+───(f(s, φ)) + ──────────────────── + ────────────
+  2                    ρ(s)               2       
+∂s                                       ρ (s)    
+Con R(z): kappa_s = -R''/g^3, kappa_phi = 1/(R g), Omega = R'/(R g), ds = g dz (ver derivacion.py)
+
+--- Gaussiana: kappa_s(0) ---
+2⋅A
+───
+ 2 
+B  
+
+--- Gaussiana: d^2 kappa_s/ds^2 (0) ---
+      ⎛   2    2⎞ 
+-12⋅A⋅⎝2⋅A  + B ⎠ 
+──────────────────
+         6        
+        B         
+
+--- Gaussiana: kappa_phi(0) ---
+   1   
+───────
+A + R_b
+
+--- Gaussiana: d^2 kappa_phi/ds^2 (0) ---
+     ⎛   2              2⎞ 
+-2⋅A⋅⎝2⋅A  + 2⋅A⋅R_b - B ⎠ 
+───────────────────────────
+        4          2       
+       B ⋅(A + R_b)        
+
+--- Gaussiana: dOmega/ds (0)  (= -K(0) pues Omega(0)=0) ---
+   -2⋅A     
+────────────
+ 2          
+B ⋅(A + R_b)
+
+--- Gaussiana: H''(0) ---
+   ⎛    4       3          2  2       2    2         2        4      2    2⎞ 
+-A⋅⎝12⋅A  + 24⋅A ⋅R_b + 8⋅A ⋅B  + 12⋅A ⋅R_b  + 14⋅A⋅B ⋅R_b - B  + 6⋅B ⋅R_b ⎠ 
+─────────────────────────────────────────────────────────────────────────────
+                                 6          2                                
+                                B ⋅(A + R_b)                                 
+H''(0) = 0  <=>  B^2 = 6 R0^2 + ... (limite |A| << R0: B_c = sqrt(6) R0, Costilla)
+
+==============================================================================
+B. Funcional curvilineo (marco (e_phi, e_s, n))
+==============================================================================
+
+--- DMI interfacial, orden 0 (plana + conexion) ---
+D⋅(Ω⋅mₙ⋅mᵥ + mₙ⋅μᵤ + mₙ⋅mvᵥ - mᵤ⋅mnᵤ - mᵥ⋅mnᵥ)
+
+--- DMI interfacial, orden 1 ---
+    2          
+D⋅mₙ ⋅(κᵩ + κₛ)
+=> e_int^(1) = D (kappa_s+kappa_phi) m_n^2 = 2 D H m_n^2  (ISOTROPA, sin parte Delta)
+
+--- Intercambio O(kappa) - [2AH (DMI Neel isotropa) + 2A Delta (DMI anisotropa)] ---
+2⋅A⋅Δ⋅Ω⋅mₙ⋅mᵥ + 2⋅A⋅H⋅Ω⋅mₙ⋅mᵥ
+   (resto = terminos con Omega x kappa, conexion; nulos en el centro Omega = 0)
+Intercambio O(kappa^2) = A(H^2+D^2)(|m|^2 + m_n^2) + 2 A H Delta (m_u^2 - m_v^2) : True
+DMI volumen O(kappa) = 2 D Delta m_u m_v : True
+
+Resumen (centro de la modulacion, Omega = 0), con |m| = 1 y salvo constantes:
+  Neel  : D_eff = D + 2AH ;  K_c = K_eff - 2DH - A(H^2+Delta^2)
+          + 2A Delta [m_n(d_u m_u - d_v m_v) - m_u d_u m_n + m_v d_v m_n]   (DMI anisotropa ~ C2v)
+          + 2A H Delta (m_u^2 - m_v^2)                                          (anisotropia en el plano)
+  Bloch : D (bulk) + 2AH (DMI Neel inducida) ;  K_c = K_eff - A(H^2+Delta^2)
+          + 2A Delta [...] + 2AH Delta (m_u^2 - m_v^2) + 2 D Delta m_u m_v
+  Cilindro (k_s=0, k_phi=1/R): H = Delta = 1/(2R) -> 2DH m_n^2 = (D/R) m_n^2 (Neel)
+
+==============================================================================
+C. Marco polar geodesico (e_r, e_chi, n)
+==============================================================================
+Esfera (G = a sin(r/a), kappa = 1/a, K = 1/a^2): D_r m y D_chi m exactas : True
+Cilindro (G = r, k_rr = H + Delta cos2chi, k_rchi = -Delta sin2chi, k_chichi = H - Delta cos2chi): True
+Forma general usada en el solver (orden kappa^2, curvaturas evaluadas en el punto):
+  k_rr = H + Delta cos 2chi,  k_rchi = -Delta sin 2chi,  k_chichi = H - Delta cos 2chi
+  (chi medido desde la direccion azimutal e_phi);  G(r) = sin(sqrt(K) r)/sqrt(K) (K>0),
+  sinh(sqrt(-K) r)/sqrt(-K) (K<0):  g_chichi = G^2 = r^2 (1 - K r^2/3 + ...).
+  El modelo es EXACTO (capa delgada) en la esfera y en el cilindro.
+==============================================================================
+D. Skyrmion redondo: energia promediada en chi, con metrica
+==============================================================================
+
+--- <e_ex> G  (promedio en chi; skyrmion redondo; O(K_G)) ---
+                                                                               ↪
+                                                                               ↪
+   2                      2        2                      2                    ↪
+A⋅Δ ⋅r⋅cos(2⋅θ(r))   3⋅A⋅Δ ⋅r   A⋅H ⋅r⋅cos(2⋅θ(r))   3⋅A⋅H ⋅r                  ↪
+────────────────── + ──────── + ────────────────── + ──────── + 2⋅A⋅H⋅r⋅cos(ψ) ↪
+        2               2               2               2                      ↪
+
+↪                                                                              ↪
+↪                                                                              ↪
+↪                                                                       2      ↪
+↪  d          A⋅H⋅sin(ψ - 2⋅θ(r))   A⋅H⋅sin(ψ + 2⋅θ(r))       ⎛d       ⎞    A⋅ ↪
+↪ ⋅──(θ(r)) - ─────────────────── + ─────────────────── + A⋅r⋅⎜──(θ(r))⎟  - ── ↪
+↪  dr                  2                     2                ⎝dr      ⎠       ↪
+
+↪                         ⎛                                                    ↪
+↪                         ⎜                                                    ↪
+↪                         ⎜     2  3                  2  3      2  3           ↪
+↪ cos(2⋅θ(r))    A        ⎜  A⋅Δ ⋅r ⋅cos(2⋅θ(r))   A⋅Δ ⋅r    A⋅H ⋅r ⋅cos(2⋅θ(r ↪
+↪ ─────────── + ─── + K_G⋅⎜- ─────────────────── - ─────── - ───────────────── ↪
+↪    2⋅r        2⋅r       ⎝          12               4              12        ↪
+
+↪                                                                              ↪
+↪                     3        d                                               ↪
+↪         2  3   A⋅H⋅r ⋅cos(ψ)⋅──(θ(r))        2                        2      ↪
+↪ ))   A⋅H ⋅r                  dr         A⋅H⋅r ⋅sin(ψ - 2⋅θ(r))   A⋅H⋅r ⋅sin( ↪
+↪ ── - ─────── - ────────────────────── + ────────────────────── - ─────────── ↪
+↪         4                3                        4                        4 ↪
+
+↪                              2                            ⎞
+↪                  3 ⎛d       ⎞                             ⎟
+↪               A⋅r ⋅⎜──(θ(r))⎟                             ⎟
+↪ ψ + 2⋅θ(r))        ⎝dr      ⎠    5⋅A⋅r⋅cos(2⋅θ(r))   5⋅A⋅r⎟
+↪ ─────────── - ──────────────── + ───────────────── - ─────⎟
+↪                      6                  12            12  ⎠
+
+--- <e_int> G  (promedio en chi; skyrmion redondo; O(K_G)) ---
+                                                                               ↪
+                                                                               ↪
+                                       d          D⋅sin(ψ - 2⋅θ(r))   D⋅sin(ψ  ↪
+D⋅H⋅r⋅cos(2⋅θ(r)) + D⋅H⋅r + D⋅r⋅cos(ψ)⋅──(θ(r)) - ───────────────── + ──────── ↪
+                                       dr                 4                    ↪
+
+↪                 ⎛                                   3        d               ↪
+↪                 ⎜       3                    3   D⋅r ⋅cos(ψ)⋅──(θ(r))      2 ↪
+↪ + 2⋅θ(r))       ⎜  D⋅H⋅r ⋅cos(2⋅θ(r))   D⋅H⋅r                dr         D⋅r  ↪
+↪ ───────── + K_G⋅⎜- ────────────────── - ────── - ──────────────────── + ──── ↪
+↪ 4               ⎝          6              6               6                  ↪
+
+↪                                        ⎞
+↪                       2                ⎟
+↪ ⋅sin(ψ - 2⋅θ(r))   D⋅r ⋅sin(ψ + 2⋅θ(r))⎟
+↪ ──────────────── - ────────────────────⎟
+↪      8                      8          ⎠
+
+--- <e_bulk> G  (promedio en chi; skyrmion redondo; O(K_G)) ---
+                                                 ⎛     3        d              ↪
+                                                 ⎜  D⋅r ⋅sin(ψ)⋅──(θ(r))       ↪
+           d          D⋅sin(ψ)⋅sin(2⋅θ(r))       ⎜              dr         D⋅r ↪
+D⋅r⋅sin(ψ)⋅──(θ(r)) + ──────────────────── + K_G⋅⎜- ──────────────────── - ─── ↪
+           dr                  2                 ⎝           6                 ↪
+
+↪                     ⎞
+↪ 2                   ⎟
+↪  ⋅sin(ψ)⋅sin(2⋅θ(r))⎟
+↪ ────────────────────⎟
+↪         4           ⎠
+
+--- <e_ani> G  (promedio en chi; skyrmion redondo; O(K_G)) ---
+             3    2                           
+  K_G⋅K_eff⋅r ⋅sin (θ(r))              2      
+- ─────────────────────── + K_eff⋅r⋅sin (θ(r))
+             6                                
+
+O(K^0): <e_ex> = A(th'^2+s^2/r^2) + 2AH cos(psi)(th'+sc/r) + A(H^2+D^2)(1+cos^2 th) : True
+O(K^0): <e_int> = D cos(psi)(th'+sc/r) + 2DH cos^2 th : True
+O(K^0): <e_bulk> = D sin(psi)(th'+sc/r) : True
+
+--- Coeficiente de K_G en <e_ex> G ---
+    ⎛                                                                          ↪
+    ⎜   2  2                  2  2    2  2                  2  2        2      ↪
+A⋅r⋅⎜- Δ ⋅r ⋅cos(2⋅θ(r)) - 3⋅Δ ⋅r  - H ⋅r ⋅cos(2⋅θ(r)) - 3⋅H ⋅r  - 4⋅H⋅r ⋅cos( ↪
+    ⎝                                                                          ↪
+────────────────────────────────────────────────────────────────────────────── ↪
+                                                                               ↪
+
+↪                                                                              ↪
+↪    d                                                             2 ⎛d        ↪
+↪ ψ)⋅──(θ(r)) + 3⋅H⋅r⋅sin(ψ - 2⋅θ(r)) - 3⋅H⋅r⋅sin(ψ + 2⋅θ(r)) - 2⋅r ⋅⎜──(θ(r)) ↪
+↪    dr                                                              ⎝dr       ↪
+↪ ──────────────────────────────────────────────────────────────────────────── ↪
+↪          12                                                                  ↪
+
+↪  2                    ⎞
+↪ ⎞                     ⎟
+↪ ⎟  + 5⋅cos(2⋅θ(r)) - 5⎟
+↪ ⎠                     ⎠
+↪ ───────────────────────
+↪                        
+
+--- Coeficiente de K_G en <e_int> G ---
+   2 ⎛                                        d                                ↪
+D⋅r ⋅⎜-4⋅H⋅r⋅cos(2⋅θ(r)) - 4⋅H⋅r - 4⋅r⋅cos(ψ)⋅──(θ(r)) + 3⋅sin(ψ - 2⋅θ(r)) - 3 ↪
+     ⎝                                        dr                               ↪
+────────────────────────────────────────────────────────────────────────────── ↪
+                                              24                               ↪
+
+↪                 ⎞
+↪ ⋅sin(ψ + 2⋅θ(r))⎟
+↪                 ⎠
+↪ ─────────────────
+↪                  
+
+--- Coeficiente de K_G en <e_bulk> G ---
+    2 ⎛    d                       ⎞        
+-D⋅r ⋅⎜2⋅r⋅──(θ(r)) + 3⋅sin(2⋅θ(r))⎟⋅sin(ψ) 
+      ⎝    dr                      ⎠        
+────────────────────────────────────────────
+                     12                     
+
+--- Coeficiente de K_G en <e_ani> G ---
+        3    2       
+-K_eff⋅r ⋅sin (θ(r)) 
+─────────────────────
+          6          
+
+Interpretacion: la metrica de la superficie (curvatura intrinseca K = kappa_s kappa_phi) entra a O(K r^2):
+  area  G ~ r(1 - K r^2/6)   y  conexion  G'/G ~ 1/r - K r/3.
+Para Bloch esto es del MISMO orden que A kappa^2 y que (2AH)^2/D: debe incluirse (el modelo previo
+de modelo.md usaba metrica plana).  El solver numerico (modos_solver.py) usa G(r) exacta de curvatura
+constante K.
+
+LaTeX escrito en resultados/derivacion_curvilinea_latex.txt
