@@ -1,0 +1,37 @@
+/*
+	Skyrmion de Bloch a campo cero en un tubo de FeGe (Beg et al. 2015): cilindro desde @PROFILE@,
+	R = @R@ nm, pared de 10 nm, largo ±150 nm, celdas de @CELL@ m, dipolar completa, sin anisotropía.
+	Semilla: fondo radial (m = n) y núcleo invertido de radio 30 nm (el disco plano da 36.7 nm) en phi = 0, z = 0.
+	Protocolo v2 (sin relax): @TDYN@ ps de dinámica con alpha = 0.5, tabla cada 10 ps y m·n cada 100 ps.
+	El estado final se juzga por la tabla (MaxTorque, energía) y la serie de snapshots.
+*/
+profile := "@PROFILE@"
+thk := 10e-9
+rsk := 30e-9
+c   := @CELL@
+
+SetGridSize(@NXY@, @NXY@, @NZ@)
+SetCellSize(c, c, c)
+SetGeom(ext_ProfileTube(profile, thk))
+EdgeSmooth = @SMOOTH@
+EnableDemag = true
+
+Msat  = 384e3
+Aex   = 8.78e-12
+Dbulk = 1.58e-3
+alpha = 0.5
+
+ext_NormalFromProfile(profile)   // solo para la semilla y para m·n; sin anisotropía
+m = ext_NormalConfig()
+m.SetInShape(Circle(2*rsk).RotY(pi/2).Intersect(XRange(0, inf)), Uniform(-1, 0, 0))
+
+mn := Dot(m, ext_normal)
+TableAdd(E_total); TableAdd(E_exch); TableAdd(E_demag); TableAdd(MaxTorque)
+SaveAs(m, "m_initial")
+TableAutoSave(10e-12)
+AutoSave(mn, 100e-12)
+run(@TDYN@e-12)
+TableSave()
+SaveAs(m, "m_final")
+SaveAs(mn, "mn_final")
+print("final: t:", t, "E_total:", E_total.Get(), "E_demag:", E_demag.Get(), "MaxTorque:", MaxTorque.Get())
