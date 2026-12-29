@@ -1,0 +1,36 @@
+/*
+	Efecto de la dipolar en un film plano Pt/Co/AlOx (sin curvatura).
+	Caso @CASE@: espesor @THK@ m, dipolar = @DEMAG@, Ku1 = @KU@ J/m³ (K_eff + μ0Ms²/2 si hay dipolar).
+	Celdas de 0.5 nm, PBC lateral. Relajación + ringdown tras un pulso sinc (Bx y Bz)
+	para excitar respiración (Bz) y giros (Bx); espectro por celda con ext_ModeMaps.
+*/
+c := 0.5e-9
+SetGridSize(256, 256, trunc(@THK@/c + 0.5))
+SetCellSize(c, c, c)
+SetPBC(2, 2, 0)
+EnableDemag = @DEMAG@
+
+Msat  = 1.1e6
+Aex   = 1.6e-11
+Ku1   = @KU@
+anisU = vector(0, 0, 1)
+Dind  = 2.8e-3
+alpha = 0.02
+
+m = Uniform(0, 0, 1)
+m.SetInShape(Circle(12e-9), Uniform(0, 0, -1))
+relax()
+SaveAs(m, "m_relaxed")
+print("relaxed: E_total:", E_total.Get(), "<mz>:", m.Average()[2])
+
+// Ringdown
+t = 0
+fc := 60e9
+t0 := 50e-12
+b  := 5e-3
+B_ext = vector(b*sinc(2*pi*fc*(t-t0)), 0, b*sinc(2*pi*fc*(t-t0)))
+MaxDt = 2e-13
+ext_ModeMaps(m, 0.25e9, 40e9, 0.25e9)
+TableAutoSave(5e-12)
+run(4e-9)
+ext_SaveModeMaps()

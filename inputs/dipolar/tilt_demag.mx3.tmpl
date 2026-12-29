@@ -1,0 +1,32 @@
+/*
+	Escalonado con dipolar: film Pt/Co/AlOx de 1.5 nm (3 celdas de 0.5 nm) inclinado @TH@°,
+	dipolar completa, Ku1 = K_eff + μ0Ms²/2, anisotropía y DMI respecto de la normal n = (sin θ, 0, cos θ).
+*/
+th := @TH@ * pi / 180
+nx := sin(th)
+nz := cos(th)
+c := 0.5e-9
+SetGridSize(224, 192, 224)
+SetCellSize(c, c, c)
+SetGeom(Cuboid(90e-9, 80e-9, 1.5e-9).RotY(th))
+EnableDemag = true
+
+Msat  = 1.1e6
+Aex   = 1.6e-11
+Ku1   = 1.3403e6
+Dind  = 2.8e-3
+alpha = 0.02
+
+ext_NormalFromFile("normal_tilt.ovf")
+ext_AnisUAlongNormal = true
+ext_DindAlongNormal  = true
+
+m = Uniform(nx, 0, nz)
+m.SetInShape(Cylinder(12e-9, 10e-9).RotY(th), Uniform(-nx, 0, -nz))
+mn := Dot(m, ext_normal)
+TableAdd(E_total); TableAdd(E_demag); TableAdd(MaxTorque)
+relax()
+TableSave()
+SaveAs(m, "m_relaxed")
+SaveAs(mn, "mn_relaxed")
+print("tilt", @TH@, "E_total:", E_total.Get(), "E_demag:", E_demag.Get())

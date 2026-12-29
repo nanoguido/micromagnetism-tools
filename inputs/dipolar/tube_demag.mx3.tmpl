@@ -1,0 +1,37 @@
+/*
+	Prueba de memoria y velocidad: tubo Pt/Co/AlOx R = 50 nm, ±75 nm, cáscara real de 1.5 nm
+	(3 celdas de 0.5 nm), dipolar completa, Ku1 = K_eff + μ0Ms²/2. Skyrmion en z = 0, phi = 0.
+	Mide pasos/s en 20 ps de dinámica y luego relaja.
+*/
+profile := "@PROFILE@"
+thk := 1.5e-9
+rsk := 6e-9
+c   := 0.5e-9
+SetGridSize(216, 216, 300)
+SetCellSize(c, c, c)
+SetGeom(ext_ProfileTube(profile, thk))
+EnableDemag = true
+
+Msat  = 1.1e6
+Aex   = 1.6e-11
+Ku1   = 1.3403e6
+Dind  = 2.8e-3
+alpha = 0.02
+
+ext_NormalFromProfile(profile)
+ext_AnisUAlongNormal = true
+ext_DindAlongNormal  = true
+
+m = ext_NormalConfig()
+m.SetInShape(Circle(2*rsk).RotY(pi/2).Intersect(XRange(0, inf)), Uniform(-1, 0, 0))
+mn := Dot(m, ext_normal)
+TableAdd(E_total); TableAdd(E_demag); TableAdd(MaxTorque)
+
+s0 := step
+run(20e-12)
+print("speed: steps:", step - s0, "in 20 ps")
+relax()
+TableSave()
+SaveAs(m, "m_relaxed")
+SaveAs(mn, "mn_relaxed")
+print("relaxed: E_total:", E_total.Get(), "E_demag:", E_demag.Get())
