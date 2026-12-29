@@ -1,0 +1,36 @@
+/*
+	Test de escalonado: film plano Pt/Co/AlOx de 4 nm inclinado @TH@° respecto de la malla
+	(normal n = (sin θ, 0, cos θ)), anisotropía y DMI interfacial respecto de n.
+	Sin artefactos de malla el skyrmion no debería depender de θ.
+*/
+th := @TH@ * pi / 180
+nx := sin(th)
+nz := cos(th)
+
+c := @CELL@
+SetGridSize(trunc(112e-9/c), trunc(96e-9/c), trunc(112e-9/c))
+SetCellSize(c, c, c)
+SetGeom(Cuboid(90e-9, 80e-9, 4e-9).RotY(th))
+EnableDemag = false
+
+Msat  = 1.1e6
+Aex   = 1.6e-11
+Ku1   = 5.8e5
+Dind  = 2.8e-3
+alpha = 0.02
+
+ext_NormalFromFile("normal_tilt.ovf")
+ext_AnisUAlongNormal = @ALONG@
+ext_DindAlongNormal  = @ALONG@
+anisU = vector(nx, 0, nz)
+
+m = Uniform(nx, 0, nz)
+m.SetInShape(Cylinder(12e-9, 10e-9).RotY(th), Uniform(-nx, 0, -nz))
+
+mn := Dot(m, ext_normal)
+TableAdd(E_total); TableAdd(MaxTorque); TableAdd(mn)
+relax()   // sin minimize(): con un núcleo de ~5 celdas, minimize() puede pasar la barrera de colapso
+TableSave()
+SaveAs(m, "m_relaxed")
+SaveAs(mn, "mn_relaxed")
+print("tilt", @TH@, "E_total:", E_total.Get())
