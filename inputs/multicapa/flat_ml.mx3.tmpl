@@ -1,0 +1,42 @@
+/*
+	Multicapa Pt/Co/Ta (Woo et al., Nat. Mater. 15, 501 (2016); arXiv:1502.07376) como medio efectivo.
+	Caso @CASE@: espesor total @T@ nm, film plano, PBC lateral, dipolar completa, sin campo externo.
+
+	Parámetros por volumen de Co (Woo, Methods y texto principal):
+	  Ms = 6e5 A/m (VSM, normalizado al volumen nominal de Co)
+	  μ0Hk = 0.5 T (campo de saturación en el plano de la multicapa)
+	  |D| = 1.3e-3 J/m² (modelo de espaciado de dominios + micromagnetismo)
+	  4·sqrt(A·Keff) ≈ 5.3 mJ/m² → con Keff = μ0·Hk·Ms/2 = 1.5e5 J/m³ da A = 1.17e-11 J/m (derivado, no medido)
+	Pila [Pt(3)/Co(0.9)/Ta(4)]×15 (citada en reviews; confirmar en la versión publicada): f = 0.9/7.9.
+	Medio efectivo: Ms, A, D y Ku escalan con f. Ku por Co se obtiene invirtiendo Hk en el medio efectivo:
+	  μ0Hk = 2Ku/Ms − μ0·f·Ms  →  Ku = Ms·(μ0Hk + μ0·f·Ms)/2.
+*/
+f   := 0.9 / 7.9
+Ms0 := 6e5
+mu0Hk := 0.5
+Ku0 := Ms0 * (mu0Hk + mu0*f*Ms0) / 2
+A0  := (5.3e-3/4) * (5.3e-3/4) / (mu0Hk*Ms0/2)
+D0  := 1.3e-3
+
+Msat  = f * Ms0
+Aex   = f * A0
+Ku1   = f * Ku0
+anisU = vector(0, 0, 1)
+Dind  = f * D0
+alpha = 0.3
+print("efectivo: Ms", f*Ms0, "A", f*A0, "Ku", f*Ku0, "D", f*D0)
+
+cxy := 2e-9
+cz  := 1e-9
+SetGridSize(256, 256, trunc(@T@e-9/cz + 0.5))
+SetCellSize(cxy, cxy, cz)
+SetPBC(2, 2, 0)
+EnableDemag = true
+
+m = Uniform(0, 0, 1)
+m.SetInShape(Circle(@RSEED@e-9), Uniform(0, 0, -1))
+TableAdd(E_total); TableAdd(E_demag); TableAdd(MaxTorque)
+relax()
+TableSave()
+SaveAs(m, "m_relaxed")
+print("relaxed: E_total:", E_total.Get(), "<mz>:", m.Average()[2])
