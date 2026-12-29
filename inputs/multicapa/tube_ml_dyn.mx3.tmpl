@@ -1,6 +1,6 @@
 /*
 	Tubo R = @R@ nm (perfil @PROFILE@), cáscara de @THK@ nm de multicapa Pt/Co/Ta (Woo 2016, medio
-	efectivo; ver flat_ml.mx3.tmpl), dipolar completa, EdgeSmooth = 2, celdas de 0.5 nm.
+	efectivo; ver flat_ml.mx3.tmpl), dipolar completa, EdgeSmooth = 2, celdas de @CELL@ nm.
 	Skyrmion sembrado en z = 0, phi = 0 con el radio del film plano (~12 nm).
 	Protocolo con seguimiento: @TDYN@ ps de dinámica con alpha = 0.5 (tabla cada 10 ps, m·n cada 50 ps)
 	para ver pronto si el skyrmion sobrevive y hacia dónde se mueve; después relax.
@@ -8,7 +8,7 @@
 profile := "@PROFILE@"
 thk := @THK@e-9
 rsk := 12e-9
-c   := 0.5e-9
+c   := @CELL@e-9
 SetGridSize(@NXY@, @NXY@, @NZ@)
 SetCellSize(c, c, c)
 EdgeSmooth = 2
