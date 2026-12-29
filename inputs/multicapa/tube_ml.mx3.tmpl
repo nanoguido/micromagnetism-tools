@@ -1,0 +1,40 @@
+/*
+	Tubo R = @R@ nm (perfil @PROFILE@), cáscara de @THK@ nm de multicapa Pt/Co/Ta (Woo 2016, medio
+	efectivo; ver flat_ml.mx3.tmpl), dipolar completa, EdgeSmooth = 2, celdas de 0.5 nm.
+	Skyrmion sembrado en z = 0, phi = 0 con el radio del film plano (~12 nm). Solo relax.
+*/
+profile := "@PROFILE@"
+thk := @THK@e-9
+rsk := 12e-9
+c   := 0.5e-9
+SetGridSize(@NXY@, @NXY@, @NZ@)
+SetCellSize(c, c, c)
+EdgeSmooth = 2
+SetGeom(ext_ProfileTube(profile, thk))
+EnableDemag = true
+
+f   := 0.9 / 7.9
+Ms0 := 6e5
+mu0Hk := 0.5
+Ku0 := Ms0 * (mu0Hk + mu0*f*Ms0) / 2
+A0  := (5.3e-3/4) * (5.3e-3/4) / (mu0Hk*Ms0/2)
+D0  := 1.3e-3
+Msat  = f * Ms0
+Aex   = f * A0
+Ku1   = f * Ku0
+Dind  = f * D0
+alpha = 0.3
+
+ext_NormalFromProfile(profile)
+ext_AnisUAlongNormal = true
+ext_DindAlongNormal  = true
+
+m = ext_NormalConfig()
+m.SetInShape(Circle(2*rsk).RotY(pi/2).Intersect(XRange(0, inf)), Uniform(-1, 0, 0))
+mn := Dot(m, ext_normal)
+TableAdd(E_total); TableAdd(E_demag); TableAdd(MaxTorque)
+relax()
+TableSave()
+SaveAs(m, "m_relaxed")
+SaveAs(mn, "mn_relaxed")
+print("relaxed: E_total:", E_total.Get(), "E_demag:", E_demag.Get())
