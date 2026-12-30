@@ -11,6 +11,8 @@ Lightweight package (numpy, scipy, matplotlib) for:
 * **Tubes**: local frame (e_s, e_φ, n) from `normal.ovf` or a `z R` profile, projection of δm,
   unrolled (z, R̄φ) amplitude and phase maps, and decomposition into harmonics e^{inθ} around the
   skyrmion → label: breathing (n=0), gyrotropic (±1), elliptical (±2), ...
+* **ParaView**: `mmfmr vtk` writes amplitude and phase of every component (Cartesian and local frame) as
+  VTK files (no vtk dependency), a frequency series and one-period animations.
 
 Use it from `tools/` (or with that folder on `PYTHONPATH`).
 
@@ -59,6 +61,24 @@ Output: `mode_f<f>GHz.{png,pdf}` (unrolled amplitude and phase + |c_n|² bars), 
 clockwise seen from outside the tube for n > 0 (θ goes from e_φ towards e_s, counter-clockwise seen
 from outside). Check the convention of the GPU DFT before interpreting the sense of rotation.
 
+## ParaView export
+
+```bash
+python3 -m mmfmr vtk runs/sk_R50 --freqs 3.2,12.0                 # maps nearest to these frequencies
+python3 -m mmfmr vtk runs/sk_R50 --from-peaks runs/sk_R50/analysis/peaks_chi_mz_pulse.json --vtu
+python3 -m mmfmr vtk runs/film --box=-60,60,-60,60,-20,20 --no-local --animate 16
+```
+
+Writes, in `run_dir/analysis/vtk/` (or `-o`), one `mode_f<f>GHz.vti` per frequency (`.vtu` with only the
+magnetic cells with `--vtu`) and `modes.pvd` (ParaView's time slider = frequency in GHz). Cell arrays, with
+coordinates in nm and amplitudes normalized to max(amp) = 1:
+`amp`, `amp_x|y|z`, `phase_x|y|z`, `amp_n|s|phi`, `phase_n|s|phi` (local frame; skip with `--no-local`),
+`A_re`, `A_im`, `m0`, `normal`, `mask`. Phases are in degrees, relative to one common reference (the largest
+component in the cell of largest amplitude; `--absolute-phase` to keep the raw ones) and NaN where the component is
+below `--phase-cut` (default 0.01) of the maximum. Convention: δm_i(t) = |A_i| cos(ωt + phase_i).
+`--animate N` adds `anim_f<f>GHz.pvd` with N frames of one period (`dm`, and `m = m0 + scale·dm` for glyphs).
+Same map sources as `modes` (`--pairs`, or `--snapshots` with `--freqs`). See tutorial 08.
+
 ## From Python
 
 ```python
@@ -69,6 +89,7 @@ peaks = find_spectrum_peaks(sp.f, sp.quantity("imag"), fmin=1e9, fmax=20e9)
 
 from mmfmr.io import read_ovf, Mesh
 from mmfmr.modes import tube_frame, project_local, skyrmion_center, surface_coords, harmonic_decomposition
+from mmfmr.vtk import mode_fields, write_vti, write_vtu, write_pvd
 ```
 
 ## Tests

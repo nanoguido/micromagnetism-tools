@@ -1,7 +1,7 @@
 """mmfmr: FMR / spin-wave mode analysis for mumax3 output.
 
 Modules: io (tables, OVF, meshes), spectrum (χ(f), PSD, peaks, snapshot DFT),
-modes (local tube frame, azimuthal decomposition), plot (figures).
+modes (local tube frame, azimuthal decomposition), plot (figures), vtk (ParaView export).
 """
 from . import io, spectrum, modes  # noqa: F401
 from .io import read_table, read_ovf, write_ovf, Mesh, find_mode_pairs  # noqa: F401

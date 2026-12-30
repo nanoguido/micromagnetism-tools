@@ -20,7 +20,7 @@ square film to the modes of a skyrmion on a deformed nanotube.
 | [05](05_curvilinear_anisotropy_dmi) | Anisotropy and DMI along the surface normal | curvature in mumax3: `hello_normal.mx3` (seconds), the three ways to give a normal, skyrmions on cylinders vs the flat model of 04, the staircase test | unrolled skyrmions, size vs curvature | yes, seconds to ~40 min |
 | 06 | Skyrmion modes on a nanotube | 02 + 03 on a curved film: local frame, unrolled mode maps | *in preparation* | |
 | 07 | Comparing spectra | cylinder, bulge and neck; Néel and Bloch: which modes shift and with which parity | *in preparation* | |
-| 08 | Exporting mode maps to ParaView | 3D views of the modes on the tube | *in preparation* | |
+| [08](08_paraview_export) | Exporting mode maps to ParaView | `mmfmr vtk`: amplitude and phase of every component (Cartesian and local n, s, φ) as VTK files, frequency series and one-period animations; `render.py` for pvpython | amplitude and phase of the breathing and gyration modes in ParaView | no (uses the run of 03), seconds |
 
 All commands are given from the repository root; the analysis needs `PYTHONPATH=tools` (the `check.py` scripts add it
 themselves).

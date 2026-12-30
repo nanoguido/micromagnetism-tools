@@ -1,4 +1,4 @@
-"""CLI: python3 -m mmfmr {spectrum,modes,info} ...  (ver README.md)."""
+"""CLI: python3 -m mmfmr {spectrum,modes,vtk} ...  (see README.md)."""
 from __future__ import annotations
 
 import argparse
@@ -145,22 +145,17 @@ def _load_geometry(a, mesh, X, Y, Z, ground_m):
     return nrm, profile, src
 
 
-def cmd_modes(a):
-    import matplotlib
-    matplotlib.use("Agg")
-    from .io import (find_file, find_mode_pairs, read_ovf, mesh_from_ovf, Mesh, list_snapshots,
-                     write_ovf, DEFAULT_FREQ_REGEX)
-    from .modes import (tube_frame, project_local, magnetic_mask, skyrmion_center, surface_coords,
-                        harmonic_decomposition, amplitude_phase, unroll_tube)
-    from .spectrum import dft_snapshots
-    from .plot import plot_mode_summary, save
+def _collect_maps(a, out):
+    """Complex maps [(f, A (nz,ny,nx,3))] from re/im pairs or from a DFT of snapshots.
 
-    out = _outdir(a.run_dir, a.out)
-    # ---- complex maps: re/im pairs or DFT of snapshots
-    maps = []  # [(f, A (nz,ny,nx,3) complex)]
+    Returns (maps, step, snapshot_files).
+    """
+    from .io import find_mode_pairs, read_ovf, list_snapshots, write_ovf, DEFAULT_FREQ_REGEX
+    from .spectrum import dft_snapshots
+    maps = []
     step = None
+    files = []
     if a.snapshots:
-        files = []
         for d in [a.run_dir] + sorted(glob.glob(os.path.join(a.run_dir, "*.out"))):
             files = list_snapshots(d, a.snapshots)
             if files:
@@ -180,24 +175,47 @@ def cmd_modes(a):
             step = read_ovf(files[0])[2]
         for f, A in zip(fr, acc):
             maps.append((f, A))
-            if a.save_ovf and step is not None:
+            if getattr(a, "save_ovf", False) and step is not None:
                 write_ovf(os.path.join(out, f"modemap_f{f * 1e-9:.4f}GHz_re.ovf"), A.real, step, "modemap_re")
                 write_ovf(os.path.join(out, f"modemap_f{f * 1e-9:.4f}GHz_im.ovf"), A.imag, step, "modemap_im")
-    else:
-        dirs = [a.run_dir] + sorted(glob.glob(os.path.join(a.run_dir, "*.out")))
-        pairs = []
-        for d in dirs:
-            pairs = find_mode_pairs(d, a.pairs, regex=a.freq_regex or DEFAULT_FREQ_REGEX,
-                                    default_unit=a.freq_unit)
-            if pairs:
-                break
-        if not pairs:
-            sys.exit(f"ERROR: no pairs '{a.pairs}' (+ _im) in {a.run_dir}")
-        print(f"{len(pairs)} re/im pairs: " + ", ".join(f"{p[0] * 1e-9:.3f}" for p in pairs) + " GHz")
-        for f, fre, fim in pairs:
-            re_, _, step = read_ovf(fre)
-            im_ = read_ovf(fim)[0]
-            maps.append((f, re_ + 1j * im_))
+        return maps, step, files
+    dirs = [a.run_dir] + sorted(glob.glob(os.path.join(a.run_dir, "*.out")))
+    pairs = []
+    for d in dirs:
+        pairs = find_mode_pairs(d, a.pairs, regex=a.freq_regex or DEFAULT_FREQ_REGEX,
+                                default_unit=a.freq_unit)
+        if pairs:
+            break
+    if not pairs:
+        sys.exit(f"ERROR: no pairs '{a.pairs}' (+ _im) in {a.run_dir}")
+    want = _ghz_list(a.freqs) if getattr(a, "select", False) and a.freqs else []
+    if getattr(a, "select", False) and a.from_peaks:
+        with open(a.from_peaks) as fh:
+            want += [p["f0"] for p in json.load(fh)["peaks"]]
+    if want:  # keep the map nearest to each requested frequency
+        fa = np.array([p[0] for p in pairs])
+        keep = sorted({int(np.argmin(np.abs(fa - f))) for f in want})
+        pairs = [pairs[i] for i in keep]
+    print(f"{len(pairs)} re/im pairs: " + ", ".join(f"{p[0] * 1e-9:.3f}" for p in pairs) + " GHz")
+    for f, fre, fim in pairs:
+        re_, _, step = read_ovf(fre)
+        im_ = read_ovf(fim)[0]
+        maps.append((f, re_ + 1j * im_))
+    return maps, step, files
+
+
+def cmd_modes(a):
+    import matplotlib
+    matplotlib.use("Agg")
+    from .io import (find_file, find_mode_pairs, read_ovf, mesh_from_ovf, Mesh, list_snapshots,
+                     write_ovf, DEFAULT_FREQ_REGEX)
+    from .modes import (tube_frame, project_local, magnetic_mask, skyrmion_center, surface_coords,
+                        harmonic_decomposition, amplitude_phase, unroll_tube)
+    from .spectrum import dft_snapshots
+    from .plot import plot_mode_summary, save
+
+    out = _outdir(a.run_dir, a.out)
+    maps, step, files = _collect_maps(a, out)
     # ---- mesh and geometry
     nz, ny, nx = maps[0][1].shape[:3]
     if step is None:
@@ -286,6 +304,92 @@ def cmd_modes(a):
     print(f"results in {out}/modes.json, modes.csv, mode_f*.png/pdf")
 
 
+# --------------------------------------------------------------------------- vtk
+def cmd_vtk(a):
+    """Mode maps -> ParaView: amplitude and phase per component (Cartesian and local frame)."""
+    from .io import find_file, read_ovf, Mesh
+    from .modes import tube_frame, magnetic_mask
+    from . import vtk as V
+
+    out = a.out or os.path.join(a.run_dir, "analysis", "vtk")
+    os.makedirs(out, exist_ok=True)
+    a.select = True
+    maps, step, files = _collect_maps(a, out)
+    nz, ny, nx = maps[0][1].shape[:3]
+    if step is None:
+        if not a.cell:
+            sys.exit("ERROR: with .npy snapshots give --cell dx,dy,dz (nm)")
+        step = [float(x) * 1e-9 for x in a.cell.split(",")]
+    mesh = Mesh((nx, ny, nz), tuple(step))
+    X, Y, Z = mesh.grids()
+    # ground state: --ground > m_relaxed*.ovf > first snapshot
+    m0 = None
+    p = find_file(a.run_dir, a.ground, required=True) if a.ground else \
+        find_file(a.run_dir, "m_relaxed*.ovf", required=False)
+    if p:
+        m0 = read_ovf(p)[0]
+        print(f"ground state: {p}")
+    elif files and files[0].endswith(".ovf"):
+        m0 = read_ovf(files[0])[0]
+    mask = magnetic_mask(m0) if m0 is not None else magnetic_mask(maps[0][1])
+    frame = normal = None
+    if not a.no_local:
+        normal, _, nsrc = _load_geometry(a, mesh, X, Y, Z, m0)
+        frame = tube_frame(X, Y, normal)
+        print(f"local frame from: {nsrc}")
+    # crop (nm, cell centres)
+    sl = (slice(None),) * 3
+    if a.box:
+        box = [float(v) for v in a.box.split(",")]
+        if len(box) != 6:
+            sys.exit("ERROR: --box needs x0,x1,y0,y1,z0,z1 in nm")
+        sl = V.crop_slices(mesh.axes(), box)
+    x, y, z = mesh.axes()
+    origin = [(ax[s.start or 0] - 0.5 * d) * 1e9 for ax, s, d in zip((x, y, z), sl[::-1], step)]
+    spacing = [d * 1e9 for d in step]
+    cut = lambda v: None if v is None else v[sl]
+    mask_c = mask[sl]
+    frame_c = None if frame is None else tuple(e[sl] for e in frame)
+    fmt = "vtu" if a.vtu else "vti"
+    print(f"writing {fmt}: {mask_c.shape[2]}x{mask_c.shape[1]}x{mask_c.shape[0]} cells"
+          + (f", {int(mask_c.sum())} magnetic" if a.vtu else ""))
+
+    def write(path, cd, fd):
+        if a.vtu:
+            V.write_vtu(path, cd, mask_c, origin, spacing, fd)
+        else:
+            V.write_vti(path, cd, origin, spacing, fd)
+
+    entries = []
+    for f, A in maps:
+        if a.conj:
+            A = np.conj(A)
+        cd, fd = V.mode_fields(A[sl], mask_c, frame_c, phase_ref=None if a.absolute_phase else "max",
+                               phase_cut=a.phase_cut, m0=cut(m0), normal=None if frame_c is None else frame_c[2])
+        fd["f_GHz"] = f * 1e-9
+        name = f"mode_{V.safe_name(f)}.{fmt}"
+        write(os.path.join(out, name), cd, fd)
+        entries.append((f * 1e-9, name))
+        print(f"  f = {f * 1e-9:8.4f} GHz -> {name}")
+        if a.animate:
+            An = (cd["A_re"] + 1j * cd["A_im"]).astype(np.complex64)
+            sub = f"anim_{V.safe_name(f)}"
+            os.makedirs(os.path.join(out, sub), exist_ok=True)
+            fr = []
+            for k in range(a.animate):
+                frac = k / a.animate
+                cdk = V.animation_frame(An, cd.get("m0"), frac, a.anim_scale)
+                cdk["amp"] = cd["amp"]
+                cdk["mask"] = cd["mask"]
+                fn = f"{sub}/frame_{k:03d}.{fmt}"
+                write(os.path.join(out, fn), cdk, {"f_GHz": f * 1e-9, "fraction": frac})
+                fr.append((frac, fn))
+            V.write_pvd(os.path.join(out, f"{sub}.pvd"), fr)
+    V.write_pvd(os.path.join(out, "modes.pvd"), entries)
+    print(f"open {out}/modes.pvd in ParaView (time = frequency in GHz)"
+          + (f"; anim_*.pvd hold one period ({a.animate} frames)" if a.animate else ""))
+
+
 # --------------------------------------------------------------------------- main
 def main(argv=None):
     p = argparse.ArgumentParser(prog="python3 -m mmfmr",
@@ -340,6 +444,35 @@ def main(argv=None):
     m.add_argument("--conj", action="store_true", help="conjugate the maps (DFT with e^{+iωt})")
     m.add_argument("-o", "--out", help="output folder (default run_dir/analysis)")
     m.set_defaults(func=cmd_modes)
+
+    v = sub.add_parser("vtk", help="export mode maps (amplitude and phase) to ParaView")
+    v.add_argument("run_dir")
+    src = v.add_mutually_exclusive_group()
+    src.add_argument("--pairs", default="*_re.ovf", help="glob of *_re.ovf maps (default)")
+    src.add_argument("--snapshots", help="glob of snapshots for a DFT (then --freqs/--from-peaks are required)")
+    v.add_argument("--freqs", help="GHz, comma-separated: export only the maps nearest to these frequencies")
+    v.add_argument("--from-peaks", help="peaks_*.json from 'spectrum': export the maps nearest to its peaks")
+    v.add_argument("--freq-regex", help="regex with groups (?P<f>) and optional (?P<unit>) for the frequency")
+    v.add_argument("--freq-unit", default="Hz")
+    v.add_argument("--dt", type=float, help="step between snapshots in ps (only if the OVF has no time)")
+    v.add_argument("--window", default="none", choices=["none", "hann", "half-hann"])
+    v.add_argument("--cell", help="dx,dy,dz in nm (required with .npy)")
+    v.add_argument("--ground", help="OVF of the ground state (default m_relaxed*.ovf)")
+    v.add_argument("--normal", help="OVF of the normal (default normal*.ovf, else --profile, else cylinder)")
+    v.add_argument("--profile", help="'z R' profile (m) for the normal")
+    v.add_argument("--no-local", action="store_true", help="skip the local (n, s, φ) components")
+    v.add_argument("--box", help="crop x0,x1,y0,y1,z0,z1 in nm (cell centres); write --box=-50,50,... for negative values")
+    v.add_argument("--vtu", action="store_true", help="write only the magnetic cells (.vtu voxels)")
+    v.add_argument("--phase-cut", type=float, default=1e-2,
+                   help="phase = NaN where the component amplitude < cut·max (default 0.01)")
+    v.add_argument("--absolute-phase", action="store_true",
+                   help="do not shift the phases to the reference cell")
+    v.add_argument("--animate", type=int, default=0, metavar="N",
+                   help="also write N frames of one period: dm = Re[A e^{iωt}] and m = m0 + scale·dm")
+    v.add_argument("--anim-scale", type=float, default=0.3, help="scale of dm in the animated m (default 0.3)")
+    v.add_argument("--conj", action="store_true", help="conjugate the maps (DFT with e^{+iωt})")
+    v.add_argument("-o", "--out", help="output folder (default run_dir/analysis/vtk)")
+    v.set_defaults(func=cmd_vtk)
 
     a = p.parse_args(argv)
     if a.cmd == "spectrum" and a.subtract == "none":

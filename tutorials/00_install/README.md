@@ -114,4 +114,5 @@ See the main README for details. Adapt the partition and paths to your cluster.
 * Tutorials 02 and 03: the modes of a skyrmion in a flat film, and their maps.
 * Tutorial 04: the theory, from a curved film to an equivalent flat one.
 * Tutorial 05: anisotropy and DMI along the normal on tubes and tilted films.
-* Tutorials 06–08: skyrmion modes on nanotubes, comparing spectra, ParaView.
+* Tutorials 06–07: skyrmion modes on nanotubes and comparing spectra (in preparation).
+* Tutorial 08: exporting the mode maps (amplitude and phase) to ParaView.

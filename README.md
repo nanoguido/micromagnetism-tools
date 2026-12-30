@@ -27,7 +27,7 @@ holds everything around it.
 | [05](tutorials/05_curvilinear_anisotropy_dmi) | Anisotropy and DMI along the surface normal: a 5-second first example, skyrmions on cylinders, and the staircase test |
 | 06 | Skyrmion modes on a nanotube *(in preparation)* |
 | 07 | Comparing spectra: cylinder, bulge and neck; Néel and Bloch *(in preparation)* |
-| 08 | Exporting mode maps to ParaView *(in preparation)* |
+| [08](tutorials/08_paraview_export) | Exporting mode maps to ParaView: amplitude and phase per component, frequency series and animations |
 
 ## Fork extensions (branch `curvilinear-fmr`)
 
