@@ -60,7 +60,7 @@ fig.canvas.draw(); rend = fig.canvas.get_renderer()
 def ancho(t):  # ancho de un texto en coordenadas del eje
     bb = t.get_window_extent(rend).transformed(tx.transData.inverted()); return bb.x1 - bb.x0
 t1 = tx.text(0.0, 0.60, "micro", fontproperties=F_LIGHT, fontsize=34, color=CIAN, va="center")
-tx.text(ancho(t1) - 0.012, 0.60, "magnetism", fontproperties=F_BOLD, fontsize=34, color=AZUL, va="center")
+tx.text(ancho(t1) - 0.003, 0.60, "magnetism", fontproperties=F_BOLD, fontsize=34, color=AZUL, va="center")
 # etiqueta "tools" en una píldora y palabras clave en monoespaciada
 pill = tx.text(0.008, 0.25, " tools ", fontproperties=F_MONO, fontsize=15, color=TINTA, va="center", fontweight="bold",
                bbox=dict(boxstyle="round,pad=0.35,rounding_size=0.6", fc=CIAN, ec="none"))
