@@ -22,6 +22,22 @@ def _ghz_list(s):
 
 
 # --------------------------------------------------------------------------- spectrum
+def pulse_field(spec, t):
+    """B(t) from an analytic pulse, for tables without a B_ext column.
+
+    spec: "sinc:fc=40e9,t0=75e-12,b=2e-3"  ->  b sin(x)/x, x = 2π fc (t - t0)  (mumax3's sinc)
+          "gauss:sigma=5e-12,t0=30e-12,b=2e-3"  ->  b exp(-(t - t0)²/(2 sigma²))
+    """
+    kind, _, args = spec.partition(":")
+    p = {k: float(v) for k, v in (kv.split("=") for kv in args.split(",") if kv)}
+    t = np.asarray(t, dtype=float)
+    if kind == "sinc":
+        return p.get("b", 1.0) * np.sinc(2 * p["fc"] * (t - p.get("t0", 0.0)))
+    if kind == "gauss":
+        return p.get("b", 1.0) * np.exp(-0.5 * ((t - p.get("t0", 0.0)) / p["sigma"]) ** 2)
+    raise ValueError(f"unknown pulse '{kind}' (use sinc or gauss)")
+
+
 def cmd_spectrum(a):
     import matplotlib
     matplotlib.use("Agg")
@@ -37,15 +53,21 @@ def cmd_spectrum(a):
     fmin = a.fmin * 1e9 if a.fmin is not None else None
     fmax = a.fmax * 1e9 if a.fmax is not None else None
     tmin = a.tmin * 1e-9 if a.tmin is not None else None
-    if a.b:
-        sp = susceptibility(t, m, tab[a.b], window=a.window, pad=a.pad, rel_tol=a.rel_tol,
+    bname = a.b
+    if a.pulse:
+        b_t = pulse_field(a.pulse, t)
+        bname = "pulse"
+    elif a.b:
+        b_t = tab[a.b]
+    if a.b or a.pulse:
+        sp = susceptibility(t, m, b_t, window=a.window, pad=a.pad, rel_tol=a.rel_tol,
                             subtract=a.subtract, t_min=tmin)
         y = sp.quantity(a.quantity)
         if a.quantity == "abs":   # the fit uses |χ|², which is Lorentzian
             y = sp.quantity("abs2")
         ylabel = {"imag": r"Im $\chi$", "real": r"Re $\chi$", "abs": r"$|\chi|^2$"}[a.quantity] \
-            + f"  ({a.m} / {a.b}, arb. u.)"
-        tag = f"chi_{a.m}_{a.b}"
+            + f"  ({a.m} / {bname}, arb. u.)"
+        tag = f"chi_{a.m}_{bname}"
         masked = np.isnan(np.real(sp.value))
         if masked.any():
             ok = sp.f[~masked]
@@ -78,7 +100,7 @@ def cmd_spectrum(a):
     # peaks
     rows = [p.to_dict() for p in peaks]
     with open(os.path.join(out, f"peaks_{tag}.json"), "w") as fh:
-        json.dump({"table": os.path.abspath(tpath), "m": a.m, "b": a.b, "quantity": a.quantity,
+        json.dump({"table": os.path.abspath(tpath), "m": a.m, "b": a.b, "pulse": a.pulse, "quantity": a.quantity,
                    "window": a.window, "pad": a.pad, "dt": sp.dt, "n_samples": sp.n_samples,
                    "peaks": rows}, fh, indent=2)
     with open(os.path.join(out, f"peaks_{tag}.csv"), "w", newline="") as fh:
@@ -274,6 +296,9 @@ def main(argv=None):
     s.add_argument("--table", help="path to table.txt (default: searched in run_dir and *.out)")
     s.add_argument("--m", default="mz", help="response column (default mz)")
     s.add_argument("--b", default=None, help="excitation-field column (e.g. B_extz); without it: PSD")
+    s.add_argument("--pulse", default=None,
+                   help="analytic pulse instead of a B column, e.g. 'sinc:fc=40e9,t0=75e-12,b=2e-3' "
+                        "or 'gauss:sigma=5e-12,t0=30e-12,b=2e-3'")
     s.add_argument("--window", default="none", choices=["none", "hann", "half-hann"])
     s.add_argument("--pad", type=float, default=2, help="zero-padding factor (default 2)")
     s.add_argument("--rel-tol", type=float, default=1e-3, help="mask |B̃| < rel_tol·max (default 1e-3)")

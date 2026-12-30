@@ -110,3 +110,12 @@ def test_dft_snapshots_npy():
 
 if __name__ == "__main__":
     _common.run_all(dict(globals()))
+
+
+def test_pulse_field_matches_mumax_sinc():
+    """--pulse sinc uses mumax3's sinc(x) = sin(x)/x with x = 2π fc (t - t0)."""
+    from mmfmr.__main__ import pulse_field
+    fc, t0, b = 40e9, 75e-12, 2e-3
+    t = np.array([t0, t0 + 1 / (2 * fc), t0 + 0.3e-12])
+    x = 2 * np.pi * fc * (t[2] - t0)
+    np.testing.assert_allclose(pulse_field(f"sinc:fc={fc},t0={t0},b={b}", t), [b, 0, b * np.sin(x) / x], atol=1e-15)
