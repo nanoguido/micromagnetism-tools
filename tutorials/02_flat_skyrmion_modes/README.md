@@ -50,7 +50,7 @@ PYTHONPATH=../../tools python -m mmfmr spectrum skyrmion.out --m mz \
 * **χ″_zz (top of `spectra.png`):** a single peak, the breathing mode, at 3.20 GHz, far below the Kittel gap. The uniform
   film gives nothing here: a field parallel to m exerts no torque.
 * **χ″_xx (bottom):** the large peak at 14.05 GHz is the same with and without the skyrmion: it is the Kittel mode of the
-  background, not a skyrmion mode. The skyrmion only adds a small shoulder at ~12.1 GHz (the n = ±1 gyration modes);
+  background, not a skyrmion mode. The skyrmion only adds a small shoulder at ~12.1 GHz (its n = +1 gyration mode);
   tutorial 03 identifies it with the mode maps.
 * **The pulse:** a sinc with f_c = 40 GHz has a flat spectrum up to 40 GHz, so every mode below it is excited equally
   and χ is defined everywhere in that band. A Gaussian pulse would be just as good; a field step (tutorial 01) excites

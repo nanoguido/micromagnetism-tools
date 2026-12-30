@@ -15,7 +15,7 @@ square film to the modes of a skyrmion on a deformed nanotube.
 | [00](00_install) | Install | one command (`bash install.sh`) clones, builds and tests the fork | — | yes, ~1 min |
 | [01](01_fmr_standard_problem) | FMR standard problem (Baker *et al.* 2017) | a spectrum and the spatial profile of every mode from one run, with no snapshots | spectrum, mode profiles | yes, ~6 min |
 | [02](02_flat_skyrmion_modes) | Skyrmion modes in a flat film | a skyrmion, a sinc pulse and the dynamic susceptibility χ″(f); which peak is the skyrmion and which the background | skyrmion profile, χ″ spectra | yes, ~40 min |
-| 03 | Mode maps around a skyrmion | amplitude and phase of each mode, decomposition into azimuthal numbers n (breathing n = 0, gyration n = ±1) | mode maps, n-spectrum | *in preparation* |
+| [03](03_mode_maps) | Mode maps around a skyrmion | amplitude and phase of each mode in every cell, localization, azimuthal number n (breathing n = 0, gyration n = ±1) | localization spectrum, n-spectrum, mode maps | yes, ~40 min |
 | [04](04_curved_to_flat) | From a curved shell to a flat film | the theory: curvature-induced DMI and anisotropy for any surface (LaTeX + PDF), checked with sympy | curvatures of a bulge and a neck | no |
 | [05](05_curvilinear_anisotropy_dmi) | Anisotropy and DMI along the surface normal | curvature in mumax3: `hello_normal.mx3` (seconds), the three ways to give a normal, skyrmions on cylinders vs the flat model of 04, the staircase test | unrolled skyrmions, size vs curvature | yes, seconds to ~40 min |
 | 06 | Skyrmion modes on a nanotube | 02 + 03 on a curved film: local frame, unrolled mode maps | *in preparation* | |

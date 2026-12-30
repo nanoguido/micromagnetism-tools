@@ -22,7 +22,7 @@ holds everything around it.
 | [00](tutorials/00_install) | Install the fork in one command (`install.sh`) and the tools |
 | [01](tutorials/01_fmr_standard_problem) | FMR standard problem: spectrum and mode profiles from one run, no snapshots |
 | [02](tutorials/02_flat_skyrmion_modes) | Skyrmion modes in a flat film: sinc pulse, susceptibility, breathing and background modes |
-| 03 | Mode maps around a skyrmion: amplitude, phase and azimuthal decomposition *(in preparation)* |
+| [03](tutorials/03_mode_maps) | Mode maps around a skyrmion: amplitude, phase and azimuthal decomposition |
 | [04](tutorials/04_curved_to_flat) | From a curved shell to an equivalent flat film: full derivation (LaTeX/PDF) checked with sympy |
 | [05](tutorials/05_curvilinear_anisotropy_dmi) | Anisotropy and DMI along the surface normal: a 5-second first example, skyrmions on cylinders, and the staircase test |
 | 06 | Skyrmion modes on a nanotube *(in preparation)* |
