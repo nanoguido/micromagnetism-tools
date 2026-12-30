@@ -1,4 +1,4 @@
-"""CLI: python3 -m mmfmr {spectrum,modes,vtk} ...  (see README.md)."""
+"""CLI: python3 -m mmfmr {spectrum,modes,vtk,dispersion} ...  (see README.md)."""
 from __future__ import annotations
 
 import argparse
@@ -390,6 +390,106 @@ def cmd_vtk(a):
           + (f"; anim_*.pvd hold one period ({a.animate} frames)" if a.animate else ""))
 
 
+# --------------------------------------------------------------------------- dispersion
+def _parse_box(s):
+    """'z0:z1,y0:y1,x0:x1' cell-index ranges (empty = all) -> (z0, z1, y0, y1, x0, x1)."""
+    out = []
+    for part in s.split(","):
+        lo, _, hi = part.partition(":")
+        out += [int(lo) if lo.strip() else None, int(hi) if hi.strip() else None]
+    if len(out) != 6:
+        sys.exit("ERROR: --cells needs z0:z1,y0:y1,x0:x1 (cell indices, empty = all)")
+    return tuple(out)
+
+
+def cmd_dispersion(a):
+    """|A(k, f)|² along one axis from mode maps (default) or from snapshots (2D FFT); ridge; analytic overlay."""
+    import matplotlib
+    matplotlib.use("Agg")
+    from . import dispersion as D
+    from .io import list_snapshots, read_ovf, read_ovf_header
+    from .plot import style, save, _plt
+
+    out = _outdir(a.run_dir, a.out)
+    comps = [int({"x": 0, "y": 1, "z": 2}.get(c, c)) for c in a.comp.split(",")] if a.comp else None
+    box = _parse_box(a.cells) if a.cells else None
+    fmin = a.fmin * 1e9 if a.fmin is not None else None
+    fmax = a.fmax * 1e9 if a.fmax is not None else None
+    if a.snapshots:
+        import glob as _g
+        files = []
+        for d in [a.run_dir] + sorted(_g.glob(os.path.join(a.run_dir, "*.out"))):
+            files = list_snapshots(d, a.snapshots)
+            if files:
+                break
+        if not files:
+            sys.exit(f"ERROR: no snapshots '{a.snapshots}' in {a.run_dir}")
+        t = np.array([read_ovf_header(p)["time"] for p in files], float)
+        m0, _, step = read_ovf(files[0])
+        sl = (slice(None),) * 3 if box is None else (slice(box[0], box[1]), slice(box[2], box[3]),
+                                                      slice(box[4], box[5]))
+        ax = {"x": 2, "y": 1, "z": 0}[a.axis]
+        stack = []
+        for p in files:
+            m = read_ovf(p)[0][sl]
+            if comps is not None:
+                m = m[..., comps]
+            m = np.moveaxis(m, ax, -2)                     # (..., n_axis, nc)
+            stack.append(m.reshape(-1, m.shape[-2], m.shape[-1]).mean(axis=0))   # transverse average
+        dt = a.dt * 1e-12 if a.dt else None
+        d = {"x": 0, "y": 1, "z": 2}[a.axis]
+        disp = D.dispersion_from_timeseries(t, np.stack(stack), step[d], dt=dt, window_t=a.window_t,
+                                            window_x=a.window, pad_x=a.pad, fmax=fmax,
+                                            subtract="mean")
+        print(f"{len(files)} snapshots, t = {t[0] * 1e9:.3f} ... {t[-1] * 1e9:.3f} ns")
+        tag = "dispersion_snapshots"
+    else:
+        f, A, step = D.read_mode_map_stack(a.run_dir, a.pairs, fmin=fmin, fmax=fmax, box=box)
+        print(f"{len(f)} mode maps, {f[0] * 1e-9:.3f} ... {f[-1] * 1e-9:.3f} GHz, cells {A.shape[1:4][::-1]} (x, y, z)")
+        disp = D.dispersion_from_maps(f, A, step, axis=a.axis, components=comps, window=a.window, pad=a.pad,
+                                      reduce=a.reduce)
+        tag = "dispersion_maps"
+    kmax = a.kmax * 1e9 if a.kmax else None
+    if kmax:
+        disp = disp.crop(-kmax, kmax)
+    disp.save_npz(os.path.join(out, f"{tag}.npz"))
+    curves = []
+    if a.analytic:
+        p = dict(kv.split("=") for kv in a.analytic.split(":", 1)[1].split(",")) if ":" in a.analytic else {}
+        kind = a.analytic.split(":")[0]
+        kk = np.linspace(disp.k[0], disp.k[-1], 801)
+        Ms, Aex, B, th = float(p.get("Ms", 800e3)), float(p.get("A", 13e-12)), float(p.get("B", 0.1)), float(p.get("d", 10e-9))
+        dx = float(p["dx"]) if "dx" in p else None
+        if kind in ("de", "bv"):
+            fa = D.kalinikos_slavin(kk, Ms, Aex, B, th, np.pi / 2 if kind == "de" else 0.0, dx=dx)
+        elif kind == "fv":
+            fa = D.kalinikos_slavin_fv(kk, Ms, Aex, B, th, dx=dx)
+        else:
+            sys.exit("ERROR: --analytic de|bv|fv[:Ms=..,A=..,B=..,d=..,dx=..]")
+        if "D" in p:
+            fa = fa + 0.5 * D.moon_dmi_shift(kk, float(p["D"]), Ms, dx=dx)
+        curves.append((kk, fa, dict(color="c", ls="--", label=f"KS {kind}")))
+    if a.ridge:
+        kr, fr, pr = D.ridge(disp, fmin=fmin, fmax=fmax, rel_threshold=a.ridge_threshold)
+        with open(os.path.join(out, f"{tag}_ridge.csv"), "w", newline="") as fh:
+            w = csv.writer(fh)
+            w.writerow(["k_rad_per_nm", "f_GHz", "power"])
+            for row in zip(kr * 1e-9, fr * 1e-9, pr):
+                w.writerow([f"{row[0]:.6f}", f"{row[1]:.5f}", f"{row[2]:.4e}"])
+        curves.append((kr, fr, dict(ls="none", marker=".", ms=1.5, color="w", label="ridge")))
+    plt = _plt()
+    with style():
+        fig, ax = plt.subplots(figsize=(3.6, 2.9))
+        D.plot_dispersion(disp, ax=ax, dyn_range=10 ** (-a.dyn_range), curves=curves)
+        if fmax:
+            ax.set_ylim(top=fmax * 1e-9)
+        if curves:
+            ax.legend(fontsize=6, loc="upper center", framealpha=0.6)
+        fig.tight_layout()
+        save(fig, os.path.join(out, tag))
+    print(f"results in {out}/{tag}.{{png,pdf,npz}}" + (f", {tag}_ridge.csv" if a.ridge else ""))
+
+
 # --------------------------------------------------------------------------- main
 def main(argv=None):
     p = argparse.ArgumentParser(prog="python3 -m mmfmr",
@@ -473,6 +573,30 @@ def main(argv=None):
     v.add_argument("--conj", action="store_true", help="conjugate the maps (DFT with e^{+iωt})")
     v.add_argument("-o", "--out", help="output folder (default run_dir/analysis/vtk)")
     v.set_defaults(func=cmd_vtk)
+
+    w = sub.add_parser("dispersion", help="spin-wave dispersion |A(k, f)|² from mode maps or snapshots")
+    w.add_argument("run_dir")
+    src = w.add_mutually_exclusive_group()
+    src.add_argument("--pairs", default="*_re.ovf", help="glob of *_re.ovf mode maps (default)")
+    src.add_argument("--snapshots", help="glob of snapshots (e.g. 'm_*range*.ovf'): 2D FFT in (t, x) instead")
+    w.add_argument("--axis", default="x", choices=["x", "y", "z"], help="direction of k (default x)")
+    w.add_argument("--comp", help="components, e.g. 'y,z' or '1,2' (default all, summed incoherently)")
+    w.add_argument("--cells", help="cell-index ranges z0:z1,y0:y1,x0:x1 to use (e.g. ':,12:13,:' = centre row)")
+    w.add_argument("--reduce", default="incoherent", choices=["incoherent", "coherent"],
+                   help="transverse cells: sum of |A(k)|² (all transverse modes) or average first (uniform part)")
+    w.add_argument("--window", default="none", help="spatial window: none|hann|hamming|tukey:0.25 (default none)")
+    w.add_argument("--window-t", default="none", help="time window for --snapshots (default none)")
+    w.add_argument("--pad", type=float, default=1, help="spatial zero-padding factor")
+    w.add_argument("--dt", type=float, help="resampling step for --snapshots in ps (default: median Δt)")
+    w.add_argument("--fmin", type=float, help="GHz"); w.add_argument("--fmax", type=float, help="GHz")
+    w.add_argument("--kmax", type=float, help="plot/save |k| ≤ kmax (rad/nm)")
+    w.add_argument("--ridge", action="store_true", help="frequency of maximum power for every k -> *_ridge.csv")
+    w.add_argument("--ridge-threshold", type=float, default=1e-3, help="drop ridge points below this × max")
+    w.add_argument("--analytic", help="overlay Kalinikos-Slavin: 'de|bv|fv:Ms=8e5,A=13e-12,B=0.1,d=10e-9,dx=2.5e-9"
+                                      "[,D=1e-3]' (SI units; D adds Moon's DMI shift)")
+    w.add_argument("--dyn-range", type=float, default=4, help="decades shown in the colour map (default 4)")
+    w.add_argument("-o", "--out", help="output folder (default run_dir/analysis)")
+    w.set_defaults(func=cmd_dispersion)
 
     a = p.parse_args(argv)
     if a.cmd == "spectrum" and a.subtract == "none":

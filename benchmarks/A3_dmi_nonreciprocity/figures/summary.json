@@ -1,0 +1,75 @@
+{
+ "tol_slope": 0.02,
+ "tol_zero_GHz": 0.05,
+ "tol_sym": 0.02,
+ "k_max_rad_per_nm": 0.12000000000000001,
+ "sign_of_df_relative_to_D": -1,
+ "sign_consistent": true,
+ "runs": [
+  {
+   "D_mJ_m2": -1.0,
+   "R_fd": -1.000020407071384,
+   "R_continuum": -0.9941603881655969,
+   "slope_sim_MHz_per_rad_per_um": 138.8615474387421,
+   "slope_moon_continuum_MHz_per_rad_per_um": -140.01656118509493,
+   "max_abs_df_dev_GHz": 0.057186311436750174,
+   "df_at_kmax_sim_GHz": 16.596537363993768,
+   "df_at_kmax_moon_fd_GHz": -16.593615115511337,
+   "max_rel_err_reciprocal_part": 0.0022025239749195935,
+   "n_k": 38,
+   "passed": true
+  },
+  {
+   "D_mJ_m2": 0.0,
+   "R_fd": NaN,
+   "R_continuum": NaN,
+   "slope_sim_MHz_per_rad_per_um": -2.3787123312673928e-06,
+   "slope_moon_continuum_MHz_per_rad_per_um": 0.0,
+   "max_abs_df_dev_GHz": 8.289264106750488e-07,
+   "df_at_kmax_sim_GHz": -3.5540336227416994e-07,
+   "df_at_kmax_moon_fd_GHz": 0.0,
+   "max_rel_err_reciprocal_part": 0.0031333958172496735,
+   "n_k": 38,
+   "passed": true
+  },
+  {
+   "D_mJ_m2": 0.5,
+   "R_fd": -0.9993734978337988,
+   "R_continuum": -0.9935102917488864,
+   "slope_sim_MHz_per_rad_per_um": -69.04885913826232,
+   "slope_moon_continuum_MHz_per_rad_per_um": 70.00828059254746,
+   "max_abs_df_dev_GHz": 0.055982608490970136,
+   "df_at_kmax_sim_GHz": -8.290643064294853,
+   "df_at_kmax_moon_fd_GHz": 8.296807557755669,
+   "max_rel_err_reciprocal_part": 0.002247079601073331,
+   "n_k": 38,
+   "passed": true
+  },
+  {
+   "D_mJ_m2": 1.0,
+   "R_fd": -1.0000203558872334,
+   "R_continuum": -0.9941603379105131,
+   "slope_sim_MHz_per_rad_per_um": -138.8616125740673,
+   "slope_moon_continuum_MHz_per_rad_per_um": 140.01656118509493,
+   "max_abs_df_dev_GHz": 0.0571962777112062,
+   "df_at_kmax_sim_GHz": -16.596543755289744,
+   "df_at_kmax_moon_fd_GHz": 16.593615115511337,
+   "max_rel_err_reciprocal_part": 0.0022020173794780797,
+   "n_k": 38,
+   "passed": true
+  },
+  {
+   "D_mJ_m2": 1.5,
+   "R_fd": -0.9998387911673718,
+   "R_continuum": -0.9939809785636018,
+   "slope_sim_MHz_per_rad_per_um": -208.05408975942663,
+   "slope_moon_continuum_MHz_per_rad_per_um": 210.0248417776424,
+   "max_abs_df_dev_GHz": 0.058056463541198734,
+   "df_at_kmax_sim_GHz": -24.88677731981451,
+   "df_at_kmax_moon_fd_GHz": 24.89042267326701,
+   "max_rel_err_reciprocal_part": 0.002354027976223059,
+   "n_k": 38,
+   "passed": true
+  }
+ ]
+}

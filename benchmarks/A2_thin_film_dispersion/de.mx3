@@ -1,0 +1,45 @@
+/*
+	Benchmark A2 (Damon-Eshbach, k ⟂ M): dipole-exchange spin-wave dispersion of an in-plane magnetized permalloy film.
+
+	Reference: B. A. Kalinikos and A. N. Slavin, J. Phys. C 19, 7013 (1986): lowest (n = 0, unpinned) mode in the
+	diagonal approximation, omega² = (wH + wM λ k²)(wH + wM λ k² + wM F00), with
+	F00 = 1 - P cos²φ + wM P(1-P) sin²φ / (wH + wM λ k²), P = 1 - (1 - exp(-kd))/(kd), φ = angle(k, M).
+	For φ = 90° (Damon-Eshbach) this is Eqs. (46)-(47) of J. S. Harms and R. A. Duine, arXiv:2109.10597, who also
+	show that the diagonal approximation is accurate for films of a few exchange lengths (here d = 10 nm ≈ 1.8 l_ex);
+	for φ = 0 (backward volume) it is Eq. (5) "BV" of Venkat et al., IEEE Trans. Magn. 49, 524 (2013).
+
+	Film: Ms = 800 kA/m, A = 13 pJ/m, d = 10 nm (4 cells of 2.5 nm), mu0 H = 100 mT in plane, alpha = 0.001.
+	Infinite film: periodic along x (L = 2.56 µm, so k = 2πn/L) and along y (one 20 nm cell, 128 images each side).
+	Nothing varies along y, so only k ∥ x is excited: here M ∥ y (k ⟂ M, Damon-Eshbach).
+	Excitation: a sinc pulse along z (1 mT, fc = 60 GHz) on a single column of cells (x = 0), i.e. flat in k up to
+	the Nyquist wavevector. ext_ModeMaps on the two middle layers (Crop) gives A(x, f); a spatial FFT gives |A(k, f)|².
+*/
+Nx := 1024
+SetGridSize(Nx, 1, 4)
+SetCellSize(2.5e-9, 20e-9, 2.5e-9)
+SetPBC(1, 128, 0)
+
+Msat = 800e3
+Aex  = 13e-12
+B0  := 0.1
+B_ext = vector(0, B0, 0)
+m = Uniform(0, 1, 0)
+alpha = 1
+relax()
+SaveAs(m, "m_relaxed")
+print("relaxed: <m> =", m.Average())
+
+// line source at the centre column, sinc pulse in time (flat spectrum below fc)
+DefRegion(1, XRange(0, 2.5e-9))          // one column of cells (centre at x = 1.25 nm)
+fc := 60e9
+t0 := 100e-12
+b  := 1e-3
+B_ext.SetRegion(1, vector(0, B0, b*sinc(2*pi*fc*(t-t0))))
+
+alpha = 0.001
+t = 0
+ext_ModeMaps(Crop(m, 0, Nx, 0, 1, 1, 3), 0.25e9, 50e9, 0.25e9)   // two middle layers, 0.25 ... 50 GHz
+TableAutoSave(10e-12)
+MaxDt = 1e-13
+run(4e-9)
+ext_SaveModeMaps()

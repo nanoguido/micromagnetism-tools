@@ -9,6 +9,7 @@ holds everything around it.
 | folder | content |
 | --- | --- |
 | [`tutorials/`](tutorials) | step-by-step tutorials, from the FMR standard problem to skyrmion modes on curved nanotubes |
+| [`benchmarks/`](benchmarks) | reproducibility benchmarks against published theory, simulations and experiments, each with a PASS/FAIL `check.py` |
 | `tools/` | `mmfmr` (FMR spectra and mode maps), `profile.py` (R(z) profiles), `skyrmion_info.py`, `skyrmion_plot.py` |
 | `env.sh`, `build.sh`, `submit.sh` | environment, builds with provenance, and job submission on a SLURM cluster |
 | `inputs/` | `.mx3` scripts, templates and launchers of the research project (skyrmions on modulated nanotubes) |
@@ -28,6 +29,16 @@ holds everything around it.
 | 06 | Skyrmion modes on a nanotube *(in preparation)* |
 | 07 | Comparing spectra: cylinder, bulge and neck; Néel and Bloch *(in preparation)* |
 | [08](tutorials/08_paraview_export) | Exporting mode maps to ParaView: amplitude and phase per component, frequency series and animations |
+
+## Benchmarks
+
+Each benchmark reproduces a published curve and states its tolerance in `check.py`. See [`benchmarks/`](benchmarks).
+
+| id | benchmark | status |
+| --- | --- | --- |
+| [A1](benchmarks/A1_venkat_waveguide) | Spin-wave dispersion standard problem (Venkat et al. 2013): mode maps vs 2D FFT, k → 0 Kittel limit | PASS |
+| [A2](benchmarks/A2_thin_film_dispersion) | Thin-film Damon–Eshbach and backward-volume dispersion vs Kalinikos–Slavin | PASS |
+| [A3](benchmarks/A3_dmi_nonreciprocity) | Interfacial-DMI nonreciprocity Δf ∝ D k (Moon et al. 2013) | PASS |
 
 ## Fork extensions (branch `curvilinear-fmr`)
 

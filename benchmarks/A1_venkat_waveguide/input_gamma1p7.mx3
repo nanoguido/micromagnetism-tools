@@ -1,0 +1,68 @@
+/*
+	Diagnostic variant of input.mx3 (benchmark A1): identical except GammaLL = 1.7e11 rad/(s T), the value printed in
+	Table I of the paper, and no snapshots. Used to test whether that γ explains the offset from the paper's Nmag fit.
+
+	Benchmark A1: spin-wave dispersion in a permalloy magnonic waveguide (backward-volume geometry).
+
+	Reference: G. Venkat, D. Kumar, M. Franchin, O. Dmytriiev, M. Mruczkiewicz, H. Fangohr, A. Barman, M. Krawczyk
+	and A. Prabhakar, "Proposal for a standard micromagnetic problem: spin wave dispersion in a magnonic waveguide",
+	IEEE Trans. Magn. 49, 524 (2013), doi:10.1109/TMAG.2012.2206820 (postprint, Univ. Southampton).
+
+	Problem definition (Sec. II, Table I and Sec. III.B-C of the paper):
+	  stripe 1000 x 50 x 1 nm³, cells 2 x 2 x 1 nm³ (as in their OOMMF runs)
+	  Ms = 800 kA/m, A = 13 pJ/m, K = 0, alpha = 0 during the dynamics
+	  bias H0 = 804 kA/m along the stripe (x): backward-volume (BV) geometry, k ∥ H0
+	  excitation, Eq. (1): h(x,y,t) = Γ sinc(kc x') sinc(kc y') sinc(2π fc t'), x' = x - 500 nm, y' = y - 25 nm,
+	                       t' = t - 50 ps, kc = 2π·0.1255 rad/nm, fc = 500 GHz, Γ = 400 kA/m
+	  (we apply h along y, transverse in plane; mumax3's default γ = 1.7595e11 rad/(s T) is used.)
+	  5 ns of dynamics.
+
+	Two analyses of the same run (see check.py):
+	  1. the original recipe: snapshots of m on the centre line (y = 25 nm) every 1 ps, 2D FFT in (x, t), Eq. (4);
+	  2. our recipe: ext_ModeMaps accumulates on the GPU the complex amplitude A(x, y, f) of δm at every frequency,
+	     and a 1D spatial FFT along x gives |A(k, f)|² (no snapshots needed).
+	Output: ~5000 small snapshots of the centre line (~35 MB) + 2 x 480 mode maps of the stripe (~150 MB).
+*/
+Nx := 500
+Ny := 25
+dx := 2e-9
+SetGridSize(Nx, Ny, 1)
+SetCellSize(dx, dx, 1e-9)
+
+Msat = 800e3
+Aex  = 13e-12
+GammaLL = 1.7e11             // diagnostic variant: the value printed in Table I of the paper
+B0  := mu0 * 804e3            // 1.0103 T
+B_ext = vector(B0, 0, 0)
+
+// 1. ground state in the bias field
+alpha = 1
+m = Uniform(1, 0, 0)
+relax()
+SaveAs(m, "m_relaxed")
+print("relaxed: <m> =", m.Average())
+
+// 2. excitation of Eq. (1): space part as a mask, time part as a multiplier
+kc  := 2 * pi * 0.1255e9
+Gam := mu0 * 400e3            // 0.503 T
+fc  := 500e9
+t0  := 50e-12
+mask := NewVectorMask(Nx, Ny, 1)
+for i := 0; i < Nx; i++ {
+	for j := 0; j < Ny; j++ {
+		xp := (i+0.5)*dx - 500e-9
+		yp := (j+0.5)*dx - 25e-9
+		mask.SetVector(i, j, 0, vector(0, Gam*sinc(kc*xp)*sinc(kc*yp), 0))
+	}
+}
+B_ext.Add(mask, sinc(2*pi*fc*(t-t0)))
+
+// 3. free dynamics without damping, 5 ns
+alpha = 0
+t = 0
+ext_ModeMaps(m, 0.25e9, 120e9, 0.25e9)        // A(x, y, f) at 0.25, 0.50, ..., 120 GHz
+// (no snapshots in this variant)
+TableAutoSave(1e-12)
+MaxDt = 1e-13                                  // keeps the snapshot times within 0.1 ps of the 1 ps grid
+run(5e-9)
+ext_SaveModeMaps()

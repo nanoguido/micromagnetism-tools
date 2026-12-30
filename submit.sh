@@ -7,6 +7,8 @@
 #   --mem M            slurm RAM (default 16G; without it slurm reserves the whole node)
 #   --extra <path>     file or folder copied next to the script (e.g. .txt profiles); repeatable
 #   --dry              prepare the folder but do not call sbatch
+# Environment: MM_LANE=<n> puts the job on the fixed lane mx3_lane<n>
+# (e.g. lanes 7-10 for side projects) without advancing the shared counter.
 #
 # Creates run/<YYYYMMDD-HHMMSS>_<label>_<commit>/ with:
 #   input.mx3, extra files, job.slurm, PROVENANCE, and the output input.out/
@@ -46,8 +48,12 @@ chmod a-w "$RUN/input.mx3"
 
 # Lane: jobs with the same name run one at a time (singleton), so never more
 # than LANES of our jobs run at once.
-LANE=$(( $(cat "$MM_ROOT/run/.lane" 2>/dev/null || echo 0) % LANES + 1 ))
-echo $LANE > "$MM_ROOT/run/.lane"
+if [[ -n "${MM_LANE:-}" ]]; then
+  LANE="$MM_LANE"   # dedicated lane (e.g. MM_LANE=7); does not advance the shared counter
+else
+  LANE=$(( $(cat "$MM_ROOT/run/.lane" 2>/dev/null || echo 0) % LANES + 1 ))
+  echo $LANE > "$MM_ROOT/run/.lane"
+fi
 cat > "$RUN/job.slurm" <<EOF
 #!/usr/bin/env bash
 #SBATCH --job-name=mx3_lane${LANE}

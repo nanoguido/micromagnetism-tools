@@ -11,6 +11,8 @@ Lightweight package (numpy, scipy, matplotlib) for:
 * **Tubes**: local frame (e_s, e_φ, n) from `normal.ovf` or a `z R` profile, projection of δm,
   unrolled (z, R̄φ) amplitude and phase maps, and decomposition into harmonics e^{inθ} around the
   skyrmion → label: breathing (n=0), gyrotropic (±1), elliptical (±2), ...
+* **Dispersion**: |A(k, f)|² from mode maps (1D FFT along an axis) or from snapshots (2D FFT), ridge f(k), and
+  analytic thin-film references (Kalinikos–Slavin, DMI shift of Moon et al.).
 * **ParaView**: `mmfmr vtk` writes amplitude and phase of every component (Cartesian and local frame) as
   VTK files (no vtk dependency), a frequency series and one-period animations.
 
@@ -78,6 +80,31 @@ component in the cell of largest amplitude; `--absolute-phase` to keep the raw o
 below `--phase-cut` (default 0.01) of the maximum. Convention: δm_i(t) = |A_i| cos(ωt + phase_i).
 `--animate N` adds `anim_f<f>GHz.pvd` with N frames of one period (`dm`, and `m = m0 + scale·dm` for glyphs).
 Same map sources as `modes` (`--pairs`, or `--snapshots` with `--freqs`). See tutorial 08.
+
+## Dispersion ω(k)
+
+```bash
+# mode maps (ext_ModeMaps) -> FFT along x -> |A(k,f)|², ridge f(k), Kalinikos–Slavin overlay
+python3 -m mmfmr dispersion runs/film_de --comp x,z --reduce coherent --ridge --kmax 0.25 \
+        --analytic de:Ms=8e5,A=13e-12,B=0.1,d=10e-9,dx=2.5e-9
+# centre row of a waveguide only, Hann window along x
+python3 -m mmfmr dispersion runs/stripe --cells :,12:13,: --comp y,z --window hann
+# the classic recipe: snapshots of a line every dt -> 2D FFT in (t, x) (resampled to an exact uniform dt)
+python3 -m mmfmr dispersion runs/stripe --snapshots 'm_*range*.ovf' --comp y,z --dt 1
+```
+
+Output in `run_dir/analysis/`: `dispersion_maps.{png,pdf,npz}` (or `dispersion_snapshots.*`) and `*_ridge.csv`.
+Sign convention: a wave cos(kx − ωt) appears at (+k, +f) in both routes (FFT kernel e^{+ikx} on maps stored as
+(2/T)∫δm e^{−iωt}dt), so non-reciprocity f(k) ≠ f(−k) keeps its sign. `--reduce coherent` averages the transverse cells
+before the FFT (uniform transverse mode only); `incoherent` (default) sums |A(k)|² over them (all transverse modes).
+
+From Python (`mmfmr.dispersion`): `read_mode_map_stack`, `dispersion_from_maps(f, A, step, axis, components, window,
+pad, select, reduce)`, `dispersion_from_timeseries(t, m, d, dt, ...)`, `ridge` (f of maximum power for each k, optionally
+around a guess curve), `ridge_k` (k for each f, one sign), `compare_curves`, `plot_dispersion`, and analytic references
+`kalinikos_slavin` (n = 0 film mode, any in-plane angle), `kalinikos_slavin_fv`, `kittel_film`, `moon_dmi_shift`
+(DMI non-reciprocity), `fd_k2`/`fd_k1` (finite-difference exchange and DMI). The axis may be any direction of the grid;
+for curved geometries, unroll the maps first (e.g. `modes.unroll_tube`) and pass the unrolled lines as (nf, n) arrays
+with `d=` the arc-length step. Benchmarks A1–A3 (`benchmarks/`) use it.
 
 ## From Python
 

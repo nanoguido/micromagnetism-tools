@@ -1,0 +1,28 @@
+{
+ "tolerance_rel": 0.02,
+ "k_max_rad_per_nm": 0.2,
+ "cases": {
+  "de": {
+   "max_rel_err_vs_KS_fd": 0.009154406795990958,
+   "rms_rel_err": 0.0069073550442434115,
+   "mean_rel_err": -0.006744455386859866,
+   "max_rel_err_vs_KS_continuum": 0.017404611972712314,
+   "max_abs_err_GHz": 0.2898721288216248,
+   "max_f_k_minus_f_minus_k_GHz": 7.724438934326172e-07,
+   "n_points": 152,
+   "dk_rad_per_nm": 0.002454369260617018,
+   "passed": true
+  },
+  "bv": {
+   "max_rel_err_vs_KS_fd": 0.006567029383315634,
+   "rms_rel_err": 0.0030794538107094304,
+   "mean_rel_err": -0.002631889289361897,
+   "max_rel_err_vs_KS_continuum": 0.020229417143098682,
+   "max_abs_err_GHz": 0.1580726823828583,
+   "max_f_k_minus_f_minus_k_GHz": 6.744965419769287e-07,
+   "n_points": 160,
+   "dk_rad_per_nm": 0.002454369260617018,
+   "passed": true
+  }
+ }
+}
