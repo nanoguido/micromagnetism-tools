@@ -7,3 +7,11 @@ __pycache__/
 run/
 *.ovf
 *.npy
+# LaTeX build artifacts
+*.aux
+*.log
+*.toc
+*.out.tex
+*.fls
+*.fdb_latexmk
+*.synctex.gz

@@ -5,7 +5,7 @@ set -euo pipefail
 source "$HOME/micromagnetism/env.sh"
 S="$MM_ROOT/run/submit.sh"; BUILD=$(ls -d $MM_ROOT/mumax3/builds/*curvilinear-fmr_1a974587*)
 lane() { echo $(( $1 - 1 )) > "$MM_ROOT/run/.lane"; }
-IN="$MM_ROOT/run/inputs/multicapa"; OUT="$IN/gen"; mkdir -p "$OUT"
+IN="$MM_ROOT/run/inputs/multilayer"; OUT="$IN/gen"; mkdir -p "$OUT"
 lane 6
 sed -e "s/@T@/10/g" "$IN/flat_modes_ml_bloch.mx3.tmpl" > "$OUT/blo_modes_T10.mx3"
 "$S" "$OUT/blo_modes_T10.mx3" blo_modes_T10 --build "$BUILD" --time 03:30:00

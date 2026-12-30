@@ -1,0 +1,31 @@
+\section{Archivos, cómputo y reproducibilidad}
+\begin{itemize}
+\item Scripts (en \texttt{notes/teoria\_modos/scripts/}):
+\begin{itemize}
+\item \texttt{derivacion\_curvilinea.py}: sympy (geometría, funcional, marco polar y corrección métrica); su
+salida está en \texttt{results/derivation\_curvilinea\_out.txt}.
+\item \texttt{modos\_solver.py}: solver 2D, que calcula el equilibrio, la LLG linealizada, la absorción y las
+cantidades de Thiele.
+\item \texttt{radial1d.py}: EVP 1D de Kravchuk.
+\item \texttt{curvas\_universales.py}.
+\item \texttt{sweep.py}, \texttt{barrido\_ab.py} y \texttt{validation.py}: los barridos del clúster.
+\item \texttt{analysis.py}, \texttt{analisis\_ab.py} y \texttt{analisis\_A.py} (v1): tablas
+(\texttt{results/tabla\_kappa.csv}, \texttt{resumen\_kappa.json}, \texttt{tabla\_AB.json}, \texttt{resumen\_A.json})
+y figures. Uso: \texttt{python3 scripts/analysis.py --res results/cluster/res --fig figuras --tab results};
+luego \texttt{analisis\_ab.py} (con \texttt{--fits results/resumen\_kappa.json}) y \texttt{analisis\_A.py
+--tab resultados --fig figures}.
+\item \texttt{figura\_geometria.py} y \texttt{figura\_preliminar.py}.
+\end{itemize}
+\item Clúster: \texttt{iffslurm:\string~/micromagnetism/run/theory/20261229-133*\_modos-curvatura/}, con su
+\texttt{PROVENANCE} (comandos, hashes sha256 de los scripts y la historia de los trabajos).
+\begin{itemize}
+\item Los trabajos 807937 y 807939 se cancelaron. En el primero, L-BFGS convergía en falso porque $|\bm v|$
+crecía; en el segundo, el corte de ramas omitía regiones estables no contiguas a $\ks=0$.
+\item El trabajo válido es el 807940: partición \texttt{th1-2020-32}, 16 CPU, carril \texttt{mx3\_lane6} con
+singleton. Corrió de 14:02 a 16:15 (barrido 14:02--15:15, barrido $(A,B)$ hasta 16:07 y validación hasta 16:15).
+Los resultados están copiados en \texttt{results/cluster/res/}, junto con el \texttt{PROVENANCE} y los logs.
+\end{itemize}
+\end{itemize}
+\begin{figure}[h]\centering\includegraphics[width=0.95\textwidth]{geometry.pdf}
+\caption{Perfiles $R(z)$ y mapa $(A,B)\mapsto(\ks,\kp)$ en el centro de la modulación, para $R_b=50$ y 100~nm.}
+\end{figure}

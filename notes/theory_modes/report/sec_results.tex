@@ -1,0 +1,346 @@
+\begin{center}\fbox{\parbox{0.92\textwidth}{\textbf{Estado de esta versión (v1, 29/12/2026).}
+El barrido del clúster terminó (trabajo SLURM 807940, partición \texttt{th1-2020-32}, 14:02--16:15). Todos los
+números de esta sección salen de ese barrido o de cálculos locales, con los scripts que se indican.
+Marcas: \textbf{[V]} verificación contra una referencia independiente; \textbf{[R]} resultado del modelo
+(funcional de capa delgada con $K_{\rm eff}$ local, sin dipolar no local); \textbf{[P]} preliminar o con una
+aproximación adicional que se indica. Los resultados [R] \emph{todavía no} se han contrastado con mumax3 en
+el tubo (eso es el paso siguiente; ver Sec.~\ref{sec:conc}).}}\end{center}
+
+%---------------------------------------------------------------------
+\subsection{Verificaciones del solver [V]}\label{sec:res-val}
+\begin{table}[h]\centering\small
+\caption{Verificaciones del solver 2D polar geodésico (\texttt{modos\_solver.py}, $h=0.4$~nm, $N_\chi=17$) y
+del EVP radial 1D (\texttt{radial1d.py}). Las filas marcadas con $^\ast$ son del trabajo 807940
+(\texttt{validation.py}, \texttt{sweep.py --conv}).}\label{tab:val}
+\resizebox{\textwidth}{!}{\begin{tabular}{p{5.6cm}p{4.8cm}p{6.0cm}}
+\toprule
+prueba & referencia & resultado \\
+\midrule
+Radio $R_s$ para $\delta=0.95$, EVP 1D & 3.51\,$\ell$ (texto de \cite{Kravchuk2018}) & 3.502\,$\ell$ \\
+Asintotas para $\delta=0.95$: $\omega_{0}\approx R_s^{-2}$, $\omega_{-1}\approx2/R_s$, $\omega_{\mu>0}\approx\mu(\mu^2-1)/2R_s^3$ \cite{Kravchuk2018} &
+0.082, 0.57, 0.070 ($\mu=2$), 0.28 ($\mu=3$) & 0.090, 0.538, 0.076, 0.278 (en $\Omega_0$) \\
+$^\ast$Plano, 2D vs 1D, $\delta=0.5,\dots,0.95$ & EVP 1D (mismo funcional) & $R_s$, $E$ y $f_0$ coinciden a $<0.3\%$ para $\delta\ge0.6$; en $\delta=0.5$ ($R_s=0.38\ell$, mal resuelto) $f_0$ difiere un 2.7\% \\
+Plano, Néel A: 2D vs 1D & 1D: $E=0.76547$, $f_0=9.443$, $f_{-1}=28.05$ GHz & 2D: $r_0=5.564$~nm, $E=0.76551$\,$E_{\rm BP}$, $f_0=9.447$, $f_{-1}=28.07$ GHz \\
+Esfera $H=\pm0.005$ nm$^{-1}$ sin métrica vs 1D con $(D_{\rm eff},K_c)$ de \eqref{eq:eff} &
+$H{=}{+}0.005$: $R_s=7.456$, $f_0=7.583$; $H{=}{-}0.005$: $4.250$, $11.245$ &
+$7.450$ nm, $7.591$ GHz; $4.227$ nm, $11.207$ GHz (dif. $\le0.5\%$) \\
+$^\ast$Coeficiente de Thiele $C=C_1+C_2d$ ($d=0.98$) & 1.556 \cite{Korniienko2020} & 1.5558 \\
+$^\ast$Pendiente $\partial E/\partial(H\ell)$ en $d=0.98$ & $-2C=-3.112$ \cite{Korniienko2020} & $-3.154$ (diferencias finitas en $H\ell\in[-0.021,0.021]$; incluye $O(H^2)$) \\
+$^\ast$Elipse en cilindros $R=50,100$~nm & Néel: eje mayor fijo por el signo de $D$; Bloch: a $\sim45^\circ$ \cite{Bichs2025} &
+Néel $D>0$: eje mayor $\parallel$ generatriz; $D<0$: $\parallel\bm e_\varphi$; Bloch: $52.5^\circ$ ($R=50$) y $48.8^\circ$ ($R=100$) desde $\bm e_\varphi$, helicidad $1.309$ y $1.437$ rad \\
+$^\ast$Convergencia (Néel A plano, 8 grillas) & --- & $N_\chi=9\to25$: $f_0$ y $f_{-1}$ cambian $<0.003\%$; $h=0.4\to0.25$~nm: $f_0+0.14\%$, $r_0+0.11\%$; $R_{\rm dom}=70\to100$~nm: $f_{-1}-0.11\%$, $f_0<0.01\%$ \\
+Simbólica: marco, Christoffel, egregium, fórmulas polares en esfera y cilindro & --- & todas verificadas (sympy) \\
+\bottomrule
+\end{tabular}}\end{table}
+
+\paragraph{Criterio de confinamiento (corrección v1).} En el barrido, un estado se marcó ``confinado'' si
+$r_0<0.35R_{\rm dom}$ y el torque residual era $<2\times10^{-3}K_{\rm eff}$. Al analizar los resultados vimos que
+el piso de ruido de L-BFGS en estados bien relajados (que coinciden con el EVP 1D) es de $10^2$--$2\times10^3$~J/m$^3$,
+y que los estados que no convergen tienen $\gtrsim10^5$~J/m$^3$. Con $K_{\rm eff}=2.18\times10^5$ (Néel B/Bloch),
+el umbral original descartaba estados correctos, entre ellos el film plano de Bloch. En el análisis usamos
+$2\times10^{-2}K_{\rm eff}$, que cae en el hueco entre las dos poblaciones. El cambio afecta sólo a la
+clasificación, no a los números de cada punto.
+
+%---------------------------------------------------------------------
+\subsection{Film plano: solver local frente a mumax3 con dipolar completo [V]}\label{sec:res-plano}
+\begin{table}[h]\centering\small
+\caption{Film plano: modos del skyrmion por ringdown en mumax3 (celdas de 0.5~nm; la identidad de cada modo se
+asignó con mapas espaciales; datos en \texttt{notes/spectra/}) frente a nuestro solver 2D. ``Gap extendido'' es
+el modo extendido más bajo del ringdown en la caja finita; en la teoría es el borde $\Omega_0/2\pi$.}\label{tab:plano}
+\resizebox{\textwidth}{!}{\begin{tabular}{lccc}
+\toprule
+caso & respiración (GHz) & $\mu=-1$ (GHz) & gap extendido (GHz)\\
+\midrule
+Pt/Co/AlOx 1.5~nm, sin dipolar ($K_{\rm eff}$ local), mumax3 & 9.37 & 27.75 & 30.40 \\
+\quad mismo caso, solver 2D (este trabajo) & 9.447 & 28.07 & 29.55 (borde $k=0$) \\
+Pt/Co/AlOx 1.5~nm, dipolar completo, mumax3 & 6.49 & 25.40 & 30.37 \\
+Pt/Co/Ta (Woo 2016, medio efectivo) 10~nm, con dipolar, mumax3 & 3.20 & 11.82 & 14.04 \\
+\bottomrule
+\end{tabular}}\end{table}
+
+\begin{itemize}
+\item Sin dipolar, solver y mumax3 coinciden: $+0.8\%$ en la respiración y $+1.2\%$ en $\mu=-1$. Eso es
+compatible con la discretización de 0.5~nm de mumax3 frente a nuestra grilla de 0.4~nm. El gap extendido de
+mumax3 queda un 2.9\% por encima del borde analítico. Probablemente se debe al menor $k$ cuantizado en la caja
+finita, pero no lo comprobamos.
+\item \textbf{El dipolar completo baja la respiración un 31\%} ($9.37\to6.49$~GHz) y el modo $\mu=-1$ un 8.5\%,
+mientras que el gap casi no cambia. La aproximación de $K_{\rm eff}$ local, que usamos aquí y que usan Costilla
+\emph{et al.} \cite{Costilla2026} y Korniienko \emph{et al.} \cite{Korniienko2020}, \emph{no} captura este
+corrimiento. Por lo tanto, las frecuencias absolutas de este informe están sobreestimadas para Pt/Co/AlOx real.
+Esperamos que los \emph{corrimientos relativos con la curvatura} sean más robustos, pero no lo hemos
+verificado: hace falta un ringdown en el tubo con dipolar (Sec.~\ref{sec:conc}).
+\item La multicapa Pt/Co/Ta de Woo \emph{et al.} \cite{Woo2016} es una referencia útil para el experimento
+(frecuencias más bajas, skyrmion más grande). No la calculamos con el solver local.
+\end{itemize}
+
+%---------------------------------------------------------------------
+\subsection{Curvatura constante: estabilidad, pendientes y efecto de la métrica [R]}\label{sec:res-kappa}
+El barrido en $(\ks,\kp)$, en el que la curvatura es constante sobre la huella del skyrmion, es el paso
+intermedio. Da la función local $f_\mu(H,\Delta)$ que después se compara con el modelo gaussiano.
+\begin{figure}[h]\centering
+\includegraphics[width=0.62\textwidth]{equilibrium_vs_ks.pdf}
+\caption{[R] Radio, elipticidad y energía del skyrmion en función de $\ks$ para $R_0=100$ y 50~nm (con métrica).
+Las cruces en $r_0=0$ son puntos sin skyrmion confinado y estable.}\label{fig:eqks}
+\end{figure}
+
+\begin{table}[h]\centering\small
+\caption{[R] Intervalos de $\ks$ (nm$^{-1}$) con skyrmion confinado y linealmente estable. El barrido cubre
+$\ks\in[-0.06,0.06]$, de modo que $-0.06$ es el borde del barrido y no un límite físico. Se omiten los puntos
+estables aislados.}\label{tab:lim}
+\begin{tabular}{lcc}
+\toprule
+material & $R_0=100$~nm ($\kp=0.01$) & $R_0=50$~nm ($\kp=0.02$) \\
+\midrule
+Néel A, $D>0$ & $[-0.06,\,0.02]$ & $[-0.06,\,0.01]$ \\
+Néel A, $D<0$ & $[-0.015,\,0.04]$ & $[-0.025,\,0.03]$ \\
+Néel B, $D>0$ & $[-0.035,\,0.005]$ & sólo $\ks=-0.04$ \\
+Néel B, $D<0$ & $[-0.015,\,0.015]$ & $[-0.015,\,0.005]$ \\
+Bloch & $[-0.02,\,0.02]$ & $[-0.01,\,0.02]$ \\
+\bottomrule
+\end{tabular}\end{table}
+
+Para Néel con $D>0$ el skyrmion se expande (strip-out) en el lado del bulto ($\ks>0$, $H$ grande) y sobrevive en
+el cuello. Con $D<0$ ocurre lo contrario: colapsa o se vuelve inestable en el cuello y sobrevive en el bulto. El
+intervalo de Bloch es casi simétrico en $R_0=100$~nm. Néel B con $D>0$ prácticamente no tiene skyrmion en
+$R_0=50$~nm, lo que confirma el resultado puntual de la versión v0.
+
+\begin{table}[h]\centering\small
+\caption{[R] Ajuste local $f_0=y_0+a_HH+b_{HH}H^2+b_{\Delta\Delta}\Delta^2+b_{H\Delta\Delta}H\Delta^2$ del modo de
+respiración (GHz; $H,\Delta$ en nm$^{-1}$) sobre los puntos estables con $|\ks|\le0.01$ y todos los $\kp$ con
+métrica (\texttt{analysis.py}). También se da $\partial E/\partial H$ (en $8\pi At$\,nm).}\label{tab:fit}
+\begin{tabular}{lrrrrrr}
+\toprule
+material & $y_0$ & $a_H$ & $b_{HH}$ & $b_{\Delta\Delta}$ & rms & $E_H$\\
+\midrule
+Néel A, $D>0$ & 9.451 & $-361$ & $-3319$ & $-1919$ & 0.003 & $-13.2$ \\
+Néel A, $D<0$ & 9.447 & $+363$ & $-3025$ & $-1885$ & 0.002 & $+13.2$ \\
+Néel B, $D>0$ & 3.245 & $-213$ & $-4385$ & $-1694$ & 0.009 & $-22.5$ \\
+Néel B, $D<0$ & 3.243 & $+217$ & $-4229$ & $-1664$ & 0.012 & $+22.2$ \\
+Bloch & 3.234 & $+0.16$ & $-3353$ & $-871$ & 0.0004 & $-0.02$ \\
+\bottomrule
+\end{tabular}\end{table}
+
+La Tabla~\ref{tab:fit} da tres resultados:
+\begin{enumerate}
+\item El término lineal de Néel es grande, de signo opuesto para $D\gtrless0$ e igual en módulo, como predice
+\eqref{eq:eff}.
+\item El de Bloch es nulo dentro del error ($0.16$ frente a $361$~GHz\,nm): Bloch es \emph{par} en $H$ respecto del
+film plano.
+\item $a_H$ y $E_H$ tienen el mismo signo en Néel: la curvatura que baja la energía (agranda el skyrmion)
+también baja la respiración. Este signo común es el que fija la regla de la Sec.~\ref{sec:res-A}.
+\end{enumerate}
+
+\paragraph{Corrección métrica.} En $R_0=50$ y 100~nm comparamos el modelo con métrica \eqref{eq:metric} con el
+modelo de métrica plana (el de \texttt{model.md}):
+\begin{itemize}
+\item En Néel A la corrección es pequeña: $\le2\%$ en $f_0$ para $|K|\le10^{-4}$~nm$^{-2}$, y crece hasta 6\% en
+el cuello fuerte de $R_0=50$ ($K\approx-10^{-3}$).
+\item En Bloch es del mismo orden que el efecto mismo, porque los dos son de segundo orden. Ejemplo:
+$R_0=50$~nm, $\ks=0.01$. La respiración baja del plano ($3.23$~GHz) a $2.44$~GHz con métrica, pero sólo a
+$2.68$~GHz sin ella: la métrica aporta un tercio del corrimiento. Con $\ks=0.02$ la diferencia llega al 22\%.
+\end{itemize}
+Por lo tanto, \textbf{para Bloch el modelo sin métrica no es cuantitativo}. Un punto aislado de Néel A en
+$\ks=-0.06$, $\kp=0.01$ da una diferencia del 60\%; es un cambio de identidad del modo cerca del borde de
+estabilidad y lo descartamos.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.49\textwidth]{modes_vs_ks_neelA.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{spectrum_n.pdf}
+\caption{[R] Izquierda: modos localizados de Néel A frente a $\ks$ (curvatura constante), coloreados por $\mu$;
+la línea negra es el borde del continuo. Derecha: absorción $P(f)$ con excitación uniforme normal y
+$\alpha=0.02$, para Néel A, Néel B y Bloch. Hacia el bulto ($\ks>0$) aparecen dentro del gap los modos $\mu=2,3$
+y el $\mu=-1$ se separa del continuo.}\label{fig:modosks}
+\end{figure}
+
+%---------------------------------------------------------------------
+\subsection{Resultados en función de la amplitud $A$: las dos anchuras críticas [R]}\label{sec:res-A}
+Desde aquí usamos el modelo gaussiano $R(z)=R_b+A\e^{-(z/B)^2}$, con la curvatura variable en toda la huella
+(\texttt{barrido\_ab.py}). Tomamos el cilindro ($A=0$) como referencia: $A>0$ es un abultamiento y $A<0$ un
+cuello. Las curvaturas sólo aparecen como cantidades intermedias. En el centro,
+\begin{equation}
+\delta H(0)\equiv H(0)-\frac{1}{2R_b}\simeq\frac{A}{2}\Big(\frac{2}{B^2}-\frac{1}{R_b^2}\Big),\qquad
+\delta\Delta(0)\simeq-\frac{A}{2}\Big(\frac{2}{B^2}+\frac{1}{R_b^2}\Big),\qquad
+H''(0)\simeq-\frac{A}{B^2}\Big(\frac{6}{B^2}-\frac{1}{R_b^2}\Big),\label{eq:dH}
+\end{equation}
+a primer orden en $A/R_b$ (las expresiones exactas están en \texttt{analisis\_ab.py}). Esto define dos anchuras
+críticas:
+\begin{itemize}
+\item $B=\sqrt2R_b$: $\delta H(0)$ cambia de signo. En la teoría local el corrimiento lineal de Néel es
+$\delta f_0\simeq a_H\,\delta H(0)$, así que \emph{éste es el ancho al que el corrimiento de frecuencia cambia de
+signo}.
+\item $B=\sqrt6R_b$: $H''(0)$ cambia de signo, y con él la curvatura del pozo de energía
+$U(s)\simeq E_H\,H(s)$. El centro pasa de mínimo a máximo, es decir, cambia la estabilidad \emph{posicional}.
+Este criterio es de Costilla \emph{et al.} \cite{Costilla2026} (Ec.~A1, $B_c\approx\sqrt6R$ para $|A|\ll R$);
+aquí sólo lo reproducimos.
+\end{itemize}
+
+\paragraph{Regla de signo y ventana $\sqrt2R<B<\sqrt6R$.} Con $k_z\propto E_H H''(0)$, el skyrmion de Néel queda
+anclado en el centro de la modulación cuyo signo de $A$ cumple $-E_HA(6/B^2-1/R^2)>0$. Si se evalúa el
+corrimiento \emph{en ese sitio de anclaje} y se usa que $a_HE_H>0$ (Tabla~\ref{tab:fit}), resulta
+\begin{equation}
+\operatorname{sgn}\delta f_0\big|_{\rm anclado}=-\operatorname{sgn}\Big[\Big(\frac{2}{B^2}-\frac1{R^2}\Big)\Big(\frac{6}{B^2}-\frac1{R^2}\Big)\Big].
+\end{equation}
+Fuera de la ventana la respiración baja (corrimiento al rojo) en el sitio de anclaje. \textbf{Dentro de la ventana
+$\sqrt2R<B<\sqrt6R$ el skyrmion sigue anclado, pero la respiración sube} (corrimiento al azul). La regla vale para
+los dos signos de $D$: invertir $D$ cambia a la vez el sitio de anclaje (bulto $\leftrightarrow$ cuello) y el
+signo de $a_H$. No encontramos esta ventana en la literatura (Sec.~\ref{sec:previos}).
+
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{breathing_vs_A_Rb100.pdf}
+\caption{[R] Corrimiento del modo de respiración respecto del cilindro, $f_0(A)-f_0(0)$, para $R_b=100$~nm y
+$B=0.5R,\dots,4R$ (modelo gaussiano completo). El tipo de trazo indica el régimen: $B<\sqrt2R$, ventana o
+$B>\sqrt6R$. Las líneas finas son la estimación local $f_0(H(0),\Delta(0))$ de la Tabla~\ref{tab:fit}, dibujada
+sólo donde $|\ks(0)|\le0.012$~nm$^{-1}$. Los puntos que faltan son estados expandidos, colapsados o
+inestables.}\label{fig:respA}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.92\textwidth]{coefficients_vs_B.pdf}
+\caption{[R] Arriba: pendiente $\partial f_0/\partial A$ en $A=0$ (diferencia central con $A=\pm10$~nm para
+$R_b=100$ y $\pm5$~nm para $R_b=50$) frente a $B/R_b$. Abajo: pendiente de la rigidez de Thiele
+$\partial k_z/\partial A$ (escala log con signo). La línea roja es $\sqrt2$, la azul $\sqrt6$ y la banda es la
+ventana.}\label{fig:coefB}
+\end{figure}
+
+\begin{table}[h]\centering\small
+\caption{[R] Anchos de cruce, en unidades de $R_b$, interpolando las pendientes de la Fig.~\ref{fig:coefB}
+linealmente en $1/B^2$. ``Local'' es la predicción $B^2/R^2=2(f_H-f_\Delta)/(f_H+f_\Delta)$, con
+$f_H=\partial f_0/\partial H$ y $f_\Delta=\partial f_0/\partial\Delta$ evaluadas en el cilindro con los ajustes de
+la Tabla~\ref{tab:fit}. Para $f_\Delta\to0$ se reduce a $\sqrt2$.}\label{tab:cruces}
+\begin{tabular}{lccccc}
+\toprule
+material, $R_b$ & $r_0(A{=}0)$ (nm) & cruce de $\partial_Af_0$ & local & cruce de $\partial_Ak_z$ & $\sqrt6=2.45$ \\
+\midrule
+Néel A $D>0$, 100 nm & 7.5 & 1.25 & 1.31 & 2.52 & \\
+Néel A $D<0$, 100 nm & 4.2 & 1.44 & 1.46 & 2.65 & \\
+Néel B $D<0$, 100 nm & 5.2 & 1.40 & 1.45 & 2.65 & \\
+Néel A $D<0$, 50 nm & 3.3 & 1.42 & 1.44 & 2.66 & \\
+Néel B $D>0$, 100 nm & 17.1 & sin cruce & 1.24 & 2.34 & \\
+Néel A $D>0$, 50 nm & 11.0 & sin cruce & 1.18 & 2.23 & \\
+Néel B $D<0$, 50 nm & 3.0 & no monótono & 1.28 & 2.62 & \\
+Bloch, 100 nm & 9.4 & 0.95 & 1.07 & 1.74 & \\
+\bottomrule
+\end{tabular}\end{table}
+
+Lectura (Tabla~\ref{tab:cruces} y Figs.~\ref{fig:respA}--\ref{fig:coefB}):
+\begin{enumerate}
+\item \textbf{Cuando el skyrmion es chico frente al tubo} ($r_0/R_b\lesssim0.08$), el cruce del corrimiento de
+frecuencia cae entre $1.25R$ y $1.44R$ y el cruce posicional entre $2.52R$ y $2.66R$. La ventana existe, con un
+ancho $B_{\rm sup}/B_{\rm inf}\approx1.8$--2.0. El cruce de frecuencia queda por debajo de $\sqrt2R$ porque
+$f_\Delta\neq0$ en el tubo. La fórmula local lo predice dentro de $\le0.06R$ sin parámetros libres. El cruce
+posicional queda un 3--9\% por encima de $\sqrt6R$ (tamaño finito del skyrmion).
+\item \textbf{Para $r_0/R_b\gtrsim0.2$} (Néel A con $D>0$ en $R_b=50$; Néel B con $D>0$ en $R_b=100$, ambos cerca
+del strip-out) la pendiente de frecuencia no cambia de signo: el bulto sube la respiración para todo $B$. En este
+régimen la teoría local deja de valer y la ventana de frecuencia desaparece. El cruce posicional, en cambio,
+sobrevive (2.2--2.3$R$).
+\item En Néel B con $D<0$ y $R_b=50$, el skyrmion es casi de colapso ($r_0\approx3$~nm, cerca del límite de la
+grilla) y la pendiente no es monótona. Lo marcamos como no concluyente.
+\item \textbf{Ejemplo concreto} (Néel A, $D>0$, $R_b=100$): con $B=R$ un bulto de $A=+20$~nm ancla el skyrmion
+($k_z=8.5\times10^3$~J/m$^3$) y baja la respiración $7.49\to7.17$~GHz. Con $B=2R$ (dentro de la ventana) el mismo
+bulto lo ancla ($k_z=3.0\times10^2$~J/m$^3$) y la \emph{sube} a $7.66$~GHz. Con $B=4R$ el bulto ya no ancla
+($k_z=-27$~J/m$^3$); ancla el cuello $A=-20$, que baja la respiración a $6.97$~GHz.
+\end{enumerate}
+
+%---------------------------------------------------------------------
+\subsection{Paridad: Néel frente a Bloch [R]}\label{sec:res-par}
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{parity.pdf}
+\caption{[R] Corrimiento relativo de la respiración frente a $A$ para $R_b=100$~nm, con $B=R$ y $B=4R$. Derecha:
+partes impar $|f_0(20)-f_0(-20)|/2$ y par $|[f_0(20)+f_0(-20)]/2-f_0(0)|$, en \% de $f_0(0)$, frente a
+$B/R_b$.}\label{fig:parity}
+\end{figure}
+Respecto del \emph{film plano}, la respuesta de Néel es impar en $H$ y la de Bloch es par (Tabla~\ref{tab:fit}:
+$a_H^{\rm Bloch}\approx0$). En el tubo la referencia es el cilindro, que ya tiene $H=\Delta=1/2R_b$, y la
+paridad en $A$ queda modificada así:
+\begin{itemize}
+\item \textbf{Néel}: el corrimiento es dominantemente impar en $A$ y de primer orden. Con $A=\pm10$~nm, la parte
+impar es 1.5\% ($B=R$) y 2.6\% ($B=4R$) de $f_0$, contra 0.3\% de parte par. Invertir $D$ invierte la parte impar.
+La asimetría entre $D>0$ y $D<0$ (2.6\% frente a 1.3\%) se debe a que en el cilindro los dos skyrmions tienen
+distinto tamaño.
+\item \textbf{Bloch}: como $f_0^{\rm Bloch}\simeq y_0+b_{HH}H^2+b_{\Delta\Delta}\Delta^2$, el corrimiento
+\emph{lineal} en $A$ vale $2b_{HH}H_{\rm cil}\delta H+2b_{\Delta\Delta}\Delta_{\rm cil}\delta\Delta$. Es distinto de
+cero, pero está suprimido por $1/R_b$. En $B=4R$ la fórmula local da $1.97$~MHz/nm y el modelo gaussiano
+$2.04$~MHz/nm, unas 10 veces menos que Néel A (19.8~MHz/nm). Con $B\simeq R$ el término lineal casi se anula
+(cruce en $0.95R$) y domina la parte par: 0.05\% impar frente a 0.12\% par con $A=\pm10$~nm.
+\end{itemize}
+En resumen, \textbf{la firma de paridad sí existe, pero en el tubo no es ``Néel impar / Bloch par'' en sentido
+estricto}. Néel tiene una respuesta lineal de primer orden en $A$, cuyo signo depende de $D$ y de $B$. Bloch
+tiene una respuesta lineal reducida por $\sim\ell/R_b$, más una parte cuadrática comparable. Para separarlas
+experimentalmente conviene $B\approx R$, donde el término lineal de Bloch se anula y el de Néel no.
+
+%---------------------------------------------------------------------
+\subsection{Modo elíptico $\mu=2$: peso FMR $\propto\Delta^2$ y punto umbílico [R]}\label{sec:res-mu2}
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{mode_mu2_vs_Delta.pdf}
+\caption{[R] Izquierda: elipticidad estática $\ell_e=|r_2|/r_0$ frente a $|\Delta(0)|$ para todos los puntos
+estables del barrido $(A,B)$; la recta es $c_\Delta|\Delta|$ con $c_\Delta=2.85$~nm, del ajuste de curvatura
+constante de Néel A. Centro: peso de absorción del modo $\mu=2$ con excitación normal uniforme, relativo al de
+la respiración. El ajuste log--log de los puntos de Néel A da una pendiente de 2.23 ($n=76$). Derecha: $f_{\mu=2}$
+(sólido) y $f_0$ (punteado) de Néel A frente a $A/R_b$.}\label{fig:mu2}
+\end{figure}
+La anisotropía de curvatura $\Delta=(\kp-\ks)/2$ acopla $\mu\leftrightarrow\mu\pm2$
+(Sec.~\ref{sec:lin}). Los resultados son:
+\begin{itemize}
+\item La deformación estática es elíptica, con $\ell_e\propto|\Delta(0)|$ a primer orden (Fig.~\ref{fig:mu2},
+izquierda). El coeficiente es el mismo, $\approx2.8$--4.8~nm, que en el modelo de curvatura constante.
+\item El modo $\mu=2$, que en el film plano es oscuro bajo excitación normal uniforme, adquiere peso
+$w_n(\mu{=}2)/w_n(0)\propto|\Delta(0)|^{2.2}$. Es la ley $\Delta^2$ esperada por perturbaciones (amplitud de
+mezcla $\propto\Delta$). Con $|\Delta|\sim10^{-2}$~nm$^{-1}$ el peso relativo es del orden de 0.1--1.
+\item \textbf{Punto umbílico.} $\Delta(0)=0$ cuando $\ks(0)=\kp(0)$, es decir, $2A(R_b+A)=B^2$. Ahí el modo
+$\mu=2$ desaparece del espectro de FMR normal y la elipse se vuelve círculo. Para $R_b=100$, $B=R$ la predicción
+es $A_u=36.6$~nm, y el barrido da el mínimo de $\ell_e$ (0.003) y de $w_n(\mu{=}2)$ en $A=30$~nm, el punto de la
+grilla más cercano. Para $R_b=50$, $B=2R$ ($A_u=50$~nm) el barrido da $\ell_e=0.002$ y $w_n(\mu{=}2)$ cae tres
+órdenes de magnitud. Es una predicción geométrica limpia, sin parámetros de material.
+\item \textbf{Sobre el ``doblete'' $\mu=\pm2$.} En el film plano $\omega_{+2}\neq\omega_{-2}$
+\cite{Kravchuk2018}, así que no hay un doblete degenerado que $\Delta$ pueda desdoblar a primer orden. En los
+materiales estudiados el $\mu=-2$ no aparece dentro del gap en la mayoría de los puntos. Lo que sí observamos es
+la frecuencia del $\mu=2$, que depende fuertemente de $A$ (Fig.~\ref{fig:mu2}, derecha: entre $\approx8$ y
+$\approx27$~GHz en Néel A con $R_b=50$), y su peso $\propto\Delta^2$. Por eso no reportamos un ``desdoblamiento
+$\propto\Delta$''.
+\end{itemize}
+
+%---------------------------------------------------------------------
+\subsection{Sector traslacional: Thiele frente a la estimación adiabática [R]}\label{sec:res-thiele}
+\begin{figure}[h]\centering
+\includegraphics[width=0.75\textwidth]{thiele_kz.pdf}\\
+\includegraphics[width=\textwidth]{map_AB_Rb100.pdf}
+\caption{[R] Arriba: rigidez axial $k_z=U''(0)$ del potencial rígido (sólido; desplazando la geometría bajo la
+textura de equilibrio) frente a la estimación adiabática $E_HH''+E_\Delta\Delta''$ (punteado). Abajo: mapa
+$(A/R_b,B/R_b)$ para $R_b=100$~nm. El color es $f_0$; los círculos indican centro estable ($k_z>0$), los
+cuadrados rojos $k_z<0$ y las cruces que no hay skyrmion estable.}\label{fig:thiele}
+\end{figure}
+\begin{itemize}
+\item En $A=0$, $k_z$ es nulo a $10^{-7}$~J/m$^3$: es la invariancia traslacional del cilindro, una buena
+verificación.
+\item Para $B\gtrsim R$ y $r_0/R\lesssim0.1$, la estimación adiabática reproduce $k_z$ dentro del 10--40\%. Para
+$B\lesssim0.75R$ la sobreestima hasta $\times3$: el gradiente de curvatura dentro de la huella importa.
+\item Valores típicos (Néel A, $D>0$, $R_b=B=100$~nm):
+\begin{itemize}
+\item $A=+50$: $k_z=3.4\times10^4$~J/m$^3$, $\Gamma_z/2\pi=1.8$~MHz y rotación azimutal de 0.46~MHz por nm de
+desplazamiento axial;
+\item $A=+100$: $1.35\times10^5$~J/m$^3$, 8.7~MHz y 1.4~MHz/nm.
+\end{itemize}
+Costilla \emph{et al.} \cite{Costilla2026} dan un máximo de 13.1~MHz para $A=R=B=100$~nm, que es del mismo orden
+para desplazamientos de $\sim10$~nm. Nuestra rotación es lineal en el desplazamiento y la de ellos no, así que
+la comparación es sólo de orden de magnitud.
+\item \textbf{Bloch está anclado tanto en el bulto como en el cuello} para $B\lesssim2R$: con $R_b=B=100$~nm,
+$k_z=1.1\times10^4$ ($A=+50$) y $1.25\times10^4$~J/m$^3$ ($A=-50$). Es la versión posicional de la paridad par.
+La estimación adiabática falla para el cuello ($-2\times10^2$), porque la energía de Bloch está dominada por la
+deformación \cite{Yershov2022}. Néel sólo está anclado en uno de los dos.
+\item Confirmamos que en el tubo no hay modo girotrópico oscilante: la dirección azimutal es un modo cero. Un
+desplazamiento axial produce rotación azimutal y relajación con tasas de 0.1--10~MHz, muy por debajo de los
+modos internos (GHz).
+\end{itemize}
+
+%---------------------------------------------------------------------
+\subsection{Gradientes dentro de la huella: cuándo basta la tabla local [V/R]}\label{sec:res-grad}
+En 32 casos comparamos el modelo de curvatura constante (evaluada en el centro) con el gaussiano completo
+(\texttt{validation.py}). La diferencia en $f_0$ está controlada por $B/r_0$:
+\begin{itemize}
+\item $B\ge R_b$ y $B/r_0\gtrsim7$: $|\delta f_0|\le1.6\%$ en los 18 casos de Néel A ($D\gtrless0$) y Bloch.
+\item $B/r_0\approx5$: hasta 16\% (Néel B, $R_b=100$, $B=100$, $A=\pm25$).
+\item $B=40$~nm $<R_b=50$~nm: 3--5\% en Néel A con $D<0$ aun con $B/r_0=10$--15, 2--10\% en Bloch y 40--130\%
+en Néel A con $D>0$ ($B/r_0\approx3.4$).
+\end{itemize}
+La regla práctica es que \textbf{la tabla local $f(H,\Delta)$ vale para $B\gtrsim10\,r_0$ y $B\gtrsim R_b$}; por debajo hay que usar
+el modelo gaussiano. Todos los resultados de las Secs.~\ref{sec:res-A}--\ref{sec:res-thiele} usan el gaussiano.

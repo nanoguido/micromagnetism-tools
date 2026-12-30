@@ -1,0 +1,41 @@
+En una capa magnética delgada y curva, la geometría entra en la energía micromagnética como
+interacciones efectivas: la parte antisimétrica del intercambio escrito en el marco que sigue a la
+superficie actúa como una interacción de Dzyaloshinskii--Moriya (DMI) inducida por la curvatura, y su parte
+cuadrática como una anisotropía inducida \cite{Gaididei2014,Sheka2020}. Estas interacciones dependen de las
+curvaturas principales de la superficie y, por lo tanto, se pueden diseñar con la forma de la muestra.
+Para skyrmions esto tiene consecuencias conocidas: en una cáscara esférica la curvatura puede estabilizar
+skyrmions sin DMI intrínseca \cite{Kravchuk2016}; un defecto curvo (bulto) crea pozos o barreras para el
+skyrmion y puede producir multipletes de estados \cite{Kravchuk2018PRL}; el gradiente de la curvatura media
+empuja a los skyrmions de Néel \cite{Yershov2022}; y en un cilindro el skyrmion se deforma elípticamente, con
+una orientación de la elipse distinta para Néel y para Bloch \cite{Bichs2025}.
+En el plano dinámico, la curvatura modifica el espectro de magnones (dispersión no recíproca en nanotubos
+\cite{Otalora2016}) y, en particular, el espectro de modos localizados del skyrmion: en un bulto gaussiano de
+un film aparecen modos de mayor número azimutal y el modo traslacional cero se convierte en un modo
+girotrópico de frecuencia finita, proporcional a $H''(0)$ \cite{Korniienko2020}.
+
+Los skyrmions de Néel (DMI interfacial, de simetría $C_{\infty v}$) y de Bloch (DMI de volumen) responden de
+forma cualitativamente distinta a la curvatura. Como la DMI inducida por el intercambio es de tipo interfacial,
+para Néel el efecto es de \emph{primer orden} en la curvatura (energía $\propto H$), mientras que para Bloch el
+término lineal se anula y el efecto es de \emph{segundo orden} \cite{Korniienko2020,Yershov2022}.
+
+Experimentalmente se han observado texturas quirales en nanotubos multicapa por tomografía de rayos X y
+skyrmions en nanocasquetes curvos, pero no conocemos una medida de un skyrmion aislado sobre un nanotubo ni de
+su espectro de resonancia en función de la curvatura (ver \texttt{notes/experiments.md}). Costilla \emph{et al.}
+\cite{Costilla2026} estudiaron recientemente el transporte de un skyrmion de Néel en nanotubos con modulación
+gaussiana de radio (ecuación de Thiele generalizada); allí la curvatura produce una fuerza axial y una
+rotación azimutal espontánea.
+
+\paragraph{Objetivo.} Este informe construye la teoría para el paso 2 del proyecto (resonancias frente a la
+curvatura) con el skyrmion en el \emph{centro} de la modulación $R(z)=R_b+A\,\e^{-(z/B)^2}$. La amplitud $A$
+y el ancho $B$ sólo sirven para fijar la curvatura local: en el centro ($R'(0)=0$) la geometría se resume en
+las dos curvaturas principales, azimutal $\kp=1/R_0$ ($R_0=R_b+A$) y meridional $\ks=-R''(0)=2A/B^2$ (bulto
+$\ks>0$, cuello $\ks<0$), o bien en la curvatura media $H=(\ks+\kp)/2$ y la anisotropía de curvatura
+$\Delta=(\kp-\ks)/2$; la curvatura gaussiana es $K=\ks\kp=H^2-\Delta^2$. Los entregables son:
+(i) curvas de energía, radio y elipticidad del skyrmion y sus límites de estabilidad;
+(ii) las frecuencias de los modos propios (respiración, giros, elípticos, \dots) y los espectros de absorción
+frente a $\ks$, para curvatura positiva (bulto) y negativa (cuello);
+(iii) la ecuación de Thiele en coordenadas generalizadas para el sector traslacional; y
+(iv) la traducción a $(A,B)$ con predicciones concretas para validar con mumax3.
+Comparamos tres materiales: Néel A (Pt/Co/AlOx, parámetros de Costilla), Néel B (Pt/Co/MgO, Boulle
+\emph{et al.} \cite{Boulle2016}) y un ``gemelo'' de Bloch de B (misma $M_s$, $A$, $K_{\rm eff}$ y $|D|$, pero DMI
+de volumen), que aísla el efecto del tipo de DMI.

@@ -1,0 +1,80 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage[separate-uncertainty=true]{siunitx}
+\sisetup{output-decimal-marker={.}}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+\graphicspath{{../figures/}}
+\newcommand{\ks}{\kappa_s}
+\newcommand{\kp}{\kappa_\varphi}
+\newcommand{\mm}{\bm{m}}
+\newcommand{\nn}{\bm{n}}
+\newcommand{\e}{\mathrm{e}}
+\newcommand{\dd}{\mathrm{d}}
+
+\title{Skyrmion aislado en el centro de un nanotubo modulado:\\
+estabilidad, modos propios y resonancia en función de la curvatura\\
+\large Análisis teórico (funcional curvilíneo de capa delgada, linealización de la LLG y Thiele)}
+\author{Paso 3 del proyecto ``skyrmions en nanotubos $R(z)$'' --- informe técnico, versión v1}
+\date{29 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{abstract.tex}
+\end{abstract}
+
+\tableofcontents
+
+%=====================================================================
+\section{Introducción}
+%=====================================================================
+\input{sec_intro.tex}
+
+%=====================================================================
+\section{Modelo}
+%=====================================================================
+\input{sec_model.tex}
+
+%=====================================================================
+\section{Metodología del equilibrio: curvas de energía}
+%=====================================================================
+\input{sec_equilibrium.tex}
+
+%=====================================================================
+\section{Metodología dinámica: resonancia}
+%=====================================================================
+\input{sec_dynamics.tex}
+
+%=====================================================================
+\section{Resultados}
+%=====================================================================
+\input{sec_results.tex}
+
+%=====================================================================
+\section{Relación con trabajos previos}\label{sec:previos}
+%=====================================================================
+\input{sec_previous.tex}
+
+%=====================================================================
+\section{Conclusiones y predicciones comprobables}\label{sec:conc}
+%=====================================================================
+\input{sec_conclusions.tex}
+
+%=====================================================================
+\input{references.tex}
+
+\appendix
+\input{appendix.tex}
+
+\end{document}

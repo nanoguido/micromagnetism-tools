@@ -7,7 +7,7 @@ set -euo pipefail
 source "$HOME/micromagnetism/env.sh"
 S="$MM_ROOT/run/submit.sh"; BUILD=$(ls -d $MM_ROOT/mumax3/builds/*curvilinear-fmr_1a974587*)
 lane() { echo $(( $1 - 1 )) > "$MM_ROOT/run/.lane"; }
-IN="$MM_ROOT/run/inputs/multicapa"; OUT="$IN/gen"; mkdir -p "$OUT"
+IN="$MM_ROOT/run/inputs/multilayer"; OUT="$IN/gen"; mkdir -p "$OUT"
 ml() { # tag A B
   local prof="gauss_R100_A$2_B$3_L100.txt"
   python3 "$MM_ROOT/tools/profile.py" gaussian --R0 100 --A $2 --B $3 --zmin -100 --zmax 100 -o "$OUT/$prof" >/dev/null

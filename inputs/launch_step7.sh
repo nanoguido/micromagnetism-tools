@@ -5,7 +5,7 @@ set -euo pipefail
 source "$HOME/micromagnetism/env.sh"
 S="$MM_ROOT/run/submit.sh"; BUILD=$(ls -d $MM_ROOT/mumax3/builds/*curvilinear-fmr_1a974587*)
 lane() { echo $(( $1 - 1 )) > "$MM_ROOT/run/.lane"; }
-IN="$MM_ROOT/run/inputs/multicapa"; OUT="$IN/gen"; mkdir -p "$OUT"
+IN="$MM_ROOT/run/inputs/multilayer"; OUT="$IN/gen"; mkdir -p "$OUT"
 blo() { # D0 (mJ/m2 por Co)
   local tag="blo_flat_T10_D$1"
   sed -e "s/@CASE@/$tag/g" -e "s/@T@/10/g" -e "s/@RSEED@/30/g" -e "s/@D0@/$1/g" "$IN/flat_ml_bloch_Dscan.mx3.tmpl" > "$OUT/$tag.mx3"

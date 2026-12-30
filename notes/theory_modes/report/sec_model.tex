@@ -1,0 +1,129 @@
+\subsection{Geometría diferencial de la superficie}\label{sec:geo}
+
+\paragraph{Parametrización.} La superficie media del tubo es una superficie de revolución. Con la longitud de
+arco meridional $s$ y el ángulo azimutal $\varphi$,
+\begin{equation}
+\bm r(s,\varphi)=\big(\rho(s)\cos\varphi,\ \rho(s)\sin\varphi,\ z(s)\big),\qquad \rho'^2+z'^2=1 ,
+\end{equation}
+donde $\rho(s)=R(z(s))$ y $\dd s=g\,\dd z$ con $g=\sqrt{1+R'^2}$. El marco ortonormal derecho es
+$(\bm e_\varphi,\bm e_s,\nn)$, con la normal \emph{exterior} $\nn=\bm e_\varphi\times\bm e_s=(z'\cos\varphi,z'\sin\varphi,-\rho')$.
+
+\paragraph{Primera forma fundamental (métrica) y Christoffel.} $g_{ij}=\mathrm{diag}(1,\rho^2)$ en $(s,\varphi)$,
+$\sqrt{g}=\rho$. Los únicos símbolos de Christoffel no nulos son
+\begin{equation}
+\Gamma^{\varphi}_{s\varphi}=\Gamma^{\varphi}_{\varphi s}=\frac{\rho'}{\rho},\qquad
+\Gamma^{s}_{\varphi\varphi}=-\rho\rho' .
+\end{equation}
+En el marco ortonormal, la información de Christoffel queda en una sola \emph{conexión de espín}
+$\Omega=\rho'/\rho=R'/(Rg)$ (la curvatura geodésica de los paralelos): $\partial_\varphi\bm e_s/\rho=\Omega\,\bm e_\varphi$
+y $\partial_\varphi\bm e_\varphi/\rho=-\Omega\,\bm e_s-\kp\nn$. El operador de Laplace--Beltrami es
+$\nabla^2_{\rm LB}f=\rho^{-1}\partial_s(\rho\,\partial_s f)+\rho^{-2}\partial^2_\varphi f$.
+
+\paragraph{Segunda forma fundamental (operador de forma).} Es diagonal en $(\bm e_s,\bm e_\varphi)$, con las curvaturas
+principales (positivas para una superficie convexa vista desde afuera)
+\begin{equation}
+\ks=\rho' z''-\rho'' z'=-\frac{R''}{g^3},\qquad \kp=\frac{z'}{\rho}=\frac{1}{Rg},\qquad
+H=\tfrac12(\ks+\kp),\quad \Delta=\tfrac12(\kp-\ks),\quad K=\ks\kp=-\frac{\rho''}{\rho}.
+\end{equation}
+La última igualdad es el \emph{theorema egregium} (verificado con sympy): la curvatura gaussiana es intrínseca
+y se puede escribir con la conexión, $K=-\partial_s\Omega-\Omega^2$. En el centro de la modulación $\Omega(0)=0$,
+pero $\partial_s\Omega(0)=-K(0)\neq0$: la conexión no puede eliminarse en un entorno finito y su efecto
+físico es la métrica curva.
+
+\paragraph{Derivada covariante de $\mm$.} Con $\mm=m_\varphi\bm e_\varphi+m_s\bm e_s+m_n\nn$ y
+$D_\varphi=\rho^{-1}\partial_\varphi$, $D_s=\partial_s$ (componentes en el marco local, verificado contra la derivada
+cartesiana):
+\begin{align}
+D_\varphi\mm&=\big(D_\varphi m_\varphi+\Omega m_s+\kp m_n,\ D_\varphi m_s-\Omega m_\varphi,\ D_\varphi m_n-\kp m_\varphi\big),\\
+D_s\mm&=\big(\partial_s m_\varphi,\ \partial_s m_s+\ks m_n,\ \partial_s m_n-\ks m_s\big).
+\end{align}
+Los términos con $\kappa$ son \emph{extrínsecos} (segunda forma fundamental) y acoplan las componentes
+tangentes con la normal. Los términos con $\Omega$ vienen de Christoffel (conexión) y rotan las componentes
+tangentes entre sí.
+
+\paragraph{Gaussiana.} Para $R(z)=R_b+A\e^{-(z/B)^2}$ (sympy, exacto):
+\begin{gather}
+\ks(0)=\frac{2A}{B^2},\qquad \kp(0)=\frac{1}{R_0},\quad R_0=R_b+A,\\
+\partial_s^2\ks(0)=-\frac{12A(2A^2+B^2)}{B^6},\qquad
+\partial_s^2\kp(0)=-\frac{2A(2A^2+2AR_b-B^2)}{B^4R_0^2},\qquad \partial_s\Omega(0)=-K(0)=-\frac{2A}{B^2R_0}.
+\end{gather}
+$H''(0)=0$ define $B_c$; para $|A|\ll R_b$, $B_c=\sqrt6\,R_0$, como en Costilla \emph{et al.} \cite{Costilla2026}.
+
+\subsection{Funcional curvilíneo de capa delgada}
+Para una capa de espesor $d\ll\ell,R$ con $\mm$ uniforme en el espesor,
+\begin{equation}\label{eq:E}
+E=d\int_S\Big[A\big(|D_\varphi\mm|^2+|D_s\mm|^2\big)+e_{\rm DM}+K_{\rm eff}(1-m_n^2)\Big]\dd S ,
+\end{equation}
+con $K_{\rm eff}=K_u-\mu_0M_s^2/2$ (la magnetostática se reduce a una anisotropía de forma local; no se incluye la
+parte no local). Las dos DMI son
+\begin{equation}
+e^{\rm N}_{\rm DM}=D\big[m_n\,\nabla\!\cdot\mm-\mm\cdot\nabla m_n\big]\ \text{(interfacial, Néel)},\qquad
+e^{\rm B}_{\rm DM}=D\,\mm\cdot(\nabla\times\mm)\ \text{(volumen, Bloch)},
+\end{equation}
+donde $\nabla\cdot\mm=\bm e_\varphi\cdot D_\varphi\mm+\bm e_s\cdot D_s\mm$ es la divergencia superficial y
+$\nabla\times\mm=\bm e_\varphi\times D_\varphi\mm+\bm e_s\times D_s\mm$. Con $D>0$ y la normal exterior, el
+skyrmion de Néel tiene helicidad $\psi=0$ (núcleo $-\nn$, fondo $+\nn$), como en
+\cite{Kravchuk2018,Costilla2026}.
+
+\paragraph{Separación por órdenes en el centro ($\Omega=0$).} \texttt{derivacion\_curvilinea.py} desarrolla
+\eqref{eq:E} en potencias de $\kappa$ y verifica cada término:
+\begin{align}
+e_{\rm ex}^{(1)}&=2AH\big[m_n\nabla\!\cdot\mm-\mm\cdot\nabla m_n\big]_{\rm plano}
++2A\Delta\big[m_n(\partial_\varphi m_\varphi-\partial_s m_s)-m_\varphi\partial_\varphi m_n+m_s\partial_s m_n\big],\label{eq:ex1}\\
+e_{\rm ex}^{(2)}&=-A(H^2+\Delta^2)(1-m_n^2)+2AH\Delta\,(m_\varphi^2-m_s^2)+\text{cte},\label{eq:ex2}\\
+e_{\rm N}^{(1)}&=2DH\,m_n^2,\qquad e_{\rm B}^{(1)}=2D\Delta\,m_\varphi m_s .\label{eq:dm1}
+\end{align}
+Así, la parte \emph{isótropa} (que depende de $H$) es una DMI de tipo Néel $2AH$ más un cambio de anisotropía.
+La parte \emph{anisótropa} (que depende de $\Delta$) es una DMI anisótropa de tipo $C_{2v}$ con constantes
+$\pm2A\Delta$, una anisotropía en el plano $2AH\Delta$ y, sólo para Bloch, $2D\Delta\,m_\varphi m_s$. Para un
+skyrmion redondo la parte anisótropa promedia a cero y acopla los armónicos azimutales $\mu\leftrightarrow\mu\pm2$.
+En resumen:
+\begin{equation}\label{eq:eff}
+\text{Néel:}\quad D_{\rm eff}=D+2AH,\quad K_c=K_{\rm eff}-2DH-A(H^2+\Delta^2);\qquad
+\text{Bloch:}\quad D_{\rm eff}=\sqrt{D^2+4A^2H^2},\quad K_c=K_{\rm eff}-A(H^2+\Delta^2).
+\end{equation}
+Para Bloch, la DMI de curvatura (de tipo Néel) es ortogonal a la de volumen: inclina la helicidad
+($\tan\delta\psi=2AH/D$) y sólo suma en cuadratura. En el \emph{cylinder} ($\ks=0$, $H=\Delta=1/2R$), \eqref{eq:ex1}--\eqref{eq:dm1}
+reproducen el intercambio curvilíneo conocido \cite{Gaididei2014,Sheka2020}, el término $(D/R)m_n^2$ de la
+DMI interfacial y $(D/R)m_\varphi m_s$ de la de volumen, en acuerdo con Bichs \emph{et al.} \cite{Bichs2025}.
+Invertir el apilamiento (metal pesado del otro lado, $D\to-D$ respecto de $\nn$) equivale, en la parte isótropa,
+a $H\to-H$: el mismo bulto puede agrandar o achicar el skyrmion. Por eso estudiamos también Néel con $D<0$.
+
+\paragraph{Orden de los términos y métrica (coordenadas normales de Riemann).} Para Bloch el efecto dominante es
+$O(\kappa^2)$ (por ejemplo $(2AH)^2/D$ y $A\kappa^2$). A ese orden ya no basta un plano con curvaturas constantes y
+métrica plana. Usamos coordenadas polares geodésicas $(r,\chi)$ centradas en el skyrmion, con $\chi$ medido
+desde $\bm e_\varphi$:
+\begin{equation}
+\dd s^2=\dd r^2+G(r)^2\dd\chi^2,\qquad G=r\Big(1-\frac{Kr^2}{6}+\dots\Big),\quad
+g_{\chi\chi}=r^2\Big(1-\frac{Kr^2}{3}\Big),\quad \dd S=G\,\dd r\,\dd\chi ,
+\end{equation}
+y el marco $(\bm e_r,\bm e_\chi,\nn)$, transportado paralelamente a lo largo de las geodésicas radiales. En ese marco
+la conexión es $G'/G=1/r-Kr/3+\dots$ (Christoffel de la métrica polar), y el operador de forma es
+$\kappa_{rr}=H+\Delta\cos2\chi$, $\kappa_{r\chi}=-\Delta\sin2\chi$, $\kappa_{\chi\chi}=H-\Delta\cos2\chi$:
+\begin{align}
+D_r\mm&=(\partial_r m_r+\kappa_{rr}m_n,\ \partial_r m_\chi+\kappa_{r\chi}m_n,\ \partial_r m_n-\kappa_{rr}m_r-\kappa_{r\chi}m_\chi),\nonumber\\
+D_\chi\mm&=\Big(\tfrac{\partial_\chi m_r}{G}-\tfrac{G'}{G}m_\chi+\kappa_{r\chi}m_n,\ \tfrac{\partial_\chi m_\chi}{G}+\tfrac{G'}{G}m_r+\kappa_{\chi\chi}m_n,\ \tfrac{\partial_\chi m_n}{G}-\kappa_{r\chi}m_r-\kappa_{\chi\chi}m_\chi\Big).\label{eq:polar}
+\end{align}
+Estas fórmulas son \emph{exactas} (dentro de la capa delgada) en la esfera ($G=a\sin(r/a)$) y en el cilindro
+($G=r$): lo verificamos simbólicamente contra la derivada cartesiana. Para $(\ks,\kp)$ generales son
+correctas hasta $O(\kappa^2)$, incluida la métrica. En el solver numérico usamos $G$ de curvatura gaussiana
+constante, $G=\sin(\sqrt K r)/\sqrt K$ (o $\sinh$ si $K<0$). En el problema linealizado esto reemplaza el
+laplaciano plano por el de Laplace--Beltrami.
+Promediando en $\chi$ un skyrmion redondo $\mm=(\sin\theta\cos\psi,\sin\theta\sin\psi,\cos\theta)$, la corrección
+métrica de la energía es (sympy)
+\begin{equation}\label{eq:metric}
+\delta E_K=2\pi d\,K\!\int_0^\infty\!\Big[-\frac{r^2}{6}\Big(A\theta'^2+D_\psi\big(\theta'+3\tfrac{\sin\theta\cos\theta}{r}\big)+K_{\rm eff}\sin^2\theta\Big)-\frac56A\sin^2\theta\Big]r\,\dd r,
+\end{equation}
+con $D_\psi=D\cos\psi$ (Néel) o $D\sin\psi$ (Bloch). Es del mismo orden que $A(H^2+\Delta^2)$. El modelo previo
+(\texttt{modelo\_analitico/model.md}, $\Delta E\approx-|c|(4H^2-K)$) usaba métrica plana y omitía
+\eqref{eq:metric}. En la sección~\ref{sec:res-kappa} cuantificamos esa omisión.
+
+\paragraph{Variación de las curvaturas dentro de la huella.} En la gaussiana, $\ks$ y $\kp$ varían a lo largo de
+$s$ en la escala $B$. Por eso usamos dos niveles:
+(a) el \emph{modelo local} con $(\ks,\kp)$ constantes, que da las funciones ``puras'' de la curvatura; y
+(b) el \emph{modelo gaussiano}, con $\kappa_{\varphi}(s)$ y $\ks(s)$ exactas evaluadas en $s\simeq v=r\sin\chi$
+dentro de la huella (y $K(0)$ en la métrica). El segundo incluye los términos de gradiente
+$\propto r^2\kappa''$, que resultan importantes cuando $r_{\rm sk}$ no es mucho menor que $B$.
+
+\subsection{Materiales}
+\input{table_materials.tex}

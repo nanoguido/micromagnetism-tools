@@ -275,7 +275,7 @@ def unroll_tube(values, X, Y, Z, mask, nphi=None):
 
     En cada capa z se toman las celdas con ρ cerca de ρ_mid = (ρmin+ρmax)/2 y se
     promedian por bin de φ. Devuelve (z_axis, phi_centers, mapa (nz, nphi)) con
-    NaN donde no hay datos.
+    NaN donde no hay data.
     """
     values = np.asarray(values)
     nz = Z.shape[0]

@@ -11,7 +11,7 @@ ese fork; aquí está lo que lo rodea:
 | `env.sh`, `build.sh`, `submit.sh` | Entorno, compilación con procedencia y envío de corridas (se copian a `~/micromagnetism`, `mumax3/` y `run/`) |
 | `tools/` | `profile.py`, `skyrmion_info.py`, `skyrmion_plot.py`, paquete `mmfmr` (FMR) |
 | `inputs/` | Scripts `.mx3`, plantillas y lanzadores por proyecto (se copian a `~/micromagnetism/run/inputs/`) |
-| `notas/` | Ideas, modelo analítico, figuras y el tutorial en PDF |
+| `notes/` | Ideas, modelo analítico, figuras y el tutorial en PDF |
 
 # ~/micromagnetism — mumax3 (fork nanoguido/3) en iffslurm
 

@@ -98,7 +98,7 @@ def cmd_spectrum(a):
 
 # --------------------------------------------------------------------------- modes
 def _load_geometry(a, mesh, X, Y, Z, ground_m):
-    """Normal por celda: --normal OVF > --profile > normal*.ovf en el run > cilindro."""
+    """Normal por celda: --normal OVF > --profile > normal*.ovf en el run > cylinder."""
     from .io import find_file, read_ovf, read_profile
     from .modes import normal_from_profile, cylinder_normal
     profile = None
