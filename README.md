@@ -1,81 +1,103 @@
 <p align="center"><img src="assets/magtools/mag-tools_blue.svg" alt="mag-tools" width="520"></p>
 
-# micromagnetism-tools
+# mag-tools (micromagnetism-tools)
 
-Herramientas, entradas y notas del proyecto de skyrmions en nanotubos curvos con el
-fork de mumax3 [nanoguido/3](https://github.com/nanoguido/3). El código de mumax3 vive en
-ese fork; aquí está lo que lo rodea:
+Tools, tutorials, inputs and notes around the mumax3 fork [nanoguido/3](https://github.com/nanoguido/3), which adds
+curvilinear magnetism and on-the-fly FMR mode maps to mumax3. The mumax3 code itself lives in the fork; this repository
+holds everything around it.
 
-| Carpeta | Contenido |
+| folder | content |
 | --- | --- |
-| `env.sh`, `build.sh`, `submit.sh` | Entorno, compilación con procedencia y envío de corridas (se copian a `~/micromagnetism`, `mumax3/` y `run/`) |
-| `tools/` | `profile.py`, `skyrmion_info.py`, `skyrmion_plot.py`, paquete `mmfmr` (FMR) |
-| `inputs/` | Scripts `.mx3`, plantillas y lanzadores por proyecto (se copian a `~/micromagnetism/run/inputs/`) |
-| `notes/` | Ideas, modelo analítico, figuras y el tutorial en PDF |
+| [`tutorials/`](tutorials) | step-by-step tutorials: installation, the FMR standard problem, the curved-to-flat derivation, anisotropy and DMI along the surface normal |
+| `tools/` | `mmfmr` (FMR spectra and mode maps), `profile.py` (R(z) profiles), `skyrmion_info.py`, `skyrmion_plot.py` |
+| `env.sh`, `build.sh`, `submit.sh` | environment, builds with provenance, and job submission on a SLURM cluster |
+| `inputs/` | `.mx3` scripts, templates and launchers of the research project (skyrmions on modulated nanotubes) |
+| `notes/` | project notes, analytic model, theory report and spectra |
+| `assets/` | logos |
 
-# ~/micromagnetism — mumax3 (fork nanoguido/3) en iffslurm
+## Tutorials
 
-Todo lo necesario para compilar y correr está dentro de esta carpeta. Cada resultado
-se puede rastrear hasta el binario exacto y el commit que lo produjo.
+| # | tutorial |
+|---|---|
+| [00](tutorials/00_install) | Install the fork and the tools |
+| [01](tutorials/01_fmr_standard_problem) | FMR standard problem: spectrum and mode profiles from one run, no snapshots |
+| [02](tutorials/02_curved_to_flat) | From a curved shell to an equivalent flat film: full derivation (LaTeX/PDF) checked with sympy |
+| [03](tutorials/03_curvilinear_anisotropy_dmi) | Anisotropy and DMI along the surface normal: tubes, bulges, necks and the staircase test |
+
+## Fork extensions (branch `curvilinear-fmr`)
+
+```go
+SetGeom(ext_ProfileTube("profile.txt", 10e-9))   // tube with outer radius R(z) read from a file
+ext_NormalFromProfile("profile.txt")            // analytic normal (cos φ, sin φ, -R'(z))/√(1+R'²)
+ext_NormalFromGeom(3e-9)                        // or: normal estimated from any geometry
+ext_AnisUAlongNormal = true                     // uniaxial anisotropy axis = local normal
+ext_DindAlongNormal  = true                     // interfacial DMI with respect to the local normal
+m = ext_NormalConfig()                          // m along the normal
+ext_ModeMaps(m, 0.5e9, 20e9, 0.05e9)            // per-cell Fourier transform on the GPU during run()
+ext_SaveModeMaps()                              // modemap_f<GHz>_re/_im.ovf
+```
+
+## Analysis
+
+```bash
+PYTHONPATH=tools python3 -m mmfmr spectrum <run>/input.out --m mz     # χ(f) or PSD, peaks, Lorentzian fits
+PYTHONPATH=tools python3 -m mmfmr modes <run>/input.out               # mode maps, azimuthal decomposition
+python3 tools/skyrmion_info.py <run>/input.out/mn_relaxed.ovf        # skyrmion position, size, ellipticity
+```
+
+## Cluster layout (`~/micromagnetism`)
+
+Everything needed to build and run lives in one folder, and every result can be traced back to the exact binary and
+commit that produced it.
 
 ```
 micromagnetism/
-├── env.sh                 entorno único (Go, CUDA 12.9, CUDA_CC=75, CC=gcc)
-├── tools/
-│   ├── profile.py         genera perfiles R(z) (gaussian, tanh, expr) con encabezado de procedencia
-│   └── skyrmion_info.py   posición, tamaño y forma del skyrmion desde mn = m·n
+├── env.sh                 single environment (Go, CUDA 12.9, CUDA_CC=75, CC=gcc)
+├── tools/                 this repository's tools/
 ├── toolchain/go           Go 1.22
-├── toolchain/gopath       caché de módulos Go
 ├── mumax3/
-│   ├── src/               clon de github.com/nanoguido/3 (upstream = mumax/3)
-│   ├── build.sh           compila src -> builds/<tag>/ (inmutable) y mueve "current"
-│   ├── builds/<fecha>_<rama>_<commit>[-dirty]_cuda12.9_cc75/
-│   │   ├── bin/mumax3     (solo lectura)
-│   │   ├── BUILDINFO      commit, rama, versiones, sha256 del binario
-│   │   ├── uncommitted.diff   (solo si se compiló con --allow-dirty)
+│   ├── src/               clone of github.com/nanoguido/3 (upstream = mumax/3)
+│   ├── build.sh           builds src -> builds/<tag>/ (immutable) and moves "current"
+│   ├── builds/<date>_<branch>_<commit>[-dirty]_cuda12.9_cc75/
+│   │   ├── bin/mumax3     (read-only)
+│   │   ├── BUILDINFO      commit, branch, versions, sha256 of the binary
 │   │   └── logs/
 │   └── current -> builds/...
 └── run/
-    ├── submit.sh          prepara la carpeta de corrida y lanza sbatch
-    ├── inputs/            scripts .mx3 fuente; inputs/<proyecto>/ con plantillas y lanzadores
-    └── <fecha>_<etiqueta>_<commit>/
-        ├── input.mx3      copia congelada del script
+    ├── submit.sh          prepares the run folder and calls sbatch
+    ├── inputs/            this repository's inputs/
+    └── <date>_<label>_<commit>/
+        ├── input.mx3      frozen copy of the script
         ├── job.slurm
-        ├── PROVENANCE     build + sha256, jobid, nodo, GPU, tiempos
-        └── input.out/     salida de mumax3
+        ├── PROVENANCE     build + sha256, job id, node, GPU, times, exit status
+        └── input.out/     mumax3 output
 ```
 
-## Flujo
+## Workflow
 
 ```bash
 source ~/micromagnetism/env.sh
-cd ~/micromagnetism/mumax3/src && git pull          # o trabajar en una rama
-~/micromagnetism/mumax3/build.sh                      # exige árbol limpio
-~/micromagnetism/run/submit.sh run/inputs/test.mx3 prueba --time 00:30:00
+cd ~/micromagnetism/mumax3/src && git pull              # or work on a branch
+~/micromagnetism/mumax3/build.sh                         # requires a clean tree
+~/micromagnetism/run/submit.sh run/inputs/test.mx3 test --time 00:30:00 [--extra profile.txt]
 ```
 
-## Reglas
+## Rules
 
-- Los builds nunca se sobrescriben; cada uno lleva fecha y commit en el nombre.
-- `submit.sh` resuelve `current` al build concreto en el momento de enviar la corrida.
-- Los kernels CUDA vienen precompilados (PTX) en los `*_wrapper.go` del repo. Si se
-  agrega o modifica un `.cu`, regenerar con `cd src/cuda && make` y commitear los wrappers.
+- Builds are never overwritten; each one carries the date and commit in its name.
+- `submit.sh` resolves `current` to the concrete build when the job is submitted.
+- The CUDA kernels ship precompiled (PTX) in the `*_wrapper.go` files. After adding or changing a `.cu` file,
+  regenerate them with `cd src/cuda && make` and commit the wrappers.
 
-## Extensiones del fork (rama normal-anisotropy)
+## Cluster usage
 
-```
-SetGeom(ext_ProfileTube("perfil.txt", 10e-9))   // tubo con radio R(z) desde archivo
-ext_NormalFromProfile("perfil.txt")            // normal analítica (cosφ, sinφ, -R'(z))
-ext_NormalFromGeom(3e-9)                       // o normal estimada desde la geometría
-ext_AnisUAlongNormal = true                    // eje uniaxial = normal local
-m = ext_NormalConfig()                         // m a lo largo de la normal
-Save(ext_normal)
-```
+- At most 6 of our jobs at a time. `submit.sh` puts each job in a lane `mx3_lane1..6` with
+  `--dependency=singleton` (change with `MM_LANES=n`). The run label is stored in the Comment field:
+  `squeue -u $USER -o "%i %j %T %k %r"`.
+- 12 CPUs per job (48 CPUs / 4 GPUs per node) and `--mem=16G`; each job takes a free GPU through a lock in the
+  node's /tmp.
+- The home quota is 200 GB. Mode maps and snapshot series are large: delete them once they have been analysed.
 
-## Uso del cluster
+## License
 
-- Como máximo 6 trabajos nuestros corriendo a la vez. `submit.sh` reparte cada trabajo en un carril
-  `mx3_lane1..6` con `--dependency=singleton` (cambiar con `MM_LANES=n`). La etiqueta de la corrida
-  queda en el campo Comment: `squeue -u $USER -o "%i %j %T %k %r"`.
-- 12 CPUs por trabajo (48 CPUs / 4 GPUs por nodo) y `--mem=16G`; cada trabajo toma una GPU libre
-  con un candado en /tmp del nodo.
+MIT, see [LICENSE](LICENSE).

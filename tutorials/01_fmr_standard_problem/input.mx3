@@ -1,0 +1,39 @@
+/*
+	Tutorial 01: the FMR standard problem.
+	Baker et al., J. Magn. Magn. Mater. 421, 428 (2017), arXiv:1603.05419.
+
+	Permalloy square 120 x 120 x 10 nm, 5 nm cells.
+	1. Relaxation (alpha = 1, 5 ns) in H0 = 80 kA/m along (1, 0.715, 0).
+	2. Excitation: the field direction jumps to (1, 0.7, 0); 20 ns ringdown with alpha = 0.008.
+	During the ringdown the fork computes, on the GPU and per cell, the Fourier
+	amplitude of m at 0.5, 0.55, ..., 20 GHz (ext_ModeMaps). No snapshots are saved.
+	Reference: peaks at 8.25 GHz (bulk mode) and 11.25 GHz (edge mode).
+*/
+
+SetGridSize(24, 24, 2)
+SetCellSize(5e-9, 5e-9, 5e-9)
+
+Msat    = 800e3
+Aex     = 1.3e-11
+GammaLL = 2.210173e5 / mu0   // OOMMF gamma* in rad/(T s), as in the paper
+
+H0 := 80e3 * mu0
+n1 := sqrt(1 + 0.715*0.715)
+n2 := sqrt(1 + 0.7*0.7)
+
+// 1. relaxation
+m     = uniform(0, 0, 1)
+alpha = 1.0
+B_ext = vector(H0/n1, H0*0.715/n1, 0)
+run(5e-9)
+SaveAs(m, "m_relaxed")
+
+// 2. excitation and ringdown
+t     = 0
+alpha = 0.008
+B_ext = vector(H0/n2, H0*0.7/n2, 0)
+MaxDt = 2.5e-12
+ext_ModeMaps(m, 0.5e9, 20e9, 0.05e9)   // frequencies fmin, fmax, df (Hz)
+TableAutoSave(5e-12)                   // <m>(t) every 5 ps, for the spectrum
+run(20e-9)
+ext_SaveModeMaps()                      // writes modemap_f<GHz>_re.ovf / _im.ovf
