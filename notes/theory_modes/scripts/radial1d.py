@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
-radial1d.py -- referencia independiente 1D para el film plano (y la parte isotropa de la curvatura
-en el limite de metrica plana): perfil radial exacto y problema de autovalores por armonico
-azimutal mu de Kravchuk et al., PRB 97, 064403 (2018), Ec. (10)-(11):
+radial1d.py -- independent 1D reference for the flat film (and for the isotropic part of the curvature
+in the flat-metric limit): exact radial profile and eigenvalue problem for each azimuthal
+harmonic mu of Kravchuk et al., PRB 97, 064403 (2018), Eqs. (10)-(11):
 
    H_mu psi = omega sigma_x psi,   H_mu = [[-Lap_r + mu^2/r^2 + U1, mu W], [mu W, -Lap_r + mu^2/r^2 + U2]]
    U1 = cos2Th (1 + 1/r^2) - (d/r) sin2Th
    U2 = cos^2Th (1 + 1/r^2) - Th'^2 - d (Th' + sinTh cosTh / r)
    W  = (2/r^2) cosTh - (d/r) sinTh
-Unidades: l = sqrt(A/K), Omega0 = 2 gamma K / Ms, d = |D|/sqrt(A K).
-Convencion de Kravchuk: dtheta = f cos(omega t + mu chi + eta); mu = +1 es el modo traslacional (cero).
+Units: l = sqrt(A/K), Omega0 = 2 gamma K / Ms, d = |D|/sqrt(A K).
+Kravchuk's convention: dtheta = f cos(omega t + mu chi + eta); mu = +1 is the translational (zero) mode.
 """
 import numpy as np
 from scipy.optimize import minimize
@@ -17,8 +17,8 @@ import scipy.linalg as sla
 
 
 def radial_profile(d, Rmax=40.0, N=4000, rho0=None):
-    """Minimiza e = th'^2 + sin^2/r^2 - d (th' + s c / r) + sin^2  (unidades l, signo: Neel d>0,
-    I_D < 0 => energia DMI negativa).  th(0)=pi, th(Rmax)=0.  Devuelve r, th."""
+    """Minimizes e = th'^2 + sin^2/r^2 - d (th' + s c / r) + sin^2  (units of l; sign: Neel d>0,
+    I_D < 0 => negative DMI energy).  th(0)=pi, th(Rmax)=0.  Returns r, th."""
     r = np.linspace(0, Rmax, N + 1)
     h = r[1] - r[0]
     rm = 0.5 * (r[1:] + r[:-1])
@@ -49,24 +49,24 @@ def radial_profile(d, Rmax=40.0, N=4000, rho0=None):
     c = np.cos(th)
     i = np.argmax(c > 0)
     Rs = r[i - 1] + (0 - c[i - 1]) / (c[i] - c[i - 1]) * h
-    # energia en unidades de E_bp = 8 pi A L  ->  E/(8 pi) con integral 2 pi int e r dr
+    # energy in units of E_bp = 8 pi A L  ->  E/(8 pi) with the integral 2 pi int e r dr
     Etot = 2 * np.pi * res.fun / (8 * np.pi)
     return r, th, Rs, Etot
 
 
 def kravchuk_evp(d, mus=(-3, -2, -1, 0, 1, 2, 3), Rmax=40.0, N=1500, prof=None):
-    """Frecuencias (unidades Omega0) de los modos localizados (omega < 1) para cada mu."""
+    """Frequencies (units of Omega0) of the localized modes (omega < 1) for each mu."""
     if prof is None:
         r0, th0, Rs, Esk = radial_profile(d, Rmax=Rmax, N=8 * N)
     else:
         r0, th0, Rs, Esk = prof
     h = Rmax / (N + 0.5)
     rc = (np.arange(N) + 0.5) * h        # centros
-    rfp = (np.arange(N) + 1.0) * h       # caras exteriores
-    rfm = np.arange(N) * h               # caras interiores (rfm[0] = 0)
+    rfp = (np.arange(N) + 1.0) * h       # outer faces
+    rfm = np.arange(N) * h               # inner faces (rfm[0] = 0)
     Th = np.interp(rc, r0, th0)
     dTh = np.interp(rc, 0.5 * (r0[1:] + r0[:-1]), np.diff(th0) / np.diff(r0))
-    # -Lap_r (FV, Dirichlet en Rmax+h/2... aprox Rmax)
+    # -Lap_r (FV, Dirichlet at Rmax+h/2... approx. Rmax)
     main = (rfp + rfm) / (rc * h**2)
     off = -rfp[:-1] / (rc[:-1] * h**2)
     offl = -rfm[1:] / (rc[1:] * h**2)

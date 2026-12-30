@@ -1,31 +1,32 @@
-\section{Archivos, cómputo y reproducibilidad}
+\section{Files, computation and reproducibility}
 \begin{itemize}
-\item Scripts (en \texttt{notes/teoria\_modos/scripts/}):
+\item Scripts (in \texttt{notes/theory\_modes/scripts/}):
 \begin{itemize}
-\item \texttt{derivacion\_curvilinea.py}: sympy (geometría, funcional, marco polar y corrección métrica); su
-salida está en \texttt{results/derivation\_curvilinea\_out.txt}.
-\item \texttt{modos\_solver.py}: solver 2D, que calcula el equilibrio, la LLG linealizada, la absorción y las
-cantidades de Thiele.
-\item \texttt{radial1d.py}: EVP 1D de Kravchuk.
-\item \texttt{curvas\_universales.py}.
-\item \texttt{sweep.py}, \texttt{barrido\_ab.py} y \texttt{validation.py}: los barridos del clúster.
-\item \texttt{analysis.py}, \texttt{analisis\_ab.py} y \texttt{analisis\_A.py} (v1): tablas
-(\texttt{results/tabla\_kappa.csv}, \texttt{resumen\_kappa.json}, \texttt{tabla\_AB.json}, \texttt{resumen\_A.json})
-y figures. Uso: \texttt{python3 scripts/analysis.py --res results/cluster/res --fig figuras --tab results};
-luego \texttt{analisis\_ab.py} (con \texttt{--fits results/resumen\_kappa.json}) y \texttt{analisis\_A.py
---tab resultados --fig figures}.
-\item \texttt{figura\_geometria.py} y \texttt{figura\_preliminar.py}.
+\item \texttt{curvilinear\_derivation.py}: sympy (geometry, functional, polar frame and metric correction); its
+output is in \texttt{results/curvilinear\_derivation\_out.txt}.
+\item \texttt{mode\_solver.py}: 2D solver, which computes the equilibrium, the linearized LLG, the absorption and
+the Thiele quantities.
+\item \texttt{radial1d.py}: Kravchuk's 1D EVP.
+\item \texttt{universal\_curves.py}.
+\item \texttt{sweep.py}, \texttt{sweep\_ab.py} and \texttt{validation.py}: the cluster sweeps.
+\item \texttt{analysis.py}, \texttt{analysis\_ab.py} and \texttt{analysis\_A.py} (v1): tables
+(\texttt{results/table\_kappa.csv}, \texttt{summary\_kappa.json}, \texttt{table\_AB.json}, \texttt{summary\_A.json})
+and figures. Usage: \texttt{python3 scripts/analysis.py --res results/cluster/res --fig figures --tab results};
+then \texttt{analysis\_ab.py} (with \texttt{--fits results/summary\_kappa.json}) and \texttt{analysis\_A.py
+--tab results --fig figures}.
+\item \texttt{fig\_geometry.py} and \texttt{fig\_preliminary.py}.
 \end{itemize}
-\item Clúster: \texttt{iffslurm:\string~/micromagnetism/run/theory/20261229-133*\_modos-curvatura/}, con su
-\texttt{PROVENANCE} (comandos, hashes sha256 de los scripts y la historia de los trabajos).
+\item Cluster: \texttt{iffslurm:\string~/micromagnetism/run/theory/20261229-133*\_modos-curvatura/}, with its
+\texttt{PROVENANCE} (commands, sha256 hashes of the scripts and the history of the jobs).
 \begin{itemize}
-\item Los trabajos 807937 y 807939 se cancelaron. En el primero, L-BFGS convergía en falso porque $|\bm v|$
-crecía; en el segundo, el corte de ramas omitía regiones estables no contiguas a $\ks=0$.
-\item El trabajo válido es el 807940: partición \texttt{th1-2020-32}, 16 CPU, carril \texttt{mx3\_lane6} con
-singleton. Corrió de 14:02 a 16:15 (barrido 14:02--15:15, barrido $(A,B)$ hasta 16:07 y validación hasta 16:15).
-Los resultados están copiados en \texttt{results/cluster/res/}, junto con el \texttt{PROVENANCE} y los logs.
+\item Jobs 807937 and 807939 were cancelled. In the first, L-BFGS converged falsely because $|\bm v|$ kept growing;
+in the second, cutting branches skipped stable regions not connected to $\ks=0$.
+\item The valid job is 807940: partition \texttt{th1-2020-32}, 16 CPUs, lane \texttt{mx3\_lane6} with singleton. It
+ran from 14:02 to 16:15 (sweep 14:02--15:15, $(A,B)$ sweep until 16:07 and validation until 16:15). The results are
+copied to \texttt{results/cluster/res/}, together with the \texttt{PROVENANCE} and the logs.
 \end{itemize}
 \end{itemize}
 \begin{figure}[h]\centering\includegraphics[width=0.95\textwidth]{geometry.pdf}
-\caption{Perfiles $R(z)$ y mapa $(A,B)\mapsto(\ks,\kp)$ en el centro de la modulación, para $R_b=50$ y 100~nm.}
+\caption{Profiles $R(z)$ and the map $(A,B)\mapsto(\ks,\kp)$ at the centre of the modulation, for $R_b=50$ and
+100~nm.}
 \end{figure}

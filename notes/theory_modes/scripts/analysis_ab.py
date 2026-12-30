@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-analysis_ab.py -- resultados en (A, B) para la gaussiana (modelo con curvatura variable en la huella):
-frecuencias vs A a B fijo, mapas de estabilidad, Thiele (k_z, Gamma_z, rotacion azimutal) y comparacion
-con la estimacion adiabatica local U'' = dE/dH H'' + dE/dDelta Delta''.
+analysis_ab.py -- results in (A, B) for the Gaussian (model with position-dependent curvature in the footprint):
+frequencies vs A at fixed B, stability maps, Thiele (k_z, Gamma_z, azimuthal rotation) and comparison
+with the local adiabatic estimate U'' = dE/dH H'' + dE/dDelta Delta''.
 
-Uso: python3 analysis_ab.py --res ../results/cluster/res --fig ../figures --tab ../results
+Usage: python3 analysis_ab.py --res ../results/cluster/res --fig ../figures --tab ../results
 """
 import os
 import sys
@@ -16,8 +16,8 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import modos_solver as MS
-from analisis import load_lines, status, internal_modes, MATLAB, MUCOL, THICK
+import mode_solver as MS
+from analysis import load_lines, status, internal_modes, MATLAB, MUCOL, THICK
 
 plt.rcParams.update({'font.size': 9, 'legend.fontsize': 7, 'savefig.bbox': 'tight'})
 
@@ -31,14 +31,14 @@ def kappa_derivs(Rb, A, B):
 
 
 def thiele_numbers(o, mat):
-    """Thiele: Gamma_z (1/s), rotacion por nm de desplazamiento (Hz/nm), con alpha del material."""
+    """Thiele: Gamma_z (1/s), rotation per nm of displacement (Hz/nm), with the alpha of the material."""
     m = MS.MATERIALS[mat]
     G, Dv, k = abs(o['G']), o['D_vv'], o['k_z']
     al = m['alpha']
     pref = MS.GAMMA / m['Ms']                      # (rad/s)/(J/m^3)
     Gam = pref * al * Dv * k / (G**2 + al**2 * Dv**2)
     R0 = o['Rb'] + o['A']
-    frot = pref * G * k / (G**2 + al**2 * Dv**2) / R0 / (2 * np.pi)   # Hz por nm de desplazamiento
+    frot = pref * G * k / (G**2 + al**2 * Dv**2) / R0 / (2 * np.pi)   # Hz per nm of displacement
     return Gam, frot
 
 
@@ -47,10 +47,10 @@ def main():
     ap.add_argument('--res', required=True)
     ap.add_argument('--fig', required=True)
     ap.add_argument('--tab', required=True)
-    ap.add_argument('--fits', default=None, help='resumen_kappa.json con pendientes E(H,Delta)')
+    ap.add_argument('--fits', default=None, help='summary_kappa.json with the slopes E(H,Delta)')
     a = ap.parse_args()
     lines = load_lines(a.res, 'lines_ab')
-    fits = json.load(open(a.fits))['pendientes'] if a.fits and os.path.exists(a.fits) else {}
+    fits = json.load(open(a.fits))['slopes'] if a.fits and os.path.exists(a.fits) else {}
     mats = ['neelA', 'neelB', 'blochB', 'neelA_inv', 'neelB_inv']
     rows = []
     for (m, Rb, B), pts in lines.items():
@@ -62,9 +62,9 @@ def main():
             r = dict(mat=m, Rb=Rb, B=B, A=o['A'], ks=o.get('ks'), kp=o.get('kp'), st=st, r0=o.get('r0'),
                      ell=o.get('ell'), c2=o.get('c2'), s2=o.get('s2'), E=o.get('E_8piA'), k_z=o.get('k_z'),
                      f_gap=o.get('f_gap'))
-            if o.get('k_z') is not None and st == 'estable':
+            if o.get('k_z') is not None and st == 'stable':
                 r['Gamma_z'], r['frot_Hz_per_nm'] = thiele_numbers(o, m)
-                # estimacion adiabatica (funcion local E(H, Delta) del barrido de curvatura constante)
+                # adiabatic estimate (local function E(H, Delta) from the constant-curvature sweep)
                 f = fits.get(m, {}).get('E')
                 if f:
                     ks0, kp0, ks2, kp2 = kappa_derivs(Rb, o['A'], B)
@@ -75,12 +75,12 @@ def main():
                     E0 = 8 * np.pi * MS.MATERIALS[m]['A'] * 1e18     # J/m^3 nm^2
                     r['k_z_adiab'] = float(E0 * (EH * H2 + ED * D2))
             r['modes'] = [(md['f'], md['mu'], md.get('Gamma'), md.get('w_n'), md.get('w_u'), md.get('w_v'))
-                          for md in internal_modes(p)] if st == 'estable' else []
+                          for md in internal_modes(p)] if st == 'stable' else []
             rows.append(r)
-    with open(os.path.join(a.tab, 'tabla_AB.json'), 'w') as f:
+    with open(os.path.join(a.tab, 'table_AB.json'), 'w') as f:
         json.dump(rows, f, indent=0, default=float)
 
-    # --- figura: frecuencias vs A a B fijo
+    # --- figure: frequencies vs A at fixed B
     for Rb in (50.0, 100.0):
         Bs = [Rb, 2 * Rb]
         fig, axs = plt.subplots(len(Bs), 3, figsize=(10, 5.6), sharex=True)
@@ -93,7 +93,7 @@ def main():
                         continue
                     for p in lines[key]:
                         o = p['obs']
-                        if status(p) != 'estable':
+                        if status(p) != 'stable':
                             if 'A' in o:
                                 ax.plot(o['A'], 0, 'x', color='0.5', ms=4)
                             continue
@@ -114,9 +114,9 @@ def main():
         hs += [plt.Line2D([], [], marker='^', ls='', color='0.4', label='Néel $D<0$')]
         axs[0, -1].legend(handles=hs, fontsize=6)
         fig.tight_layout()
-        fig.savefig(os.path.join(a.fig, f'modos_vs_A_Rb{Rb:.0f}.pdf')); plt.close(fig)
+        fig.savefig(os.path.join(a.fig, f'modes_vs_A_Rb{Rb:.0f}.pdf')); plt.close(fig)
 
-    # --- mapas: estado y frecuencia de respiracion en (A/Rb, B/Rb); signo de k_z
+    # --- maps: state and breathing frequency in (A/Rb, B/Rb); sign of k_z
     for Rb in (50.0, 100.0):
         fig, axs = plt.subplots(1, len(mats), figsize=(2.6 * len(mats), 2.7), sharey=True)
         for j, m in enumerate(mats):
@@ -124,7 +124,7 @@ def main():
             R = [r for r in rows if r['mat'] == m and r['Rb'] == Rb]
             for r in R:
                 x, y = r['A'] / Rb, r['B'] / Rb
-                if r['st'] != 'estable':
+                if r['st'] != 'stable':
                     ax.plot(x, y, 'x', color='0.6', ms=4)
                     continue
                 fb = [md[0] for md in r['modes'] if md[1] == 0]
@@ -135,15 +135,15 @@ def main():
             ax.set_title(MATLAB[m], fontsize=7)
         axs[0].set_ylabel('$B/R_b$')
         fig.colorbar(c, ax=axs, label=r'$f_{\mu=0}$ (GHz)', shrink=0.8)
-        fig.suptitle(fr'$R_b$={Rb:.0f} nm: círculos $k_z>0$ (centro estable), cuadrados rojos $k_z<0$; x = sin skyrmion estable', fontsize=8)
-        fig.savefig(os.path.join(a.fig, f'mapa_AB_Rb{Rb:.0f}.pdf')); plt.close(fig)
+        fig.suptitle(fr'$R_b$={Rb:.0f} nm: circles $k_z>0$ (stable centre), red squares $k_z<0$; x = no stable skyrmion', fontsize=8)
+        fig.savefig(os.path.join(a.fig, f'map_AB_Rb{Rb:.0f}.pdf')); plt.close(fig)
 
-    # --- Thiele: k_z vs A (B fijo) numerico vs adiabatico
+    # --- Thiele: k_z vs A (fixed B), numerical vs adiabatic
     fig, axs = plt.subplots(1, 2, figsize=(7.4, 2.9))
     for i, Rb in enumerate((50.0, 100.0)):
         for m, col in zip(['neelA', 'neelB', 'blochB', 'neelA_inv'], ['C0', 'C3', 'C2', 'C1']):
             for B, ls in ((Rb, '-'), (2 * Rb, '--')):
-                R = sorted([r for r in rows if r['mat'] == m and r['Rb'] == Rb and r['B'] == B and r['st'] == 'estable'
+                R = sorted([r for r in rows if r['mat'] == m and r['Rb'] == Rb and r['B'] == B and r['st'] == 'stable'
                             and r.get('k_z') is not None], key=lambda r: r['A'])
                 if not R:
                     continue
@@ -157,7 +157,7 @@ def main():
     axs[0].set_ylabel(r'$k_z=U^{\prime\prime}(0)$ (aJ/nm$^2$)')
     axs[0].legend(fontsize=5)
     fig.tight_layout(); fig.savefig(os.path.join(a.fig, 'thiele_kz.pdf')); plt.close(fig)
-    print('filas', len(rows))
+    print('rows', len(rows))
 
 
 if __name__ == '__main__':

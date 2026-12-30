@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-validation.py -- verificaciones del solver de modos:
- (a) film plano Neel: solver 2D polar vs EVP radial 1D de Kravchuk et al. (PRB 97, 064403) para
-     varios delta = d/d0; radio Rs(delta=0.95) = 3.51 l (texto del paper) y asintotas (13).
- (b) coeficiente de Thiele de Korniienko et al. (PRB 102, 014432): C = C1 + C2 d ~ 1.556 (d=0.98),
-     y pendiente dE/dH del solver 2D (esfera de radio grande) vs la formula E ~ C H.
- (c) cilindro: orientacion de la elipse (Bichs, Yershov, Kravchuk, LTP 51, 550 (2025)).
- (d) curvatura variable de la gaussiana dentro de la huella del skyrmion (kap_fn) vs curvaturas
-     constantes del centro (cuantifica los terminos de gradiente omitidos en el modelo local).
+validation.py -- checks of the mode solver:
+ (a) flat Neel film: 2D polar solver vs the 1D radial EVP of Kravchuk et al. (PRB 97, 064403) for
+     several delta = d/d0; radius Rs(delta=0.95) = 3.51 l (text of the paper) and asymptotes (13).
+ (b) Thiele coefficient of Korniienko et al. (PRB 102, 014432): C = C1 + C2 d ~ 1.556 (d=0.98),
+     and slope dE/dH of the 2D solver (sphere of large radius) vs the formula E ~ C H.
+ (c) cylinder: orientation of the ellipse (Bichs, Yershov, Kravchuk, LTP 51, 550 (2025)).
+ (d) position-dependent curvature of the Gaussian within the skyrmion footprint (kap_fn) vs constant
+     curvatures of the centre (quantifies the gradient terms left out of the local model).
 Uso: python3 validation.py --out DIR [--nproc N]
 """
 import os
@@ -18,7 +18,7 @@ import numpy as np
 from multiprocessing import Pool
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import modos_solver as MS
+import mode_solver as MS
 import radial1d as R1
 
 
@@ -42,14 +42,14 @@ def korniienko_C(d=0.98):
     r, th, Rs, E = R1.radial_profile(d, Rmax=40, N=8000)
     C1 = 0.25 * np.trapezoid(th - np.sin(th) * np.cos(th), r)
     C2 = 0.25 * np.trapezoid(r * np.sin(th)**2, r)
-    # mis coeficientes de Costilla (Ec. 4): C1' = 1/4 int r (th' + s c / r) dr, C2' = 1/4 int r s^2 dr
+    # my coefficients of Costilla (Eq. 4): C1' = 1/4 int r (th' + s c / r) dr, C2' = 1/4 int r s^2 dr
     thp = np.gradient(th, r)
     C1c = 0.25 * np.trapezoid(r * thp + np.sin(th) * np.cos(th), r)
     return dict(d=d, Rs=Rs, C1=C1, C2=C2, C=C1 + C2 * d, C1_costilla=C1c, C2_costilla=C2)
 
 
 def slope_dEdH(d=0.98, Hs=(-0.004, -0.002, 0.0, 0.002, 0.004)):
-    """dE/dH del solver 2D en una esfera grande (metrica incluida), unidades l y 8 pi A."""
+    """dE/dH of the 2D solver on a large sphere (metric included), units of l and 8 pi A."""
     A, K, Ms = 1.6e-11, 5.8e5, 1.1e6
     mat = dict(Ms=Ms, A=A, K=K, D=d * np.sqrt(A * K), dmi='int', alpha=0.02)
     lw = np.sqrt(A / K) * 1e9

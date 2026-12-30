@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-sweep.py -- barrido (kappa_s, kappa_phi) del equilibrio y de los modos propios para varios
-materiales, con continuacion en kappa_s desde 0 hacia ambos lados.  Paraleliza por lineas
-(material, kappa_phi) con multiprocessing.  Escribe un JSON por linea en <out>/lines/ y los
-espectros de absorcion en .npz.
+sweep.py -- sweep in (kappa_s, kappa_phi) of the equilibrium and of the eigenmodes for several
+materials, with continuation in kappa_s from 0 towards both sides.  Parallelized over lines
+(material, kappa_phi) with multiprocessing.  Writes one JSON per line in <out>/lines/ and the
+absorption spectra as .npz.
 
 Uso:  python3 sweep.py --out DIR [--nproc 16] [--quick]
 """
@@ -16,14 +16,14 @@ import numpy as np
 from multiprocessing import Pool
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import modos_solver as MS
+import mode_solver as MS
 
 RDOM = {'neelA': 70.0, 'neelA_inv': 70.0, 'neelB': 100.0, 'neelB_inv': 100.0, 'blochB': 100.0}
 NR_PER_NM = 2.5          # h = 0.4 nm
 
 
 def remap(m_old, r_old, Nchi, r_new):
-    """Interpola un estado (Nr_old, Nchi, 3) a otra grilla radial (mismo Nchi)."""
+    """Interpolates a state (Nr_old, Nchi, 3) onto another radial grid (same Nchi)."""
     M = m_old.reshape(len(r_old), Nchi, 3)
     out = np.empty((len(r_new), Nchi, 3))
     for k in range(Nchi):
@@ -54,7 +54,7 @@ def run_point(mat, ks, kp, m_prev, r_prev, Nchi, outdir, tag, metric=True, spect
                ks=ks, kp=kp, H=H, Delta=Dl, KG=KG, metric=metric)
     exists = (obs['mn_min'] < -0.5) and np.isfinite(obs['r0']) and (obs['r0'] < 0.55 * S.Rdom)
     obs['exists'] = bool(exists)
-    # confinado y convergido: el skyrmion no toca el borde y el torque residual es chico
+    # confined and converged: the skyrmion does not touch the boundary and the residual torque is small
     obs['confined'] = bool(exists and obs['r0'] < 0.35 * S.Rdom and obs['torque'] < 2e-3 * S.K)
     rec = dict(obs=obs, modes=[])
     if exists:
@@ -92,7 +92,7 @@ def run_line(args):
     if os.path.exists(fn):
         return fn
     recs = {}
-    # continuacion: desde ks = 0 hacia + y hacia -
+    # continuation: from ks = 0 towards + and towards -
     ks_sorted = np.array(sorted(ks_list))
     i0 = int(np.argmin(np.abs(ks_sorted)))
     for branch in (ks_sorted[i0:], ks_sorted[:i0 + 1][::-1]):
@@ -102,7 +102,7 @@ def run_line(args):
             key = f'{ks:+.4f}'
             if key in recs and m_prev is not None:
                 continue
-            if nfail >= 99:     # (sin corte: la region estable puede no ser contigua a ks = 0)
+            if nfail >= 99:     # (no cut-off: the stable region need not be contiguous to ks = 0)
                 recs[key] = dict(obs=dict(ks=float(ks), kp=float(kp), exists=False, skipped=True), modes=[])
                 continue
             tag = f'{mat}_kp{kp:.4f}_ks{ks:+.4f}_{"met" if metric else "flat"}'
@@ -117,7 +117,7 @@ def run_line(args):
                 nfail = 0
             else:
                 nfail += 1
-                # tras perder el skyrmion, reintentar con semilla fresca solo una vez
+                # after losing the skyrmion, retry with a fresh seed only once
                 m_prev, r_prev = None, None
     with open(fn, 'w') as f:
         json.dump(dict(mat=mat, kp=kp, Nchi=Nchi, metric=metric, points=recs), f)
@@ -125,7 +125,7 @@ def run_line(args):
 
 
 def convergence(outdir):
-    """Pruebas de convergencia en Nr, Rdom, Nchi en puntos representativos."""
+    """Convergence tests in Nr, Rdom, Nchi at representative points."""
     cases = [('neelA', 0.0, 0.0), ('neelA', 0.02, 0.02), ('neelA', -0.02, 0.02), ('neelB', 0.0, 0.0),
              ('neelB', 0.01, 0.01), ('neelB', -0.01, 0.01), ('blochB', 0.0, 0.02), ('blochB', -0.02, 0.02)]
     grids = [(70, 2.5, 9), (70, 2.5, 13), (70, 2.5, 17), (70, 2.5, 25), (70, 4.0, 17), (100, 2.5, 17),
@@ -133,7 +133,7 @@ def convergence(outdir):
     jobs = [(mat, ks, kp, g) for mat, ks, kp in cases for g in grids]
     with Pool(16) as p:
         res = p.map(_conv_one, jobs)
-    with open(os.path.join(outdir, 'convergencia.json'), 'w') as f:
+    with open(os.path.join(outdir, 'convergence.json'), 'w') as f:
         json.dump(res, f)
 
 
@@ -171,10 +171,10 @@ if __name__ == '__main__':
     if a.quick:
         mats, kps, ks_list = ['neelA'], [0.02], np.round(np.arange(-0.02, 0.0201, 0.01), 4)
     tasks = [(m, kp, ks_list, a.Nchi, a.out, True) for m in mats for kp in kps]
-    # metrica plana (modelo previo) solo para R0 = 50 y 100 nm, para cuantificar el efecto de K
+    # flat metric (previous model) only for R0 = 50 and 100 nm, to quantify the effect of K
     if not a.quick:
         tasks += [(m, kp, ks_list, a.Nchi, a.out, False) for m in ['neelA', 'neelB', 'blochB'] for kp in [0.01, 0.02]]
-    # las lineas mas caras primero
+    # the most expensive lines first
     tasks.sort(key=lambda t: -t[1])
     t0 = time.time()
     with Pool(a.nproc) as p:

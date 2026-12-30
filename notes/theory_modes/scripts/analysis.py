@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-analysis.py -- lee los resultados del cluster (res/lines, res/lines_ab, res/validation.json,
-res/convergencia.json) y produce tablas (json/csv) y figuras para el report.
+analysis.py -- reads the cluster results (res/lines, res/lines_ab, res/validation.json,
+res/convergence.json) and produces tables (json/csv) and figures for the report.
 
-Uso: python3 analysis.py --res ../results/cluster/res --fig ../figures --tab ../results
+Usage: python3 analysis.py --res ../results/cluster/res --fig ../figures --tab ../results
 """
 import os
 import sys
@@ -17,16 +17,16 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import LogNorm
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import modos_solver as MS
+import mode_solver as MS
 
 plt.rcParams.update({'font.size': 9, 'axes.labelsize': 9, 'legend.fontsize': 7, 'figure.dpi': 150,
                      'savefig.bbox': 'tight'})
 MATLAB = {'neelA': 'Néel A (Pt/Co/AlOx), $D>0$', 'neelB': 'Néel B (Pt/Co/MgO), $D>0$',
-          'blochB': 'Bloch (gemelo de B)', 'neelA_inv': 'Néel A, $D<0$', 'neelB_inv': 'Néel B, $D<0$'}
+          'blochB': 'Bloch (twin of B)', 'neelA_inv': 'Néel A, $D<0$', 'neelB_inv': 'Néel B, $D<0$'}
 THICK = {'neelA': 1.5, 'neelA_inv': 1.5, 'neelB': 1.06, 'neelB_inv': 1.06, 'blochB': 1.06}   # nm
 KT300 = 1.380649e-23 * 300
 MUCOL = {0: 'C0', 1: 'k', -1: 'C3', 2: 'C2', -2: 'C8', 3: 'C1', -3: 'C9', 4: 'C4', -4: 'C6', 5: 'C5', 6: 'C7'}
-TRANS_F = 0.1   # GHz: por debajo, sector traslacional (no resuelto por el solver local; ver Thiele)
+TRANS_F = 0.1   # GHz: below it, translational sector (not resolved by the local solver; see Thiele)
 
 
 def load_lines(res, sub='lines'):
@@ -52,24 +52,24 @@ def internal_modes(p):
 def status(p):
     o = p['obs']
     if not o.get('exists'):
-        return 'sin skyrmion'
-    # Criterio de confinamiento revisado (v1): el piso de ruido del torque de L-BFGS es ~1e2-2e3 J/m^3
-    # para estados bien relajados (que coinciden con el 1D), y >~1e5 J/m^3 para estados que no convergen.
-    # El umbral 2e-3 K usado en el cluster clasificaba mal parte de los primeros; se usa 2e-2 K.
+        return 'no skyrmion'
+    # Revised confinement criterion (v1): the noise floor of the L-BFGS torque is ~1e2-2e3 J/m^3
+    # for well relaxed states (which agree with the 1D solution), and >~1e5 J/m^3 for states that do not converge.
+    # The threshold 2e-3 K used on the cluster misclassified some of the former; 2e-2 K is used.
     K = p.get('_K', None)
     tol = 2e-2 * K if K else 1e4
     conf = o['r0'] < 0.35 * o.get('Rdom', 1e9) and o['torque'] < tol
     if not conf:
-        return 'expandido'
+        return 'expanded'
     if o.get('unstable_eigs'):
-        return 'inestable'
-    return 'estable'
+        return 'unstable'
+    return 'stable'
 
 
 def stability_limits(pts):
-    """Intervalos de ks con skyrmion estable y confinado (lista de [ks_min, ks_max])."""
+    """Intervals of ks with a stable, confined skyrmion (list of [ks_min, ks_max])."""
     ks = np.array([p['obs']['ks'] for p in pts])
-    ok = np.array([status(p) == 'estable' for p in pts])
+    ok = np.array([status(p) == 'stable' for p in pts])
     out, cur = [], None
     for k, s in zip(ks, ok):
         if s and cur is None:
@@ -94,13 +94,13 @@ def mode_table(pts):
     return rows
 
 
-# ----------------------------------------------------------------------------- figuras
+# ----------------------------------------------------------------------------- figures
 def fig_validation(val, figdir):
     fl = val['flat']
     fig, ax = plt.subplots(1, 2, figsize=(7.2, 2.8))
     dl = [x['delta'] for x in fl]
-    ax[0].plot(dl, [x['Rs1d'] for x in fl], 'k-', label='1D (Kravchuk 2018, Ec. 3)')
-    ax[0].plot(dl, [x['Rs2d'] for x in fl], 'o', mfc='none', label='2D polar (este trabajo)')
+    ax[0].plot(dl, [x['Rs1d'] for x in fl], 'k-', label='1D (Kravchuk 2018, Eq. 3)')
+    ax[0].plot(dl, [x['Rs2d'] for x in fl], 'o', mfc='none', label='2D polar (this work)')
     ax[0].plot([0.95], [3.51], 'r*', ms=9, label=r'$R_s(\delta=0.95)=3.51\,\ell$ [Kravchuk]')
     ax[0].set_xlabel(r'$\delta=d/d_0$'); ax[0].set_ylabel(r'$R_s/\ell$'); ax[0].legend()
     for mu in (0, -1, 2, 3, -2):
@@ -126,7 +126,7 @@ def fig_equilibrium(lines, kps, figdir, mats=('neelA', 'neelB', 'blochB', 'neelA
             key = (m, round(kp, 5), True)
             if key not in lines:
                 continue
-            pts = [p for p in lines[key] if status(p) in ('estable',)]
+            pts = [p for p in lines[key] if status(p) in ('stable',)]
             ks = np.array([p['obs']['ks'] for p in pts])
             col = {'neelA': 'C0', 'neelB': 'C3', 'blochB': 'C2', 'neelA_inv': 'C0', 'neelB_inv': 'C3'}[m]
             ls = '--' if 'inv' in m else '-'
@@ -134,8 +134,8 @@ def fig_equilibrium(lines, kps, figdir, mats=('neelA', 'neelB', 'blochB', 'neelA
             sgn = np.array([np.sign(p['obs']['c2']) if abs(p['obs']['c2']) > abs(p['obs']['s2']) else 0 for p in pts])
             axs[1, j].plot(ks * 1e3, [p['obs']['ell'] for p in pts], ls, color=col, marker='.')
             axs[2, j].plot(ks * 1e3, [p['obs']['E_8piA'] for p in pts], ls, color=col, marker='.')
-            # marcar puntos perdidos
-            bad = [p for p in lines[key] if status(p) != 'estable']
+            # mark the lost points
+            bad = [p for p in lines[key] if status(p) != 'stable']
             for p in bad:
                 axs[0, j].plot(p['obs']['ks'] * 1e3, 0, 'x', color=col, ms=4)
         axs[0, j].set_title(fr'$\kappa_\varphi={kp*1e3:.1f}\,\mu$m$^{{-1}}$ ($R_0={1/kp if kp else np.inf:.0f}$ nm)')
@@ -143,7 +143,7 @@ def fig_equilibrium(lines, kps, figdir, mats=('neelA', 'neelB', 'blochB', 'neelA
         for i in range(3):
             axs[i, j].axvline(-kp * 1e3, color='0.6', lw=0.6, ls=':')
             axs[i, j].axvline(kp * 1e3, color='0.6', lw=0.6, ls=':')
-    axs[0, 0].set_ylabel(r'$r_0$ (nm)'); axs[1, 0].set_ylabel(r'elipticidad $|r_2|/r_0$')
+    axs[0, 0].set_ylabel(r'$r_0$ (nm)'); axs[1, 0].set_ylabel(r'ellipticity $|r_2|/r_0$')
     axs[2, 0].set_ylabel(r'$E_{sk}/(8\pi A d)$')
     axs[0, 0].legend(fontsize=6)
     fig.savefig(os.path.join(figdir, 'equilibrium_vs_ks.pdf')); plt.close(fig)
@@ -157,12 +157,12 @@ def fig_modes(lines, kps, figdir, mats=('neelA', 'neelB', 'blochB', 'neelA_inv',
             if key not in lines:
                 continue
             pts = lines[key]
-            ks_ok = [p['obs']['ks'] for p in pts if status(p) == 'estable']
+            ks_ok = [p['obs']['ks'] for p in pts if status(p) == 'stable']
             gap = [(p['obs']['ks'], p['obs']['f_gap']) for p in pts]
             g = np.array(gap)
-            axs[j].plot(g[:, 0] * 1e3, g[:, 1], 'k-', lw=0.8, label='borde del continuo')
+            axs[j].plot(g[:, 0] * 1e3, g[:, 1], 'k-', lw=0.8, label='edge of the continuum')
             for p in pts:
-                if status(p) != 'estable':
+                if status(p) != 'stable':
                     continue
                 for md in internal_modes(p):
                     s = 6 + 30 * min(1.0, np.sqrt(max(md.get('w_n', 0), 0) / 1e6)) if 'w_n' in md else 8
@@ -176,7 +176,7 @@ def fig_modes(lines, kps, figdir, mats=('neelA', 'neelB', 'blochB', 'neelA_inv',
         axs[0].set_ylabel('f (GHz)')
         hs = [plt.Line2D([], [], marker='o', ls='', color=MUCOL[mu], label=fr'$\mu={mu}$') for mu in (0, -1, 2, -2, 3, 4)]
         axs[-1].legend(handles=hs, fontsize=6, loc='upper right')
-        fig.savefig(os.path.join(figdir, f'modos_vs_ks_{m}.pdf')); plt.close(fig)
+        fig.savefig(os.path.join(figdir, f'modes_vs_ks_{m}.pdf')); plt.close(fig)
 
 
 def fig_spectra(res, lines, kps, figdir, mats=('neelA', 'neelB', 'blochB')):
@@ -192,7 +192,7 @@ def fig_spectra(res, lines, kps, figdir, mats=('neelA', 'neelB', 'blochB')):
                     o = p['obs']
                     tag = f'{m}_kp{kp:.4f}_ks{o["ks"]:+.4f}_met'
                     fn = os.path.join(res, 'spectra', tag + '.npz')
-                    if status(p) != 'estable' or not os.path.exists(fn):
+                    if status(p) != 'stable' or not os.path.exists(fn):
                         continue
                     z = np.load(fn)
                     if fg is None:
@@ -216,16 +216,16 @@ def fig_spectra(res, lines, kps, figdir, mats=('neelA', 'neelB', 'blochB')):
                 axs[i, j].set_title(fr'{MATLAB[m]}, $R_0={1/kp:.0f}$ nm', fontsize=7)
                 axs[i, j].set_xlabel(r'$\kappa_s$ (10$^{-3}$ nm$^{-1}$)')
                 axs[i, j].set_ylabel('f (GHz)')
-        fig.suptitle({'n': 'excitación uniforme normal a la superficie (local)',
-                      'u': r'excitación tangente azimutal $e_\varphi$', 'v': r'excitación tangente axial $e_s$'}[drive],
+        fig.suptitle({'n': 'uniform excitation normal to the surface (local)',
+                      'u': r'tangential azimuthal excitation $e_\varphi$', 'v': r'tangential axial excitation $e_s$'}[drive],
                      fontsize=9)
         fig.tight_layout()
-        fig.savefig(os.path.join(figdir, f'espectro_{drive}.pdf')); fig.savefig(os.path.join(figdir, f'espectro_{drive}.png'), dpi=200)
+        fig.savefig(os.path.join(figdir, f'spectrum_{drive}.pdf')); fig.savefig(os.path.join(figdir, f'spectrum_{drive}.png'), dpi=200)
         plt.close(fig)
 
 
 def fit_slopes(lines, mats=('neelA', 'neelB', 'blochB', 'neelA_inv', 'neelB_inv'), kmax=0.0101):
-    """Ajuste local f_mu(H, Delta) = f0 + aH H + bHH H^2 + bDD Delta^2 y E, r0 idem."""
+    """Local fit f_mu(H, Delta) = f0 + aH H + bHH H^2 + bDD Delta^2, and the same for E and r0."""
     out = {}
     for m in mats:
         rows = {}
@@ -234,7 +234,7 @@ def fit_slopes(lines, mats=('neelA', 'neelB', 'blochB', 'neelA_inv', 'neelB_inv'
                 continue
             for p in pts:
                 o = p['obs']
-                if status(p) != 'estable' or abs(o['ks']) > kmax:
+                if status(p) != 'stable' or abs(o['ks']) > kmax:
                     continue
                 for md in internal_modes(p):
                     rows.setdefault(('f', md['mu']), []).append((o['H'], o['Delta'], md['f']))
@@ -267,13 +267,13 @@ def main():
     os.makedirs(a.fig, exist_ok=True)
     lines = load_lines(a.res, 'lines')
     summ = {}
-    # limites de estabilidad y valores planos
+    # stability limits and flat-film values
     lim = {}
     for (m, kp, met), pts in sorted(lines.items()):
         lim[f'{m}|{kp:.5f}|{"met" if met else "flat"}'] = [[float(x) for x in iv] for iv in stability_limits(pts)]
-    summ['limites'] = lim
-    summ['pendientes'] = fit_slopes(lines)
-    # tabla plana (kappa = 0)
+    summ['limits'] = lim
+    summ['slopes'] = fit_slopes(lines)
+    # flat table (kappa = 0)
     flat = {}
     for m in ('neelA', 'neelB', 'blochB', 'neelA_inv', 'neelB_inv'):
         pts = lines.get((m, 0.0, True))
@@ -284,13 +284,13 @@ def main():
         flat[m] = dict(r0=o['r0'], E_8piA=o['E_8piA'], f_gap=o['f_gap'],
                        barrier_kT=(1 - o['E_8piA']) * 8 * np.pi * MS.MATERIALS[m]['A'] * THICK[m] * 1e-9 / KT300,
                        modes=[(md['f'], md['mu'], md.get('Gamma')) for md in internal_modes(p)])
-    summ['plano'] = flat
-    # tablas por punto
+    summ['flat'] = flat
+    # tables per point
     import csv
-    with open(os.path.join(a.tab, 'tabla_kappa.csv'), 'w', newline='') as f:
+    with open(os.path.join(a.tab, 'table_kappa.csv'), 'w', newline='') as f:
         w = csv.writer(f)
-        w.writerow(['mat', 'metric', 'kp', 'ks', 'H', 'Delta', 'K', 'estado', 'r0', 'ell', 'c2', 's2', 'psi',
-                    'E_8piA', 'f_gap', 'modos(f:mu:Gamma:w_n:w_u:w_v)'])
+        w.writerow(['mat', 'metric', 'kp', 'ks', 'H', 'Delta', 'K', 'state', 'r0', 'ell', 'c2', 's2', 'psi',
+                    'E_8piA', 'f_gap', 'modes(f:mu:Gamma:w_n:w_u:w_v)'])
         for (m, kp, met), pts in sorted(lines.items()):
             for p in pts:
                 o = p['obs']
@@ -306,9 +306,9 @@ def main():
     fig_equilibrium(lines, kps, a.fig)
     fig_modes(lines, kps, a.fig)
     fig_spectra(a.res, lines, kps, a.fig)
-    with open(os.path.join(a.tab, 'resumen_kappa.json'), 'w') as f:
+    with open(os.path.join(a.tab, 'summary_kappa.json'), 'w') as f:
         json.dump(summ, f, indent=1, default=float)
-    print(json.dumps(summ['plano'], indent=1, default=float))
+    print(json.dumps(summ['flat'], indent=1, default=float))
 
 
 if __name__ == '__main__':

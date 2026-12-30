@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Figuras preliminares: curvas universales del film plano (EVP 1D) y prediccion semi-analitica
-(parte isotropa: D_eff, K_c; sin Delta ni metrica) de r_s y f_respiracion vs kappa_s."""
+"""Preliminary figures: universal curves of the flat film (1D EVP) and semi-analytic prediction
+(isotropic part: D_eff, K_c; no Delta and no metric) of r_s and f_breathing vs kappa_s."""
 import os, json, numpy as np, matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-import modos_solver as MS
+import mode_solver as MS
 H0 = os.path.dirname(os.path.abspath(__file__))
 rec = [json.loads(l) for l in open(os.path.join(H0, '..', 'results', 'universal_curves.log')) if l.startswith('{')]
 dl = np.array([r['delta'] for r in rec]); Rs = np.array([r['Rs'] for r in rec])
@@ -16,9 +16,9 @@ plt.rcParams.update({'font.size': 9})
 fig, ax = plt.subplots(1, 3, figsize=(10, 3.0))
 ax[0].plot(dl, Rs, 'k.-'); ax[0].plot([0.95], [3.51], 'r*', label='Kravchuk 2018: $R_s(0.95)=3.51\\ell$')
 ax[0].set_xlabel('$\\delta=\\pi d/4$'); ax[0].set_ylabel('$R_s/\\ell$'); ax[0].legend(fontsize=6)
-ax[1].plot(dl, w0, 'C0.-', label='$\\mu=0$ (respiración)')
+ax[1].plot(dl, w0, 'C0.-', label='$\\mu=0$ (breathing)')
 ax[1].plot(dl, wm1, 'C3.-', label='$\\mu=-1$ (CCW)')
-ax[1].plot(dl, wm1art, 'C3x', label='$\\mu=-1$: artefacto (modo cero no resuelto)')
+ax[1].plot(dl, wm1art, 'C3x', label='$\\mu=-1$: artefact (unresolved zero mode)')
 ax[1].plot(dl, w2, 'C2.-', label='$\\mu=2$')
 ax[1].axhline(1, color='k', lw=0.6); ax[1].set_xlabel('$\\delta$'); ax[1].set_ylabel('$\\omega/\\Omega_0$')
 ax[1].set_ylim(0, 1.05); ax[1].legend(fontsize=6)
@@ -37,6 +37,6 @@ for key, col in [('neelA', 'C0'), ('neelB', 'C3'), ('blochB', 'C2'), ('neelA_inv
         f = W0 * np.interp(de, dl[ok], w0[ok], left=np.nan, right=np.nan)
         lab = (MS.MATERIALS[key].get('label', key) if R0 == 100 else None)
         ax[2].plot(ks * R0, f, ls, color=col, alpha=0.5 if 'inv' in key else 1, label=lab)
-ax[2].set_xlabel('$\\kappa_s/\\kappa_\\varphi$'); ax[2].set_ylabel('$f_{\\mu=0}$ (GHz), aprox. isótropa')
+ax[2].set_xlabel('$\\kappa_s/\\kappa_\\varphi$'); ax[2].set_ylabel('$f_{\\mu=0}$ (GHz), isotropic approx.')
 ax[2].legend(fontsize=5); ax[2].set_title('— $R_0$=100 nm, -- $R_0$=50 nm', fontsize=7)
 fig.tight_layout(); fig.savefig(os.path.join(H0, '..', 'figures', 'universal_curves_preliminary.pdf'))

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-sweep_ab.py -- barrido directo en (A, B) de la gaussiana R(z) = Rb + A exp(-(z/B)^2) con el
-skyrmion en el centro, usando el modelo polar geodesico con curvaturas VARIABLES dentro de la
-huella del skyrmion (kappa_phi(z), kappa_s(z) exactas a lo largo de v ~ z; metrica con K(0)).
-Para cada punto: equilibrio, modos (LLG linealizada), espectro de absorcion (alpha), datos de
-Thiele (G, D_vv) y potencial rigido U(dz) evaluado desplazando la geometria (rigidez k_z).
+sweep_ab.py -- direct sweep in (A, B) of the Gaussian R(z) = Rb + A exp(-(z/B)^2) with the
+skyrmion at the centre, using the geodesic polar model with curvatures that VARY within the
+skyrmion footprint (exact kappa_phi(z), kappa_s(z) along v ~ z; metric with K(0)).
+For each point: equilibrium, modes (linearized LLG), absorption spectrum (alpha), Thiele data
+(G, D_vv) and rigid potential U(dz) obtained by shifting the geometry (stiffness k_z).
 
 Uso: python3 sweep_ab.py --out DIR [--nproc 16]
 """
@@ -17,9 +17,9 @@ import numpy as np
 from multiprocessing import Pool
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import modos_solver as MS
-from validacion import gauss_kap
-from barrido import remap
+import mode_solver as MS
+from validation import gauss_kap
+from sweep import remap
 
 RDOM = {'neelA': 70.0, 'neelA_inv': 70.0, 'neelB': 100.0, 'neelB_inv': 100.0, 'blochB': 100.0}
 
@@ -50,7 +50,7 @@ def run_point(mat, Rb, Aa, Bb, m_prev, r_prev, outdir, Nchi=17):
     obs['confined'] = bool(exists and obs['r0'] < 0.35 * S.Rdom and obs['torque'] < 2e-3 * S.K)
     rec = dict(obs=obs, modes=[])
     if exists:
-        # potencial rigido U(dz): misma textura, geometria desplazada
+        # rigid potential U(dz): same texture, shifted geometry
         dzs = np.array([-2.0, -1.0, 0.0, 1.0, 2.0])
         U = []
         for dz in dzs:
@@ -60,7 +60,7 @@ def run_point(mat, Rb, Aa, Bb, m_prev, r_prev, outdir, Nchi=17):
         U = np.array(U)
         p = np.polyfit(dzs, U, 2)
         obs['U_dz'] = U.tolist()
-        obs['k_z'] = float(2 * p[0])          # J/m^3 (energia por espesor / nm^2)
+        obs['k_z'] = float(2 * p[0])          # J/m^3 (energy per thickness / nm^2)
         obs['F0'] = float(-p[1])
         S.rloc = obs['r0'] + 3 * np.sqrt(S.A / S.K) + 5
         S.build_linear()

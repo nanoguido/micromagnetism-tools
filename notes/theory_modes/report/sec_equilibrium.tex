@@ -1,50 +1,50 @@
-\subsection{Coordenadas colectivas y formas cerradas}
-Para el skyrmion redondo, el promedio azimutal de \eqref{eq:E} con métrica plana es
+\subsection{Collective coordinates and closed forms}
+For the round skyrmion, the azimuthal average of \eqref{eq:E} with a flat metric is
 \begin{equation}
-\frac{E}{2\pi d}=\int_0^\infty\!\Big[A\Big(\theta'^2+\frac{\sin^2\theta}{r^2}\Big)+D_{\rm eff}\Big(\theta'+\frac{\sin\theta\cos\theta}{r}\Big)+K_c\sin^2\theta\Big]r\,\dd r+\text{cte},
+\frac{E}{2\pi d}=\int_0^\infty\!\Big[A\Big(\theta'^2+\frac{\sin^2\theta}{r^2}\Big)+D_{\rm eff}\Big(\theta'+\frac{\sin\theta\cos\theta}{r}\Big)+K_c\sin^2\theta\Big]r\,\dd r+\text{const},
 \end{equation}
-con $D_{\rm eff}$ y $K_c$ de \eqref{eq:eff}. Todo el problema isótropo se reduce entonces a un único parámetro
-$d_{\rm eff}=D_{\rm eff}/\sqrt{AK_c}$, o bien $\delta_{\rm eff}=\pi d_{\rm eff}/4$
-\cite{Kravchuk2018}. El radio de Kravchuk \emph{et al.}, $R_s\simeq\ell\,\delta/\sqrt{1-\delta^2}$ con
-$\ell=\sqrt{A/K_c}$, y la frecuencia de respiración $\omega_0\simeq\Omega_0(1-\delta^2)/\delta$, con
-$\Omega_0=2\gamma K_c/M_s$, dan entonces la tendencia de primer orden. Para Néel,
+with $D_{\rm eff}$ and $K_c$ from \eqref{eq:eff}. The whole isotropic problem therefore reduces to a single
+parameter $d_{\rm eff}=D_{\rm eff}/\sqrt{AK_c}$, or equivalently $\delta_{\rm eff}=\pi d_{\rm eff}/4$
+\cite{Kravchuk2018}. The radius of Kravchuk \emph{et al.}, $R_s\simeq\ell\,\delta/\sqrt{1-\delta^2}$ with
+$\ell=\sqrt{A/K_c}$, and the breathing frequency $\omega_0\simeq\Omega_0(1-\delta^2)/\delta$, with
+$\Omega_0=2\gamma K_c/M_s$, then give the first-order trend. For Néel,
 \begin{equation}\label{eq:EH}
 \frac{\partial E_{\rm sk}}{\partial H}\Big|_0=2A\,\frac{\partial E}{\partial D}-2D\,\frac{\partial E}{\partial K}
 =2\pi d\Big[2A\,I_D-2D\,I_K\Big],\quad I_D=\!\int\!\Big(\theta'+\frac{\sin\theta\cos\theta}{r}\Big)r\dd r<0,\quad I_K=\!\int\!\sin^2\theta\,r\dd r ,
 \end{equation}
-que coincide con la constante $C=C_1+C_2d$ de Korniienko \emph{et al.} ($E\simeq C\,H_{\rm K}$, con
-$H_{\rm K}=-2H\ell$ en su convención) \cite{Korniienko2020}. Nuestro perfil da $C=1.5558$ para $d=0.98$ frente a
-$1.556$ en ese trabajo. Con $D>0$, la energía baja linealmente con $H$: el skyrmion prefiere las zonas convexas.
+which agrees with the constant $C=C_1+C_2d$ of Korniienko \emph{et al.} ($E\simeq C\,H_{\rm K}$, with
+$H_{\rm K}=-2H\ell$ in their convention) \cite{Korniienko2020}. Our profile gives $C=1.5558$ for $d=0.98$ against
+$1.556$ in that work. With $D>0$, the energy decreases linearly with $H$: the skyrmion prefers convex regions.
 
-\subsection{Solución numérica exacta del equilibrio}
-Para ir más allá de la perturbación (incluidas la elipse y la métrica) resolvemos el problema 2D completo en la
-grilla polar geodésica (\texttt{modos\_solver.py}):
+\subsection{Exact numerical solution of the equilibrium}
+To go beyond perturbation theory (including the ellipse and the metric) we solve the full 2D problem on the
+geodesic polar grid (\texttt{mode\_solver.py}):
 \begin{itemize}
-\item volúmenes finitos en $r$ (nodos $r_j=(j+\tfrac12)h$, caras en $jh$, sin cara en $r=0$) y derivada espectral de
-Fourier en $\chi$ con $N_\chi$ impar. Con $N_\chi$ par, el modo de Nyquist no cuesta intercambio y duplica el
-espectro $\mu=0$; es un artefacto que detectamos y evitamos;
-\item $\mm$ en el marco $(\bm e_r,\bm e_\chi,\nn)$; las derivadas \eqref{eq:polar} se escriben como operadores
-dispersos y la energía queda como una forma cuadrática exacta $E=\tfrac12\mm^{\rm T}Q\mm$, con $|\mm_i|=1$ por
-nodo;
-\item borde de Dirichlet $\mm=\nn$ en $r=R_{\rm dom}$ (70~nm para A y 100~nm para B y Bloch, recortado a
-$0.9\pi/\sqrt K$ si $K>0$), con $h=0.4$~nm y $N_\chi=17$;
-\item minimización L-BFGS sobre $\bm v$ con $\mm=\bm v/|\bm v|$ y gradiente analítico. Usamos continuación en $\ks$
-desde $\ks=0$ hacia el bulto y hacia el cuello, y el torque residual queda en $\lesssim10^{-3}K_{\rm eff}$.
+\item finite volumes in $r$ (nodes $r_j=(j+\tfrac12)h$, faces at $jh$, no face at $r=0$) and a Fourier spectral
+derivative in $\chi$ with odd $N_\chi$. With even $N_\chi$, the Nyquist mode costs no exchange and duplicates the
+$\mu=0$ spectrum; this is an artefact that we detected and avoid;
+\item $\mm$ in the frame $(\bm e_r,\bm e_\chi,\nn)$; the derivatives \eqref{eq:polar} are written as sparse operators
+and the energy becomes an exact quadratic form $E=\tfrac12\mm^{\rm T}Q\mm$, with $|\mm_i|=1$ at each node;
+\item Dirichlet boundary $\mm=\nn$ at $r=R_{\rm dom}$ (70~nm for A and 100~nm for B and Bloch, cut to
+$0.9\pi/\sqrt K$ if $K>0$), with $h=0.4$~nm and $N_\chi=17$;
+\item L-BFGS minimization over $\bm v$ with $\mm=\bm v/|\bm v|$ and an analytic gradient. We use continuation in
+$\ks$ from $\ks=0$ towards the bulge and towards the neck, and the residual torque stays at
+$\lesssim10^{-3}K_{\rm eff}$.
 \end{itemize}
-Observables: radio medio $r_0$ (contorno $m_n=0$), elipticidad $|r_2|/r_0$ y orientación ($r_c(\chi)=r_0+r_2\cos2(\chi-\chi_0)$),
-helicidad media $\psi$, y la energía relativa al estado uniforme $E_{\rm sk}=E[\mm]-E[\nn]$ en unidades de
-$8\pi Ad$ (la energía de Belavin--Polyakov). En el continuo, la barrera de colapso está acotada por
-$\Delta E_{\rm col}\lesssim 8\pi Ad-E_{\rm sk}$; la damos en $k_BT$ a 300~K con el espesor real de cada material.
+Observables: mean radius $r_0$ ($m_n=0$ contour), ellipticity $|r_2|/r_0$ and orientation
+($r_c(\chi)=r_0+r_2\cos2(\chi-\chi_0)$), mean helicity $\psi$, and the energy relative to the uniform state
+$E_{\rm sk}=E[\mm]-E[\nn]$ in units of $8\pi Ad$ (the Belavin--Polyakov energy). In the continuum, the collapse
+barrier is bounded by $\Delta E_{\rm col}\lesssim 8\pi Ad-E_{\rm sk}$; we give it in units of $k_BT$ at 300~K with the
+real thickness of each material.
 
-\subsection{Criterios de stability}
+\subsection{Stability criteria}
 \begin{enumerate}
-\item \emph{Existencia y confinamiento}: el mínimo local conserva el núcleo ($\min m_n<-0.5$), queda lejos del borde
-($r_0<0.35R_{\rm dom}$) y converge. Cuando $\delta_{\rm eff}\to1$ el skyrmion se expande sin límite: esta es la
-inestabilidad de ``strip-out''.
-\item \emph{Estabilidad lineal}: el operador $\mathcal H$ (segunda variación, Sec.~\ref{sec:lin}) no tiene
-autovalores negativos, es decir, todas las frecuencias son reales. El colapso se anuncia por una frecuencia de
-respiración ($\mu=0$) que tiende a cero. La inestabilidad elíptica y la elongación se anuncian por un modo
-$\mu=2$ blando.
-\item \emph{Estabilidad de posición}: el signo de la rigidez axial $k_z=\partial^2U/\partial s^2$ en el centro
-(Sec.~\ref{sec:thiele}). Si $k_z<0$, el centro es un máximo y el skyrmion migra hacia el flanco.
+\item \emph{Existence and confinement}: the local minimum keeps the core ($\min m_n<-0.5$), stays away from the
+boundary ($r_0<0.35R_{\rm dom}$) and converges. When $\delta_{\rm eff}\to1$ the skyrmion expands without bound: this
+is the ``strip-out'' instability.
+\item \emph{Linear stability}: the operator $\mathcal H$ (second variation, Sec.~\ref{sec:lin}) has no negative
+eigenvalues, i.e.\ all frequencies are real. Collapse is announced by a breathing frequency ($\mu=0$) going to
+zero. The elliptical instability and elongation are announced by a soft $\mu=2$ mode.
+\item \emph{Positional stability}: the sign of the axial stiffness $k_z=\partial^2U/\partial s^2$ at the centre
+(Sec.~\ref{sec:thiele}). If $k_z<0$, the centre is a maximum and the skyrmion migrates towards the flank.
 \end{enumerate}

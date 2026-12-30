@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
 """
-mode_solver.py -- equilibrio y modos propios (LLG linealizada) de un skyrmion aislado en una
-capa delgada curva, en coordenadas polares geodesicas (r, chi) centradas en el skyrmion.
+mode_solver.py -- equilibrium and eigenmodes (linearized LLG) of an isolated skyrmion in a
+thin curved film, in geodesic polar coordinates (r, chi) centred on the skyrmion.
 
-Modelo (ver curvilinear_derivation.py):
+Model (see curvilinear_derivation.py):
   E/d = int_S [ A(|D_r m|^2 + |D_chi m|^2) + e_DMI + K(1 - m_n^2) ] dS,   dS = G(r) dr dchi
   D_r m   = (d_r m_r + k_rr m_n,  d_r m_c + k_rc m_n,  d_r m_n - k_rr m_r - k_rc m_c)
   D_chi m = (d_chi m_r/G - (G'/G) m_c + k_rc m_n,  d_chi m_c/G + (G'/G) m_r + k_cc m_n,
              d_chi m_n/G - k_rc m_r - k_cc m_c)
   e_DMI interfacial = D [m_n (e_r.D_r m + e_chi.D_chi m) - m_r d_r m_n - m_c d_chi m_n / G]
-  e_DMI volumen     = D m.(e_r x D_r m + e_chi x D_chi m)
-  k_rr = H + Delta cos2chi, k_rc = -Delta sin2chi, k_cc = H - Delta cos2chi (chi desde e_phi),
-  con kappa_u = kappa_phi, kappa_v = kappa_s (opcionalmente funciones de la posicion (u, v)).
-  G(r) = sin(sqrt(K)r)/sqrt(K) (K>0), sinh(...) (K<0), r (K=0): metrica de curvatura constante.
+  e_DMI bulk        = D m.(e_r x D_r m + e_chi x D_chi m)
+  k_rr = H + Delta cos2chi, k_rc = -Delta sin2chi, k_cc = H - Delta cos2chi (chi measured from e_phi),
+  with kappa_u = kappa_phi, kappa_v = kappa_s (optionally functions of the position (u, v)).
+  G(r) = sin(sqrt(K)r)/sqrt(K) (K>0), sinh(...) (K<0), r (K=0): metric of constant curvature.
 
-Discretizacion: volumenes finitos en r (nodos r_j=(j+1/2)h, caras r=jh; la cara r=0 tiene area 0),
-espectral (Fourier) en chi.  Borde r = R_dom: Dirichlet m = n.  La energia es una forma cuadratica
-E = 1/2 m^T Q m (Q dispersa 3N x 3N); |m| = 1 por nodo.
-Equilibrio: L-BFGS sobre v (m = v/|v|).  Linealizacion (d'Aquino 2009 / Baker 2017):
-  x = (a, b) en base tangente (e1 = dm/dtheta, e2 = m x e1);  Hcal = P^T (Q - Lambda) P,
+Discretization: finite volumes in r (nodes r_j=(j+1/2)h, faces r=jh; the face r=0 has zero area),
+spectral (Fourier) in chi.  Boundary r = R_dom: Dirichlet m = n.  The energy is a quadratic form
+E = 1/2 m^T Q m (Q sparse 3N x 3N); |m| = 1 at every node.
+Equilibrium: L-BFGS on v (m = v/|v|).  Linearization (d'Aquino 2009 / Baker 2017):
+  x = (a, b) in the tangent basis (e1 = dm/dtheta, e2 = m x e1);  Hcal = P^T (Q - Lambda) P,
   dx/dt = C J Hcal x  (+ Gilbert: (1 - alpha J) dx/dt = ...),  C_i = gamma/(Ms w_i).
-Unidades internas: nm, J/m^3; frecuencias en GHz.
+Internal units: nm, J/m^3; frequencies in GHz.
 """
 import numpy as np
 import scipy.sparse as sps
@@ -31,25 +31,25 @@ GAMMA = 1.76085963e11       # rad s^-1 T^-1
 MU0 = 4e-7 * np.pi
 
 MATERIALS = {
-    # Neel A: Pt/Co/AlOx (Costilla et al. / Korniienko et al.); K ya es efectiva
+    # Neel A: Pt/Co/AlOx (Costilla et al. / Korniienko et al.); K is already effective
     'neelA': dict(Ms=1.1e6, A=1.6e-11, K=5.8e5, D=2.8e-3, dmi='int', alpha=0.02,
                   label=r'Néel A (Pt/Co/AlOx)'),
     # Neel B: Pt/Co/MgO (Boulle et al. 2016): Ku = 1.45e6 -> K_eff = Ku - mu0 Ms^2/2
     'neelB': dict(Ms=1.4e6, A=27.5e-12, K=1.45e6 - MU0 * 1.4e6**2 / 2, D=2.05e-3, dmi='int',
                   alpha=0.02, label=r'Néel B (Pt/Co/MgO)'),
-    # Bloch "gemelo" de Neel B: misma Ms, A, K_eff, |D|; DMI de volumen
+    # Bloch "twin" of Neel B: same Ms, A, K_eff, |D|; bulk DMI
     'blochB': dict(Ms=1.4e6, A=27.5e-12, K=1.45e6 - MU0 * 1.4e6**2 / 2, D=2.05e-3, dmi='bulk',
-                   alpha=0.02, label=r'Bloch (gemelo de B)'),
+                   alpha=0.02, label=r'Bloch (twin of B)'),
 }
-# apilamiento invertido (D < 0 respecto de la normal exterior): DMI de curvatura compite
+# inverted stacking (D < 0 with respect to the outward normal): the curvature DMI competes
 MATERIALS['neelA_inv'] = dict(MATERIALS['neelA'], D=-2.8e-3, label=r'Néel A, D<0')
 MATERIALS['neelB_inv'] = dict(MATERIALS['neelB'], D=-2.05e-3, label=r'Néel B, D<0')
 
 
 def spectral_D(N):
-    """Matriz de derivacion de Fourier en [0, 2pi).  N IMPAR (evita el modo de Nyquist espurio,
-    que con N par no tiene costo de intercambio y duplica el espectro mu = 0)."""
-    assert N % 2 == 1, "usar Nchi impar"
+    """Fourier differentiation matrix on [0, 2pi).  N ODD (avoids the spurious Nyquist mode,
+    which for even N has no exchange cost and doubles the mu = 0 spectrum)."""
+    assert N % 2 == 1, "use an odd Nchi"
     h = 2 * np.pi / N
     col = np.zeros(N)
     j = np.arange(1, N)
@@ -63,9 +63,9 @@ def spectral_D(N):
 class CurvedSkyrmion:
     def __init__(self, mat, H=0.0, Delta=0.0, KG=None, metric=True, Rdom=80.0, Nr=200, Nchi=17,
                  kap_fn=None):
-        """mat: dict de material (SI).  H, Delta en nm^-1 (curvaturas en el centro).
-        KG: curvatura gaussiana (por defecto (H+Delta)(H-Delta) = kappa_phi kappa_s).
-        kap_fn(u, v) -> (kappa_u, kappa_v): curvaturas variables (opcional)."""
+        """mat: material dict (SI).  H, Delta in nm^-1 (curvatures at the centre).
+        KG: Gaussian curvature (default (H+Delta)(H-Delta) = kappa_phi kappa_s).
+        kap_fn(u, v) -> (kappa_u, kappa_v): position-dependent curvatures (optional)."""
         self.mat = mat
         self.Ms = mat['Ms']
         self.A = mat['A'] * 1e18          # J/m^3 nm^2
@@ -83,7 +83,7 @@ class CurvedSkyrmion:
         self._grid()
         self._build_Q()
 
-    # ------------------------------------------------------------------ grilla y metrica
+    # ------------------------------------------------------------------ grid and metric
     def Gf(self, r):
         K = self.KG
         if abs(K) < 1e-14:
@@ -97,8 +97,8 @@ class CurvedSkyrmion:
     def _grid(self):
         Nr, Nc = self.Nr, self.Nchi
         self.h = h = self.Rdom / (Nr + 0.5)
-        self.rn = (np.arange(Nr + 1) + 0.5) * h          # incluye anillo fantasma j = Nr
-        self.rf = (np.arange(Nr) + 1.0) * h               # caras entre j y j+1
+        self.rn = (np.arange(Nr + 1) + 0.5) * h          # includes the ghost ring j = Nr
+        self.rf = (np.arange(Nr) + 1.0) * h               # faces between j and j+1
         self.chi = 2 * np.pi * np.arange(Nc) / Nc
         self.dchi = 2 * np.pi / Nc
         self.Ntot = (Nr + 1) * Nc
@@ -106,8 +106,8 @@ class CurvedSkyrmion:
         Gn, Gpn = self.Gf(self.rn)
         Gfa, _ = self.Gf(self.rf)
         self.Gn, self.Gpn, self.Gfa = Gn, Gpn, Gfa
-        self.wn = np.repeat(Gn[:Nr] * h * self.dchi, Nc)          # pesos nodales (nm^2)
-        self.wf = np.repeat(Gfa * h * self.dchi, Nc)              # pesos de cara
+        self.wn = np.repeat(Gn[:Nr] * h * self.dchi, Nc)          # nodal weights (nm^2)
+        self.wf = np.repeat(Gfa * h * self.dchi, Nc)              # face weights
         RR, CC = np.meshgrid(self.rn[:Nr], self.chi, indexing='ij')
         self.RRn, self.CCn = RR, CC
         RF, CF = np.meshgrid(self.rf, self.chi, indexing='ij')
@@ -136,7 +136,7 @@ class CurvedSkyrmion:
         rows = np.arange(nf)
         n3 = 3 * self.Ntot
 
-        def sel(c):          # componente c en nodos interiores
+        def sel(c):          # component c on the interior nodes
             return sps.csr_matrix((np.ones(nf), (rows, 3 * node(J_, K_) + c)), shape=(nf, n3))
 
         def avgf(c):
@@ -191,7 +191,7 @@ class CurvedSkyrmion:
         mg = np.zeros(3 * Nc)
         mg[2::3] = 1.0
         self.mghost = mg
-        self.bvec = self.Qig @ mg              # termino lineal (borde)
+        self.bvec = self.Qig @ mg              # linear term (boundary)
         self.cghost = 0.5 * mg @ (self.Q[self.n3i:, self.n3i:] @ mg)
 
     # ------------------------------------------------------------------ energia
@@ -228,7 +228,7 @@ class CurvedSkyrmion:
             M3 = m.reshape(-1, 3)
             gv = (G3 - np.sum(G3 * M3, axis=1)[:, None] * M3) / nv[:, None]
             return E / E0, gv.ravel() / E0
-        # parada temprana si el skyrmion se expande hasta el borde (strip-out) o colapsa
+        # early stop if the skyrmion expands up to the boundary (strip-out) or collapses
         cnt = [0]
         area_max = np.pi * (0.45 * self.Rdom)**2
 
@@ -241,8 +241,8 @@ class CurvedSkyrmion:
             area = np.sum(self.wn[mn < 0])
             if area > area_max or mn.min() > 0.5:
                 raise StopIteration
-        # |v| puede crecer durante L-BFGS y achicar el gradiente (falsa convergencia):
-        # se reinicia desde m normalizado hasta que el torque residual sea chico.
+        # |v| can grow during L-BFGS and shrink the gradient (false convergence):
+        # restart from the normalized m until the residual torque is small.
         m = m0.copy()
         nit, msg, ok = 0, '', False
         for rs in range(8):
@@ -294,11 +294,11 @@ class CurvedSkyrmion:
                        ell=float(np.hypot(c2, s2) / r0))
         else:
             out.update(r0=np.nan, c2=np.nan, s2=np.nan, a_u=np.nan, a_v=np.nan, ell=np.nan)
-        # helicidad media en el anillo m_n ~ 0
+        # mean helicity on the ring m_n ~ 0
         psi = np.arctan2(M[:, :, 1], M[:, :, 0])
         wgt = np.sin(np.arccos(np.clip(mn, -1, 1)))**4
         out['psi_mean'] = float(np.angle(np.sum(wgt * np.exp(1j * psi))))
-        # energia en unidades de 8 pi A (por unidad de espesor)
+        # energy in units of 8 pi A (per unit thickness)
         out['E_8piA'] = out['E'] / (8 * np.pi * self.A)
         return out
 
@@ -330,7 +330,7 @@ class CurvedSkyrmion:
         Hc = P.T @ (self.Qii - sps.diags(np.repeat(lam, 3))) @ P
         Hc = 0.5 * (Hc + Hc.T)
         Cn = GAMMA / (self.Ms * self.wn) / (2 * np.pi * 1e9)     # -> GHz
-        # J por nodo: (a, b) -> (-b, a)
+        # J per node: (a, b) -> (-b, a)
         Jm = sps.kron(sps.eye(N), sps.csr_matrix(np.array([[0., -1.], [1., 0.]])))
         Cd = sps.diags(np.repeat(Cn, 2))
         self.P, self.Hc, self.Jm, self.Cd, self.lam = P, Hc.tocsr(), Jm.tocsr(), Cd, lam
@@ -339,7 +339,7 @@ class CurvedSkyrmion:
         return self.M0
 
     def modes(self, nev=40, alpha=0.0, sigma=-0.02):
-        """Autovalores lambda (GHz) de dx/dt = M x mas cercanos a sigma; lambda = -i f - Gamma."""
+        """Eigenvalues lambda (GHz) of dx/dt = M x closest to sigma; lambda = -i f - Gamma."""
         M = self.M0
         if alpha:
             Ia = sps.eye(M.shape[0]) + alpha * self.Jm
@@ -348,8 +348,8 @@ class CurvedSkyrmion:
         return vals, vecs, M
 
     def classify(self, vals, vecs, rloc=None):
-        """Para cada autovalor con Im<0 (f>0): f, Gamma, espectro azimutal (convencion de Kravchuk:
-        dtheta ~ cos(w t + mu chi)), localizacion."""
+        """For each eigenvalue with Im<0 (f>0): f, Gamma, azimuthal spectrum (Kravchuk's convention:
+        dtheta ~ cos(w t + mu chi)), localization."""
         N = self.Nint
         if rloc is None:
             rloc = self.rloc
@@ -387,8 +387,8 @@ class CurvedSkyrmion:
         return dict(n=bn, u=bu, v=bv)
 
     def absorption(self, alpha, fgrid, nev=40, sigma=-0.02):
-        """Espectro de absorcion P(f) = f Im chi(f) por expansion modal (vectores izquierdos y
-        derechos del problema amortiguado).  chi = sum_i w_i b.dm_i (unidades arbitrarias)."""
+        """Absorption spectrum P(f) = f Im chi(f) by modal expansion (left and right eigenvectors
+        of the damped problem).  chi = sum_i w_i b.dm_i (arbitrary units)."""
         vals, vecs, M = self.modes(nev=nev, alpha=alpha, sigma=sigma)
         valsL, vecsL = spla.eigs(M.T.tocsc(), k=nev, sigma=sigma, which='LM')
         # emparejar
@@ -399,7 +399,7 @@ class CurvedSkyrmion:
         modal = {}
         for key, B in self.drive_vectors().items():
             bt = np.c_[np.sum(B * self.e1, 1), np.sum(B * self.e2, 1)].ravel()   # P^T b
-            F0 = -(GAMMA / (2 * np.pi * 1e9)) * (self.Jm @ bt)                    # GHz por T
+            F0 = -(GAMMA / (2 * np.pi * 1e9)) * (self.Jm @ bt)                    # GHz per T
             Ft = Ia_inv @ F0
             wt = np.repeat(self.wn, 2)
             chi = np.zeros_like(fgrid, dtype=complex)
@@ -411,7 +411,7 @@ class CurvedSkyrmion:
                 term = ck * ak
                 contrib = term * (-1.0 / (lk + 1j * fgrid))
                 chi += contrib
-                # absorcion integrada atribuida al modo k (f > 0)
+                # integrated absorption assigned to mode k (f > 0)
                 areas.append(np.trapezoid(fgrid * contrib.imag, fgrid))
             res[key] = fgrid * chi.imag
             modal[key] = np.array(areas)
@@ -419,7 +419,7 @@ class CurvedSkyrmion:
 
 
 def gap_frequency(mat, H, Delta):
-    """Borde del continuo (k = 0) sobre el fondo m = n con curvaturas constantes (GHz)."""
+    """Edge of the continuum (k = 0) on the background m = n with constant curvatures (GHz)."""
     A, D, K = mat['A'] * 1e18, mat['D'] * 1e9, mat['K']
     ku, kv = H + Delta, H - Delta
     if mat['dmi'] == 'int':
@@ -458,7 +458,7 @@ def solve_point(matkey, H, Delta, metric=True, Rdom=80.0, Nr=200, Nchi=17, m0=No
     S.build_linear()
     vals0, vecs0, _ = S.modes(nev=nev, alpha=0.0)
     cl = S.classify(vals0, vecs0)
-    # inestabilidad: autovalores con parte real apreciable en el problema conservativo
+    # instability: eigenvalues with a sizeable real part in the conservative problem
     unstable = [complex(v) for v in vals0 if abs(v.real) > 1e-3 * max(1.0, abs(v.imag))]
     obs['unstable_eigs'] = [(u.real, u.imag) for u in unstable]
     out['modes'] = cl
@@ -466,7 +466,7 @@ def solve_point(matkey, H, Delta, metric=True, Rdom=80.0, Nr=200, Nchi=17, m0=No
         fmax = fmax or 1.25 * fg
         fgrid = np.linspace(0.0, fmax, nf)
         valsA, P, modal = S.absorption(alpha, fgrid, nev=nev)
-        # anchos de linea: emparejar con autovalores amortiguados
+        # linewidths: match with the damped eigenvalues
         for d in cl:
             lam0 = vals0[d['idx']]
             j = int(np.argmin(np.abs(valsA - lam0)))
@@ -480,14 +480,14 @@ def solve_point(matkey, H, Delta, metric=True, Rdom=80.0, Nr=200, Nchi=17, m0=No
 
 # ============================================================================ Thiele
 def translation_data(S):
-    """Generadores de traslacion rigida (u y v) del equilibrio S.m, en la base tangente.
-    Devuelve dict con: k_uu, k_vv (rigidez rigida = x^T Hcal x, J/m^3, energia por espesor / nm^2),
-    G (= int m.(d_u m x d_v m) dA, adimensional; 4 pi Q), D_uu, D_vv (= int (d_i m)^2 dA, adimensional).
-    Requiere S.build_linear()."""
+    """Rigid-translation generators (u and v) of the equilibrium S.m, in the tangent basis.
+    Returns a dict with: k_uu, k_vv (rigid stiffness = x^T Hcal x, J/m^3, energy per thickness / nm^2),
+    G (= int m.(d_u m x d_v m) dA, dimensionless; 4 pi Q), D_uu, D_vv (= int (d_i m)^2 dA, dimensionless).
+    Requires S.build_linear()."""
     Nr, Nc = S.Nr, S.Nchi
     M = S.m.reshape(Nr, Nc, 3)
     C, Rr = S.CCn, S.RRn
-    # componentes en el marco cartesiano local (u, v, n)
+    # components in the local Cartesian frame (u, v, n)
     mu_ = M[:, :, 0] * np.cos(C) - M[:, :, 1] * np.sin(C)
     mv_ = M[:, :, 0] * np.sin(C) + M[:, :, 1] * np.cos(C)
     mn_ = M[:, :, 2]
@@ -495,7 +495,7 @@ def translation_data(S):
     rr = S.rn[:Nr]
 
     def d_r(F):
-        Fe = np.vstack([F, F[-1:]])          # borde
+        Fe = np.vstack([F, F[-1:]])          # boundary
         return np.gradient(Fe, S.rn[:Nr + 1], axis=0)[:Nr]
 
     def d_c(F):
@@ -508,7 +508,7 @@ def translation_data(S):
         for F in (mu_, mv_, mn_):
             comps.append(cr * d_r(F) + cc / S.Gn[:Nr][:, None] * d_c(F))
         du, dv, dn = comps
-        # de vuelta al marco polar
+        # back to the polar frame
         dr_ = du * np.cos(C) + dv * np.sin(C)
         dc_ = -du * np.sin(C) + dv * np.cos(C)
         dm = np.stack([dr_, dc_, dn], axis=-1).reshape(-1, 3)

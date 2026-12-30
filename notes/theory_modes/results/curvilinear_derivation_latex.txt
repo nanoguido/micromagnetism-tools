@@ -1,63 +1,63 @@
-% Primera forma fundamental g_ij en (s, phi)
+% First fundamental form g_ij in (s, phi)
 \left[\begin{matrix}1 & 0\\0 & \rho^{2}{\left(s \right)}\end{matrix}\right]
 
 % kappa_s (meridional)
 \frac{d}{d s} \rho{\left(s \right)} \frac{d^{2}}{d s^{2}} z{\left(s \right)} - \frac{d^{2}}{d s^{2}} \rho{\left(s \right)} \frac{d}{d s} z{\left(s \right)}
 
-% kappa_phi (azimutal)
+% kappa_phi (azimuthal)
 \frac{\frac{d}{d s} z{\left(s \right)}}{\rho{\left(s \right)}}
 
-% Laplace-Beltrami en (s,phi)
+% Laplace-Beltrami in (s,phi)
 \frac{\partial^{2}}{\partial s^{2}} f{\left(s,\phi \right)} + \frac{\frac{\partial}{\partial s} f{\left(s,\phi \right)} \frac{d}{d s} \rho{\left(s \right)}}{\rho{\left(s \right)}} + \frac{\frac{\partial^{2}}{\partial \phi^{2}} f{\left(s,\phi \right)}}{\rho^{2}{\left(s \right)}}
 
-% Gaussiana: kappa_s(0)
+% Gaussian: kappa_s(0)
 \frac{2 A}{B^{2}}
 
-% Gaussiana: d^2 kappa_s/ds^2 (0)
+% Gaussian: d^2 kappa_s/ds^2 (0)
 - \frac{12 A \left(2 A^{2} + B^{2}\right)}{B^{6}}
 
-% Gaussiana: kappa_phi(0)
+% Gaussian: kappa_phi(0)
 \frac{1}{A + R_{b}}
 
-% Gaussiana: d^2 kappa_phi/ds^2 (0)
+% Gaussian: d^2 kappa_phi/ds^2 (0)
 - \frac{2 A \left(2 A^{2} + 2 A R_{b} - B^{2}\right)}{B^{4} \left(A + R_{b}\right)^{2}}
 
-% Gaussiana: dOmega/ds (0)  (= -K(0) pues Omega(0)=0)
+% Gaussian: dOmega/ds (0)  (= -K(0) since Omega(0)=0)
 - \frac{2 A}{B^{2} \left(A + R_{b}\right)}
 
-% Gaussiana: H''(0)
+% Gaussian: H''(0)
 - \frac{A \left(12 A^{4} + 24 A^{3} R_{b} + 8 A^{2} B^{2} + 12 A^{2} R_{b}^{2} + 14 A B^{2} R_{b} - B^{4} + 6 B^{2} R_{b}^{2}\right)}{B^{6} \left(A + R_{b}\right)^{2}}
 
-% DMI interfacial, orden 0 (plana + conexion)
+% Interfacial DMI, order 0 (flat + connection)
 D \left(\Omega m_{n} m_{v} + m_{n} \mu_{u} + m_{n} mv_{v} - m_{u} mn_{u} - m_{v} mn_{v}\right)
 
-% DMI interfacial, orden 1
+% Interfacial DMI, order 1
 D m_{n}^{2} \left(\kappa_{\phi} + \kappa_{s}\right)
 
-% Intercambio O(kappa) - [2AH (DMI Neel isotropa) + 2A Delta (DMI anisotropa)]
+% Exchange O(kappa) - [2AH (isotropic Neel DMI) + 2A Delta (anisotropic DMI)]
 2 A \Delta \Omega m_{n} m_{v} + 2 A H \Omega m_{n} m_{v}
 
-% <e_ex> G  (promedio en chi; skyrmion redondo; O(K_G))
+% <e_ex> G  (average over chi; round skyrmion; O(K_G))
 \frac{A \Delta^{2} r \cos{\left(2 \theta{\left(r \right)} \right)}}{2} + \frac{3 A \Delta^{2} r}{2} + \frac{A H^{2} r \cos{\left(2 \theta{\left(r \right)} \right)}}{2} + \frac{3 A H^{2} r}{2} + 2 A H r \cos{\left(\psi \right)} \frac{d}{d r} \theta{\left(r \right)} - \frac{A H \sin{\left(\psi - 2 \theta{\left(r \right)} \right)}}{2} + \frac{A H \sin{\left(\psi + 2 \theta{\left(r \right)} \right)}}{2} + A r \left(\frac{d}{d r} \theta{\left(r \right)}\right)^{2} - \frac{A \cos{\left(2 \theta{\left(r \right)} \right)}}{2 r} + \frac{A}{2 r} + K_{G} \left(- \frac{A \Delta^{2} r^{3} \cos{\left(2 \theta{\left(r \right)} \right)}}{12} - \frac{A \Delta^{2} r^{3}}{4} - \frac{A H^{2} r^{3} \cos{\left(2 \theta{\left(r \right)} \right)}}{12} - \frac{A H^{2} r^{3}}{4} - \frac{A H r^{3} \cos{\left(\psi \right)} \frac{d}{d r} \theta{\left(r \right)}}{3} + \frac{A H r^{2} \sin{\left(\psi - 2 \theta{\left(r \right)} \right)}}{4} - \frac{A H r^{2} \sin{\left(\psi + 2 \theta{\left(r \right)} \right)}}{4} - \frac{A r^{3} \left(\frac{d}{d r} \theta{\left(r \right)}\right)^{2}}{6} + \frac{5 A r \cos{\left(2 \theta{\left(r \right)} \right)}}{12} - \frac{5 A r}{12}\right)
 
-% <e_int> G  (promedio en chi; skyrmion redondo; O(K_G))
+% <e_int> G  (average over chi; round skyrmion; O(K_G))
 D H r \cos{\left(2 \theta{\left(r \right)} \right)} + D H r + D r \cos{\left(\psi \right)} \frac{d}{d r} \theta{\left(r \right)} - \frac{D \sin{\left(\psi - 2 \theta{\left(r \right)} \right)}}{4} + \frac{D \sin{\left(\psi + 2 \theta{\left(r \right)} \right)}}{4} + K_{G} \left(- \frac{D H r^{3} \cos{\left(2 \theta{\left(r \right)} \right)}}{6} - \frac{D H r^{3}}{6} - \frac{D r^{3} \cos{\left(\psi \right)} \frac{d}{d r} \theta{\left(r \right)}}{6} + \frac{D r^{2} \sin{\left(\psi - 2 \theta{\left(r \right)} \right)}}{8} - \frac{D r^{2} \sin{\left(\psi + 2 \theta{\left(r \right)} \right)}}{8}\right)
 
-% <e_bulk> G  (promedio en chi; skyrmion redondo; O(K_G))
+% <e_bulk> G  (average over chi; round skyrmion; O(K_G))
 D r \sin{\left(\psi \right)} \frac{d}{d r} \theta{\left(r \right)} + \frac{D \sin{\left(\psi \right)} \sin{\left(2 \theta{\left(r \right)} \right)}}{2} + K_{G} \left(- \frac{D r^{3} \sin{\left(\psi \right)} \frac{d}{d r} \theta{\left(r \right)}}{6} - \frac{D r^{2} \sin{\left(\psi \right)} \sin{\left(2 \theta{\left(r \right)} \right)}}{4}\right)
 
-% <e_ani> G  (promedio en chi; skyrmion redondo; O(K_G))
+% <e_ani> G  (average over chi; round skyrmion; O(K_G))
 - \frac{K_{G} K_{eff} r^{3} \sin^{2}{\left(\theta{\left(r \right)} \right)}}{6} + K_{eff} r \sin^{2}{\left(\theta{\left(r \right)} \right)}
 
-% Coeficiente de K_G en <e_ex> G
+% Coefficient of K_G in <e_ex> G
 \frac{A r \left(- \Delta^{2} r^{2} \cos{\left(2 \theta{\left(r \right)} \right)} - 3 \Delta^{2} r^{2} - H^{2} r^{2} \cos{\left(2 \theta{\left(r \right)} \right)} - 3 H^{2} r^{2} - 4 H r^{2} \cos{\left(\psi \right)} \frac{d}{d r} \theta{\left(r \right)} + 3 H r \sin{\left(\psi - 2 \theta{\left(r \right)} \right)} - 3 H r \sin{\left(\psi + 2 \theta{\left(r \right)} \right)} - 2 r^{2} \left(\frac{d}{d r} \theta{\left(r \right)}\right)^{2} + 5 \cos{\left(2 \theta{\left(r \right)} \right)} - 5\right)}{12}
 
-% Coeficiente de K_G en <e_int> G
+% Coefficient of K_G in <e_int> G
 \frac{D r^{2} \left(- 4 H r \cos{\left(2 \theta{\left(r \right)} \right)} - 4 H r - 4 r \cos{\left(\psi \right)} \frac{d}{d r} \theta{\left(r \right)} + 3 \sin{\left(\psi - 2 \theta{\left(r \right)} \right)} - 3 \sin{\left(\psi + 2 \theta{\left(r \right)} \right)}\right)}{24}
 
-% Coeficiente de K_G en <e_bulk> G
+% Coefficient of K_G in <e_bulk> G
 - \frac{D r^{2} \left(2 r \frac{d}{d r} \theta{\left(r \right)} + 3 \sin{\left(2 \theta{\left(r \right)} \right)}\right) \sin{\left(\psi \right)}}{12}
 
-% Coeficiente de K_G en <e_ani> G
+% Coefficient of K_G in <e_ani> G
 - \frac{K_{eff} r^{3} \sin^{2}{\left(\theta{\left(r \right)} \right)}}{6}
 

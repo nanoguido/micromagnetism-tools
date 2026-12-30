@@ -1,23 +1,23 @@
-Formulamos el funcional micromagnético de capa delgada de un nanotubo modulado $R(z)=R_b+A\e^{-(z/B)^2}$ con
-geometría diferencial explícita: métrica, Christoffel y conexión de espín, operador de forma y coordenadas
-normales de Riemann. Lo hacemos para DMI interfacial (Néel) y de volumen (Bloch). Lo resolvemos con un solver 2D
-polar geodésico que calcula el equilibrio y la LLG linealizada (modos propios, anchos de línea y espectros de
-FMR), y lo complementamos con la ecuación de Thiele en coordenadas generalizadas. El solver reproduce a
-Kravchuk \emph{et al.} (2018), Korniienko \emph{et al.} (2020) y Bichs \emph{et al.} (2025), y a mumax3 en el film
-plano sin dipolar (respiración 9.45 frente a 9.37~GHz).
-\textbf{Resultados en función de la amplitud $A$} (bulto $A>0$, cuello $A<0$, respecto del cilindro):
+We formulate the thin-film micromagnetic functional of a modulated nanotube $R(z)=R_b+A\e^{-(z/B)^2}$ with
+explicit differential geometry: metric, Christoffel symbols and spin connection, shape operator and Riemann
+normal coordinates. We do so for interfacial (Néel) and bulk (Bloch) DMI. We solve it with a 2D geodesic polar
+solver that computes the equilibrium and the linearized LLG (eigenmodes, linewidths and FMR spectra), and we
+complement it with the Thiele equation in generalized coordinates. The solver reproduces
+Kravchuk \emph{et al.} (2018), Korniienko \emph{et al.} (2020) and Bichs \emph{et al.} (2025), and mumax3 for the
+flat film without dipolar interaction (breathing 9.45 versus 9.37~GHz).
+\textbf{Results as functions of the amplitude $A$} (bulge $A>0$, neck $A<0$, relative to the cylinder):
 \begin{itemize}
-\item En Néel el corrimiento de la respiración es lineal en $A$ y cambia de signo en $B\approx1.25$--$1.44\,R$. La
-fórmula local predice el cruce y lo reduce a $\sqrt2R$ si $f_\Delta\to0$. La estabilidad posicional cambia en
-$B\approx2.5$--$2.7\,R$, cerca del $\sqrt6R$ de Costilla \emph{et al.}
-\item Entre ambos cruces hay una ventana en la que el skyrmion está anclado pero su respiración sube en lugar de
-bajar. La regla vale para los dos signos de $D$ y no la encontramos publicada. Desaparece cuando
+\item For Néel the shift of the breathing mode is linear in $A$ and changes sign at $B\approx1.25$--$1.44\,R$. The
+local formula predicts the crossing and reduces it to $\sqrt2R$ if $f_\Delta\to0$. The positional stability changes
+at $B\approx2.5$--$2.7\,R$, close to the $\sqrt6R$ of Costilla \emph{et al.}
+\item Between the two crossings there is a window in which the skyrmion is pinned but its breathing frequency goes
+up instead of down. The rule holds for both signs of $D$ and we have not found it published. It disappears when
 $r_0/R\gtrsim0.2$.
-\item El modo elíptico $\mu=2$ se vuelve activo en FMR normal con peso $\propto\Delta(0)^{2.2}$ y se apaga en el
-punto umbílico $2A(R+A)=B^2$.
-\item Bloch es par en $H$ respecto del plano, pero en el tubo tiene una respuesta lineal en $A$ unas 10 veces
-menor que Néel, y queda anclado tanto en el bulto como en el cuello.
+\item The elliptical mode $\mu=2$ becomes active in normal FMR with a weight $\propto\Delta(0)^{2.2}$ and switches off
+at the umbilic point $2A(R+A)=B^2$.
+\item Bloch is even in $H$ with respect to the flat film, but on the tube it has a linear response in $A$ about 10
+times smaller than Néel, and it is pinned both at the bulge and at the neck.
 \end{itemize}
-Limitación principal: con dipolar completo mumax3 baja la respiración del film un 31\%, algo que el modelo de
-$K_{\rm eff}$ local (el nuestro y el de la literatura) no captura. Las predicciones en el tubo están pendientes de
-validación con mumax3.
+Main limitation: with the full dipolar interaction mumax3 lowers the breathing frequency of the film by 31\%, which
+the local $K_{\rm eff}$ model (ours and the one in the literature) does not capture. The predictions on the tube
+still await validation with mumax3.
