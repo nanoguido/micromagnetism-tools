@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.svg" alt="micromagnetism-tools" width="520"></p>
+
 # micromagnetism-tools
 
 Herramientas, entradas y notas del proyecto de skyrmions en nanotubos curvos con el
