@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Paso 2 de la multicapa: espectro en film plano de 10 nm y primer tubo R50 con cáscara de 10 nm.
+# Multilayer step 2: spectrum in a flat 10 nm film and first R50 tube with a 10 nm shell.
 set -euo pipefail
 source "$HOME/micromagnetism/env.sh"
 IN="$MM_ROOT/run/inputs/multilayer"; OUT="$IN/gen"; mkdir -p "$OUT"

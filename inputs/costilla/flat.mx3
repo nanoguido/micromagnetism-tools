@@ -1,6 +1,6 @@
 /*
-	Control plano para la validación Costilla: film de 4 nm (4 celdas), Pt/Co/AlOx,
-	Dind estándar (normal z), sin dipolar. Costilla reporta r_sk ≈ 7.5 nm.
+	Flat control for the Costilla validation: 4 nm film (4 cells), Pt/Co/AlOx,
+	standard Dind (normal z), no dipolar interaction. Costilla reports r_sk ≈ 7.5 nm.
 */
 SetGridSize(128, 128, 4)
 SetCellSize(1e-9, 1e-9, 1e-9)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Film inclinado: ¿depende el skyrmion del ángulo entre la normal y la malla?
+# Tilted film: does the skyrmion depend on the angle between the normal and the mesh?
 set -euo pipefail
 source "$HOME/micromagnetism/env.sh"
 IN="$MM_ROOT/run/inputs/costilla"; OUT="$IN/gen"; mkdir -p "$OUT"
@@ -45,7 +45,7 @@ PY
   sed -e "s/@TH@/$TH/g" -e "s/@ALONG@/$AL/g" -e "s/@CELL@/$C/g" "$IN/tilt.mx3.tmpl" > "$d/$tag.mx3"
   "$MM_ROOT/run/submit.sh" "$d/$tag.mx3" "$tag" --build "$BUILD" --time 01:00:00 --extra "$d/normal_tilt.ovf"
 }
-mk tilt_std_0 0 false     # control: Dind estándar
+mk tilt_std_0 0 false     # control: standard Dind
 for TH in ${THS:-0 10 20 30 45}; do mk tilt_$TH $TH true; done
 mk tilt_0_c05 0 true 0.5e-9
 mk tilt_20_c05 20 true 0.5e-9

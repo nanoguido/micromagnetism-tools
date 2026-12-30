@@ -1,9 +1,9 @@
 /*
-	Paso 1: estabilizar un skyrmion (DMI de volumen) en un nanotubo modulado.
-	R(z) = R0 + A exp(-(z/B)^2) (perfil en @PROFILE@), espesor radial d,
-	anisotropía uniaxial normal a la superficie (ext_AnisUAlongNormal).
-	Estado inicial: m a lo largo de la normal con núcleo invertido de radio eps
-	en el lado x>0, centrado en z0.
+	Step 1: stabilize a skyrmion (bulk DMI) on a modulated nanotube.
+	R(z) = R0 + A exp(-(z/B)^2) (profile in @PROFILE@), radial thickness d,
+	uniaxial anisotropy normal to the surface (ext_AnisUAlongNormal).
+	Initial state: m along the normal with a reversed core of radius eps
+	on the x>0 side, centred at z0.
 */
 
 profile := "@PROFILE@"
@@ -27,7 +27,7 @@ ext_AnisUAlongNormal = true
 m = ext_NormalConfig()
 m.SetInShape(Circle(2*eps).RotY(pi/2).Intersect(XRange(0, inf)).Transl(0, 0, z0), Uniform(-1, 0, 0))
 
-mn := Dot(m, ext_normal) // componente normal: < 0 en el núcleo del skyrmion
+mn := Dot(m, ext_normal) // normal component: < 0 in the skyrmion core
 TableAdd(E_total)
 TableAdd(E_exch)
 TableAdd(E_anis)

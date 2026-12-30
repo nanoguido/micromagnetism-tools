@@ -1,8 +1,8 @@
 /*
-	Skyrmion de Bloch a campo cero en un tubo de FeGe (Beg et al. 2015): cilindro desde @PROFILE@,
-	R = @R@ nm, pared de 10 nm, largo ±150 nm, celdas de @CELL@ m, dipolar completa, sin anisotropía.
-	Semilla: fondo radial (m = n) y núcleo invertido de radio 30 nm (el disco plano da 36.7 nm) en phi = 0, z = 0.
-	Protocolo con seguimiento: 300 ps con alpha = 0.5 (tabla cada 10 ps, m·n cada 50 ps), luego relax().
+	Bloch skyrmion at zero field on a FeGe tube (Beg et al. 2015): cylinder from @PROFILE@,
+	R = @R@ nm, 10 nm wall, length ±150 nm, cells of @CELL@ m, full dipolar, no anisotropy.
+	Seed: radial background (m = n) and a reversed core of radius 30 nm (the flat disk gives 36.7 nm) at phi = 0, z = 0.
+	Monitored protocol: 300 ps with alpha = 0.5 (table every 10 ps, m·n every 50 ps), then relax().
 */
 profile := "@PROFILE@"
 thk := 10e-9
@@ -20,7 +20,7 @@ Aex   = 8.78e-12
 Dbulk = 1.58e-3
 alpha = 0.5
 
-ext_NormalFromProfile(profile)   // solo para la semilla y para m·n; sin anisotropía
+ext_NormalFromProfile(profile)   // only for the seed and for m·n; no anisotropy
 m = ext_NormalConfig()
 m.SetInShape(Circle(2*rsk).RotY(pi/2).Intersect(XRange(0, inf)), Uniform(-1, 0, 0))
 

@@ -1,14 +1,14 @@
 /*
-	Multicapa Pt/Co/Ta (Woo et al., Nat. Mater. 15, 501 (2016); arXiv:1502.07376) como medio efectivo.
-	Caso @CASE@: espesor total @T@ nm, film plano, PBC lateral, dipolar completa, sin campo externo.
+	Pt/Co/Ta multilayer (Woo et al., Nat. Mater. 15, 501 (2016); arXiv:1502.07376) as an effective medium.
+	Case @CASE@: total thickness @T@ nm, flat film, lateral PBC, full dipolar, no external field.
 
-	Parámetros por volumen de Co (Woo, Methods y texto principal):
-	  Ms = 6e5 A/m (VSM, normalizado al volumen nominal de Co)
-	  μ0Hk = 0.5 T (campo de saturación en el plano de la multicapa)
-	  |D| = 1.3e-3 J/m² (modelo de espaciado de dominios + micromagnetismo)
-	  4·sqrt(A·Keff) ≈ 5.3 mJ/m² → con Keff = μ0·Hk·Ms/2 = 1.5e5 J/m³ da A = 1.17e-11 J/m (derivado, no medido)
-	Pila [Pt(3)/Co(0.9)/Ta(4)]×15 (citada en reviews; confirmar en la versión publicada): f = 0.9/7.9.
-	Medio efectivo: Ms, A, D y Ku escalan con f. Ku por Co se obtiene invirtiendo Hk en el medio efectivo:
+	Parameters per Co volume (Woo, Methods and main text):
+	  Ms = 6e5 A/m (VSM, normalized to the nominal Co volume)
+	  μ0Hk = 0.5 T (in-plane saturation field of the multilayer)
+	  |D| = 1.3e-3 J/m² (domain-spacing model + micromagnetics)
+	  4·sqrt(A·Keff) ≈ 5.3 mJ/m² → with Keff = μ0·Hk·Ms/2 = 1.5e5 J/m³ gives A = 1.17e-11 J/m (derived, not measured)
+	Stack [Pt(3)/Co(0.9)/Ta(4)]×15 (as cited in reviews; to be confirmed in the published version): f = 0.9/7.9.
+	Effective medium: Ms, A, D and Ku scale with f. Ku per Co is obtained by inverting Hk in the effective medium:
 	  μ0Hk = 2Ku/Ms − μ0·f·Ms  →  Ku = Ms·(μ0Hk + μ0·f·Ms)/2.
 */
 f   := 0.9 / 7.9
@@ -24,7 +24,7 @@ Ku1   = f * Ku0
 anisU = vector(0, 0, 1)
 Dind  = f * D0
 alpha = 0.3
-print("efectivo: Ms", f*Ms0, "A", f*A0, "Ku", f*Ku0, "D", f*D0)
+print("effective: Ms", f*Ms0, "A", f*A0, "Ku", f*Ku0, "D", f*D0)
 
 cxy := 2e-9
 cz  := 1e-9

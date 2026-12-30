@@ -35,7 +35,7 @@ class Table:
         try:
             return self.columns[key]
         except KeyError:
-            raise KeyError(f"columna '{key}' no existe; disponibles: {', '.join(self.columns)}") from None
+            raise KeyError(f"column '{key}' does not exist; available: {', '.join(self.columns)}") from None
 
     def __contains__(self, key):
         return key in self.columns

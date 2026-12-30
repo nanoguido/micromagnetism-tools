@@ -1,7 +1,7 @@
 /*
-	Test de escalonado: film plano Pt/Co/AlOx de 4 nm inclinado @TH@° respecto de la malla
-	(normal n = (sin θ, 0, cos θ)), anisotropía y DMI interfacial respecto de n.
-	Sin artefactos de malla el skyrmion no debería depender de θ.
+	Staircase test: flat 4 nm Pt/Co/AlOx film tilted by @TH@° with respect to the mesh
+	(normal n = (sin θ, 0, cos θ)), anisotropy and interfacial DMI with respect to n.
+	Without mesh artifacts the skyrmion should not depend on θ.
 */
 th := @TH@ * pi / 180
 nx := sin(th)
@@ -29,7 +29,7 @@ m.SetInShape(Cylinder(12e-9, 10e-9).RotY(th), Uniform(-nx, 0, -nz))
 
 mn := Dot(m, ext_normal)
 TableAdd(E_total); TableAdd(MaxTorque); TableAdd(mn)
-relax()   // sin minimize(): con un núcleo de ~5 celdas, minimize() puede pasar la barrera de colapso
+relax()   // no minimize(): with a core of ~5 cells, minimize() can cross the collapse barrier
 TableSave()
 SaveAs(m, "m_relaxed")
 SaveAs(mn, "mn_relaxed")

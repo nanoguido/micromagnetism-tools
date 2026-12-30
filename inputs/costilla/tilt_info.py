@@ -1,4 +1,4 @@
-"""Tamaño del skyrmion en un film inclinado: celdas con m·n < 0 y radio equivalente."""
+"""Skyrmion size in a tilted film: cells with m·n < 0 and equivalent radius."""
 import sys, os, numpy as np
 sys.path.insert(0, os.path.expanduser("~/micromagnetism/tools"))
 from skyrmion_info import read_ovf
@@ -7,4 +7,4 @@ for d in sys.argv[1:]:
     a = max((np.asarray(x) for x in r if isinstance(x, np.ndarray)), key=lambda x: x.size)
     mn = a[..., 0] if a.ndim == 4 else a
     N = int((mn < -1e-6).sum()); c3 = 0.125 if "c05" in d else 1.0
-    print(f"{os.path.basename(d)}: celdas m·n<0 = {N:6d}  r_eq(4 nm) = {np.sqrt(N * c3 / 4 / np.pi):5.2f} nm  min = {mn.min():+.3f}")
+    print(f"{os.path.basename(d)}: cells m·n<0 = {N:6d}  r_eq(4 nm) = {np.sqrt(N * c3 / 4 / np.pi):5.2f} nm  min = {mn.min():+.3f}")

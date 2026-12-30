@@ -1,21 +1,21 @@
 /*
-	GEMELO BLOCH (material modelo): parámetros de la multicapa Pt/Co/Ta pero con DMI de volumen
-	(Dbulk) en vez de interfacial; aísla el efecto de la helicidad.
-	Espectro del skyrmion en la multicapa Pt/Co/Ta (Woo 2016, medio efectivo; ver flat_ml.mx3.tmpl)
-	en film plano de @T@ nm con dipolar, sin campo. Relajación y luego ringdown tras un pulso sinc
-	(Bx y Bz, fc = 40 GHz, 2 mT) con alpha = 0.02 (Woo no da alpha; valor típico de Co/Pt).
-	Espectro por celda con ext_ModeMaps de 0.25 a 16 GHz cada 0.25 GHz (reducido por cuota de disco).
+	BLOCH TWIN (model material): parameters of the Pt/Co/Ta multilayer but with bulk DMI
+	(Dbulk) instead of interfacial DMI; isolates the effect of helicity.
+	Skyrmion spectrum in the Pt/Co/Ta multilayer (Woo 2016, effective medium; see flat_ml.mx3.tmpl)
+	in a flat @T@ nm film with dipolar, zero field. Relaxation followed by a ringdown after a sinc pulse
+	(Bx and Bz, fc = 40 GHz, 2 mT) with alpha = 0.02 (Woo gives no alpha; typical Co/Pt value).
+	Per-cell spectrum with ext_ModeMaps from 0.25 to 16 GHz every 0.25 GHz (reduced because of the disk quota).
 */
 f   := 0.9 / 7.9
 Ms0 := 6e5
 mu0Hk := 0.5
 Ku0 := Ms0 * (mu0Hk + mu0*f*Ms0) / 2
 A0  := (5.3e-3/4) * (5.3e-3/4) / (mu0Hk*Ms0/2)
-D0  := 1.1e-3   // ajustado para igualar el radio del Néel (r = 12.6 nm, barrido paso 7)
+D0  := 1.1e-3   // tuned to match the Néel radius (r = 12.6 nm, step-7 scan)
 Msat  = f * Ms0
 Aex   = f * A0
 Ku1   = f * Ku0
-Dbulk = f * D0   // gemelo Bloch: misma magnitud de D que la multicapa, DMI de volumen
+Dbulk = f * D0   // Bloch twin: same D magnitude as the multilayer, bulk DMI
 anisU = vector(0, 0, 1)
 alpha = 0.02
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Validación Costilla: control plano, tubo uniforme R = 100 nm y cuello gaussiano
-# A = -50 nm, B = R = 100 nm (skyrmion en el centro y en el flanco).
+# Costilla validation: flat control, uniform tube R = 100 nm and Gaussian neck
+# A = -50 nm, B = R = 100 nm (skyrmion at the centre and on the flank).
 set -euo pipefail
 source "$HOME/micromagnetism/env.sh"
 IN="$MM_ROOT/run/inputs/costilla"; OUT="$IN/gen"; mkdir -p "$OUT"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Multicapa Pt/Co/Ta (Woo 2016) como medio efectivo: ¿sobrevive un skyrmion aislado a campo cero
-# en función del espesor total? 10 nm (base pedida), 3, 6 y 15 periodos (pila real).
+# Pt/Co/Ta multilayer (Woo 2016) as an effective medium: does an isolated skyrmion survive at zero field
+# as a function of total thickness? 10 nm (requested baseline), 3, 6 and 15 periods (real stack).
 set -euo pipefail
 source "$HOME/micromagnetism/env.sh"
 IN="$MM_ROOT/run/inputs/multilayer"; OUT="$IN/gen"; mkdir -p "$OUT"

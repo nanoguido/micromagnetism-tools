@@ -1,11 +1,11 @@
 /*
-	Validación contra OOMMF (SIMU_P1.py): skyrmion en nanotubo con perfil tanh,
-	R(z) = R0 + amp[tanh(δz+a) - tanh(δz-a)], R0 = 50 nm, espesor 10 nm,
-	anisotropía uniaxial normal a la superficie. Perfil en @PROFILE@.
-	Estado inicial: m normal, núcleo m = (-1,0,0) en x>0, y²+(z-z0)² <= (10 nm)².
-	Celdas 1 nm, caja @NXY@ x @NXY@ x @NZ@ (100x100x600 = caja de SIMU_P1).
-	Relajación: ver bloque de abajo. Energías finales en el log (print); E_DMI = E_exch+dmi - E_exch(D=0).
-	Opcional: pulido con relax() tras guardar m_relaxed (mn_polished.ovf), para ver si cambia el estado.
+	Validation against OOMMF (SIMU_P1.py): skyrmion on a nanotube with a tanh profile,
+	R(z) = R0 + amp[tanh(δz+a) - tanh(δz-a)], R0 = 50 nm, thickness 10 nm,
+	uniaxial anisotropy normal to the surface. Profile in @PROFILE@.
+	Initial state: m normal, core m = (-1,0,0) at x>0, y²+(z-z0)² <= (10 nm)².
+	1 nm cells, box @NXY@ x @NXY@ x @NZ@ (100x100x600 = SIMU_P1 box).
+	Relaxation: see the block below. Final energies in the log (print); E_DMI = E_exch+dmi - E_exch(D=0).
+	Optional: polishing relax() after saving m_relaxed (mn_polished.ovf), to see whether the state changes.
 */
 profile := "@PROFILE@"
 d       := 10e-9

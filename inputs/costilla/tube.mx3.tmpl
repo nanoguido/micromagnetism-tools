@@ -1,13 +1,13 @@
 /*
-	Validación contra Costilla et al. (arXiv 2612.27145): Pt/Co/AlOx, skyrmion de Néel.
-	Tubo R(z) desde @PROFILE@, cáscara efectiva t = 4 nm (el modelo 2D de Costilla
-	no depende del espesor; densidades A, D, K_eff sin reescalar), sin dipolar
-	(incluido en K_eff), anisotropía y DMI interfacial respecto de la normal local.
-	Skyrmion inicial en phi = 0, z = @Z0@.
+	Validation against Costilla et al. (arXiv 2612.27145): Pt/Co/AlOx, Néel skyrmion.
+	Tube R(z) from @PROFILE@, effective shell t = 4 nm (Costilla's 2D model
+	does not depend on the thickness; densities A, D, K_eff not rescaled), no dipolar
+	interaction (included in K_eff), anisotropy and interfacial DMI along the local normal.
+	Initial skyrmion at phi = 0, z = @Z0@.
 */
 profile := "@PROFILE@"
 thk := 4e-9
-rsk := 8e-9   // radio del núcleo invertido inicial
+rsk := 8e-9   // radius of the initial reversed core
 
 SetGridSize(@NXY@, @NXY@, @NZ@)
 SetCellSize(1e-9, 1e-9, 1e-9)

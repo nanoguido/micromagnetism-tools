@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Línea de posiciones iniciales en el cuello gaussiano A = -50 nm, B = R = 100 nm (Pt/Co/AlOx).
+# Line of initial positions in the Gaussian neck A = -50 nm, B = R = 100 nm (Pt/Co/AlOx).
 set -euo pipefail
 source "$HOME/micromagnetism/env.sh"
 IN="$MM_ROOT/run/inputs/costilla"; OUT="$IN/gen"; mkdir -p "$OUT"

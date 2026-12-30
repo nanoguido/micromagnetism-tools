@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Paso 1, barrido suave gaussiano (estático: minimize + relax): R0 = 50 nm, A en ±{5,10,15,20} nm, B en {50,100,150} nm.
-# Skyrmion inicial en z = 0. Malla 1 nm; z cubre >= ±3B; caja xy 7-smooth.
+# Step 1, smooth Gaussian sweep (static: minimize + relax): R0 = 50 nm, A in ±{5,10,15,20} nm, B in {50,100,150} nm.
+# Initial skyrmion at z = 0. 1 nm mesh; z covers >= ±3B; 7-smooth xy box.
 set -euo pipefail
 source "$HOME/micromagnetism/env.sh"
 IN="$MM_ROOT/run/inputs/initial_p1"

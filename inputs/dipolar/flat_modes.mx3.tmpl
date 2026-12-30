@@ -1,8 +1,8 @@
 /*
-	Efecto de la dipolar en un film plano Pt/Co/AlOx (sin curvatura).
-	Caso @CASE@: espesor @THK@ m, dipolar = @DEMAG@, Ku1 = @KU@ J/m³ (K_eff + μ0Ms²/2 si hay dipolar).
-	Celdas de 0.5 nm, PBC lateral. Relajación + ringdown tras un pulso sinc (Bx y Bz)
-	para excitar respiración (Bz) y giros (Bx); espectro por celda con ext_ModeMaps.
+	Effect of the dipolar interaction in a flat Pt/Co/AlOx film (no curvature).
+	Case @CASE@: thickness @THK@ m, dipolar = @DEMAG@, Ku1 = @KU@ J/m³ (K_eff + μ0Ms²/2 with dipolar).
+	0.5 nm cells, lateral PBC. Relaxation + ringdown after a sinc pulse (Bx and Bz)
+	to excite breathing (Bz) and gyration (Bx); per-cell spectrum with ext_ModeMaps.
 */
 c := 0.5e-9
 SetGridSize(256, 256, trunc(@THK@/c + 0.5))

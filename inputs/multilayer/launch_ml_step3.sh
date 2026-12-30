@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Paso 3 de la multicapa: primeros puntos del diagrama de fase, R = 50 nm, cáscara de 10 nm, B = 50 nm < √2·R.
+# Multilayer step 3: first phase-diagram points, R = 50 nm, 10 nm shell, B = 50 nm < √2·R.
 set -euo pipefail
 source "$HOME/micromagnetism/env.sh"
 IN="$MM_ROOT/run/inputs/multilayer"; OUT="$IN/gen"; mkdir -p "$OUT"

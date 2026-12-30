@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Resume las corridas val_* : estado (skyrmion/uniforme), energías (J), centro/tamaño, tiempo de pared.
-Uso: collect.py [patrón]   (por defecto ~/micromagnetism/run/*val_E*)"""
+"""Summarizes the val_* runs: state (skyrmion/uniform), energies (J), centre/size, wall time.
+Usage: collect.py [pattern]   (default ~/micromagnetism/run/*val_E*)"""
 import glob, os, re, subprocess, sys
 from datetime import datetime
 pat = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/micromagnetism/run/*val_E*")
 SI = os.path.expanduser("~/micromagnetism/tools/skyrmion_info.py")
 num = r"([-+0-9.eE]+)"
-print("label | exit | wall | E_tot | E_exch | E_dmi | E_anis | E_demag | estado")
+print("label | exit | wall | E_tot | E_exch | E_dmi | E_anis | E_demag | state")
 for d in sorted(glob.glob(pat)):
     prov = open(f"{d}/PROVENANCE").read()
     lab = re.search(r"label:\s+(\S+)", prov).group(1)
@@ -25,10 +25,10 @@ for d in sorted(glob.glob(pat)):
         p = f"{d}/input.out/{f}.ovf"
         if os.path.exists(p):
             out = subprocess.run([sys.executable, SI, p], capture_output=True, text=True).stdout
-            if "sin skyrmion" in out: s += f"{f}: UNIFORME; "
+            if "no skyrmion" in out: s += f"{f}: UNIFORM; "
             else:
-                n = re.search(r"celdas núcleo (\d+)", out).group(1); z = re.search(r"centro z = (\S+)", out).group(1)
-                ph = re.search(r"φ = (\S+)°", out).group(1); rho = re.search(r"ρ medio = (\S+)", out).group(1)
+                n = re.search(r"core cells (\d+)", out).group(1); z = re.search(r"centre z = (\S+)", out).group(1)
+                ph = re.search(r"φ = (\S+)°", out).group(1); rho = re.search(r"mean ρ = (\S+)", out).group(1)
                 sz = re.search(r"σz = (\S+)", out).group(1); sa = re.search(r"σarc = (\S+)", out).group(1)
                 s += f"{f}: SKY N={n} z={z} φ={ph} ρ={rho} σz={sz} σarc={sa}; "
     print(f"{lab} | {ex} | {wall:.1f} min | {E} | {s}")

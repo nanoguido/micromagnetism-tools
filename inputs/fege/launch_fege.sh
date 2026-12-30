@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# FeGe (Bloch) a campo cero. Uso: launch_fege.sh tilt | tube | all   (SMOOTH=n para EdgeSmooth, default 0)
+# FeGe (Bloch) at zero field. Usage: launch_fege.sh tilt | tube | all   (SMOOTH=n for EdgeSmooth, default 0)
 set -euo pipefail
 source "$HOME/micromagnetism/env.sh"
 IN="$MM_ROOT/run/inputs/fege"; OUT="$IN/gen"; mkdir -p "$OUT"
@@ -22,7 +22,7 @@ tube() { # R CELL
 }
 if [ "$what" = tilt ] || [ "$what" = all ]; then
   for TH in 0 20 45; do tilt $TH 2e-9 136e-9 136e-9; tilt $TH 1e-9 136e-9 136e-9; done
-  tilt 0 0.5e-9 128e-9 12e-9     # disco sin inclinar: caja delgada, convergencia en celda
+  tilt 0 0.5e-9 128e-9 12e-9     # untilted disk: thin box, cell-size convergence
 fi
 if [ "$what" = tube ] || [ "$what" = all ]; then
   tube 100 2e-9; tube 100 1e-9; tube 150 2e-9

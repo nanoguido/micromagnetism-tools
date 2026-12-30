@@ -1,7 +1,7 @@
 /*
-	Control: película plana, mismo material que SIMU_P1 (DMI de volumen, espesor 10 nm,
-	anisotropía z), núcleo invertido de radio 10 nm. Compara relax(), minimize() y
-	run() con alpha=0.5 desde el mismo estado inicial.
+	Control: flat film, same material as SIMU_P1 (bulk DMI, 10 nm thick,
+	z anisotropy), reversed core of radius 10 nm. Compares relax(), minimize() and
+	run() with alpha=0.5 from the same initial state.
 */
 SetGridSize(128, 128, 10)
 SetCellSize(1e-9, 1e-9, 1e-9)
@@ -21,7 +21,7 @@ TableAdd(E_demag)
 TableAdd(ext_topologicalcharge)
 TableAdd(MaxTorque)
 
-core := Circle(20e-9)   // diámetro 20 nm = radio 10 nm
+core := Circle(20e-9)   // diameter 20 nm = radius 10 nm
 
 m = Uniform(0, 0, 1)
 m.SetInShape(core, Uniform(0, 0, -1))
@@ -47,7 +47,7 @@ TableSave()
 SaveAs(m, "m_run")
 print("RUN5ns   E=", E_total.Get(), " Q=", ext_topologicalcharge.Get(), " mz=", m.Comp(2).Average())
 
-// uniforme, para la energía de referencia
+// uniform, for the reference energy
 m = Uniform(0, 0, 1)
 relax()
 TableSave()

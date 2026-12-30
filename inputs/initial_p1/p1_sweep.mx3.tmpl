@@ -1,8 +1,8 @@
 /*
-	Paso 1, barrido suave: skyrmion (DMI de volumen) en un nanotubo gaussiano
-	R(z) = 50 nm + A exp(-(z/B)^2), A = @A@ nm, B = @B@ nm, espesor radial d.
-	Anisotropía uniaxial normal a la superficie. Búsqueda del mínimo local:
-	minimize() y luego relax() de pulido. Mapa de estabilidad estático.
+	Step 1, smooth sweep: skyrmion (bulk DMI) on a Gaussian nanotube
+	R(z) = 50 nm + A exp(-(z/B)^2), A = @A@ nm, B = @B@ nm, radial thickness d.
+	Uniaxial anisotropy normal to the surface. Search for the local minimum:
+	minimize() followed by a polishing relax(). Static stability map.
 */
 
 profile := "@PROFILE@"
@@ -25,7 +25,7 @@ ext_AnisUAlongNormal = true
 m = ext_NormalConfig()
 m.SetInShape(Circle(2*eps).RotY(pi/2).Intersect(XRange(0, inf)), Uniform(-1, 0, 0))
 
-mn := Dot(m, ext_normal) // < 0 en el núcleo; <mn> sube bruscamente si el skyrmion colapsa
+mn := Dot(m, ext_normal) // < 0 in the core; <mn> jumps up if the skyrmion collapses
 TableAdd(mn)
 TableAdd(E_total)
 TableAdd(E_exch)

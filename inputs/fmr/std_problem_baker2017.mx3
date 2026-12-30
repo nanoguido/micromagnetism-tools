@@ -1,11 +1,11 @@
 /*
-	Problema estándar de FMR: Baker et al., JMMM 421, 428 (2017), arXiv:1603.05419.
-	Permalloy 120 x 120 x 10 nm, celdas 5 nm. Relajación (alpha = 1, 5 ns) con
-	H0 = 80 kA/m en dirección (1, 0.715, 0); excitación: cambio brusco de la
-	dirección a (1, 0.7, 0) y ringdown de 20 ns con alpha = 0.008.
-	Referencia: picos en ~8.1-8.25 GHz (modo de bulk) y ~11.0-11.25 GHz (modo de
-	borde/esquinas). Prueba conjunta de ext_ModeMaps (DFT en GPU) y del análisis
-	con la tabla (<m_y>(t) cada 5 ps).
+	FMR standard problem: Baker et al., JMMM 421, 428 (2017), arXiv:1603.05419.
+	Permalloy 120 x 120 x 10 nm, 5 nm cells. Relaxation (alpha = 1, 5 ns) with
+	H0 = 80 kA/m along (1, 0.715, 0); excitation: sudden change of the
+	direction to (1, 0.7, 0) and 20 ns ringdown with alpha = 0.008.
+	Reference: peaks at ~8.1-8.25 GHz (bulk mode) and ~11.0-11.25 GHz (edge/corner
+	mode). Joint test of ext_ModeMaps (GPU DFT) and of the analysis
+	of the table (<m_y>(t) every 5 ps).
 */
 
 SetGridSize(24, 24, 2)
@@ -13,20 +13,20 @@ SetCellSize(5e-9, 5e-9, 5e-9)
 
 Msat  = 800e3
 Aex   = 1.3e-11
-GammaLL = 2.210173e5 / mu0   // gamma* de OOMMF en rad/(T s)
+GammaLL = 2.210173e5 / mu0   // OOMMF gamma* in rad/(T s)
 
 H0 := 80e3 * mu0
 n1 := sqrt(1 + 0.715*0.715)
 n2 := sqrt(1 + 0.7*0.7)
 
-// relajación
+// relaxation
 m     = uniform(0, 0, 1)
 alpha = 1.0
 B_ext = vector(H0/n1, H0*0.715/n1, 0)
 run(5e-9)
 SaveAs(m, "m_relaxed")
 
-// excitación y ringdown
+// excitation and ringdown
 t = 0
 alpha = 0.008
 B_ext = vector(H0/n2, H0*0.7/n2, 0)
@@ -36,7 +36,7 @@ TableAutoSave(5e-12)
 run(20e-9)
 ext_SaveModeMaps()
 
-// amplitud promedio en las frecuencias de referencia del paper
+// mean amplitude at the reference frequencies of the paper
 for i:=0; i<ext_ModeMapsCount(); i++ {
 	f := ext_ModeMapFreq(i)
 	if (f > 7.9e9 && f < 8.4e9) || (f > 10.9e9 && f < 11.4e9) {

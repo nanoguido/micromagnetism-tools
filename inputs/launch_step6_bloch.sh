@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Paso 6: gemelo Bloch de la multicapa (Pt/Co/Ta con Dbulk). Film plano 10 nm (relax + ringdown) y tubos R = 100
-# (cilindro, A = ±20 con B = R), protocolo v2. Carriles 6, 2, 3, 4: esperan detrás de los trabajos actuales.
+# Step 6: Bloch twin of the multilayer (Pt/Co/Ta with Dbulk). Flat 10 nm film (relax + ringdown) and R = 100 tubes
+# (cylinder, A = ±20 with B = R), protocol v2. Lanes 6, 2, 3, 4: they wait behind the current jobs.
 set -euo pipefail
 source "$HOME/micromagnetism/env.sh"
 S="$MM_ROOT/run/submit.sh"; BUILD=$(ls -d $MM_ROOT/mumax3/builds/*curvilinear-fmr_1a974587*)

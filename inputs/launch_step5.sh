@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Paso 5: protocolo v2 (solo dinámica con alpha = 0.5, sin relax, límite 3.5 h). Relanza los puntos R = 100 de la
-# multicapa que no terminaron o estaban en cola con el protocolo viejo, y FeGe R = 200.
-# Grillas con factores pequeños (250 = 2·5³, 210 = 2·3·5·7) para descartar problemas de FFT.
+# Step 5: protocol v2 (dynamics only with alpha = 0.5, no relax, 3.5 h limit). Relaunches the R = 100 multilayer
+# points that did not finish or were queued with the old protocol, and FeGe R = 200.
+# Grids with small prime factors (250 = 2·5³, 210 = 2·3·5·7) to rule out FFT problems.
 set -euo pipefail
 source "$HOME/micromagnetism/env.sh"
 S="$MM_ROOT/run/submit.sh"; BUILD=$(ls -d $MM_ROOT/mumax3/builds/*curvilinear-fmr_1a974587*)

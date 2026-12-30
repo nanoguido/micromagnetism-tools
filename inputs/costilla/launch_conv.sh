@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Convergencia en el largo: cilindro R = 50 nm, celdas 0.5 nm, extremos libres ±50..±150 nm y PBC ±100 nm.
+# Length convergence: cylinder R = 50 nm, 0.5 nm cells, free ends at ±50..±150 nm and PBC ±100 nm.
 set -euo pipefail
 source "$HOME/micromagnetism/env.sh"
 IN="$MM_ROOT/run/inputs/costilla"; OUT="$IN/gen"; mkdir -p "$OUT"

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Paso 4: tubos R = 100 nm de la multicapa Pt/Co/Ta (celdas de 1 nm, cáscara 10 nm, ±100 nm) en los puntos
-# de validación del reporte de teoría v1 (B = R, 2R, 4R; A = ±20 nm; más el cilindro), y tubos de FeGe
-# R = 150 y 200 nm (celdas de 2 nm). Carriles fijados a mano (1, 2, 5, 6) para no esperar detrás de
-# los trabajos que siguen corriendo en los carriles 3 y 4.
+# Step 4: R = 100 nm tubes of the Pt/Co/Ta multilayer (1 nm cells, 10 nm shell, ±100 nm) at the
+# validation points of theory report v1 (B = R, 2R, 4R; A = ±20 nm; plus the cylinder), and FeGe tubes
+# R = 150 and 200 nm (2 nm cells). Lanes set by hand (1, 2, 5, 6) so as not to wait behind
+# the jobs still running in lanes 3 and 4.
 set -euo pipefail
 source "$HOME/micromagnetism/env.sh"
 S="$MM_ROOT/run/submit.sh"; BUILD=$(ls -d $MM_ROOT/mumax3/builds/*curvilinear-fmr_1a974587*)

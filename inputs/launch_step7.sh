@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Paso 7 (tras liberar cuota): barrido de D del gemelo Bloch en film plano (línea 1, en serie, solo relax) y
-# relanzamiento de los tubos Néel R = 100 con 1.5 ns de dinámica, más el cuello B = R con semilla desplazada.
+# Step 7 (after freeing quota): D scan of the Bloch twin in a flat film (lane 1, serial, relax only) and
+# relaunch of the Néel R = 100 tubes with 1.5 ns of dynamics, plus the B = R neck with an offset seed.
 set -euo pipefail
 source "$HOME/micromagnetism/env.sh"
 S="$MM_ROOT/run/submit.sh"; BUILD=$(ls -d $MM_ROOT/mumax3/builds/*curvilinear-fmr_1a974587*)
 lane() { echo $(( $1 - 1 )) > "$MM_ROOT/run/.lane"; }
 IN="$MM_ROOT/run/inputs/multilayer"; OUT="$IN/gen"; mkdir -p "$OUT"
-blo() { # D0 (mJ/m2 por Co)
+blo() { # D0 (mJ/m2 per Co)
   local tag="blo_flat_T10_D$1"
   sed -e "s/@CASE@/$tag/g" -e "s/@T@/10/g" -e "s/@RSEED@/30/g" -e "s/@D0@/$1/g" "$IN/flat_ml_bloch_Dscan.mx3.tmpl" > "$OUT/$tag.mx3"
   "$S" "$OUT/$tag.mx3" "$tag" --build "$BUILD" --time 01:00:00 --mem 16G

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Normal (eje de anisotropía) tal como lo define SIMU_P1.py (OOMMF), incluido su
-`tangente`, que usa 2*sech(...) donde la derivada exacta tiene sech(...)**2:
+"""Normal (anisotropy axis) as defined by SIMU_P1.py (OOMMF), including its
+`tangent`, which uses 2*sech(...) where the exact derivative has sech(...)**2:
   u = (x/ρ, y/ρ, -tan) / |...|,  tan = amp δ [2 sech(a+δz) - 2 sech(a-δz)]
-Escribe un OVF2 binario (float32) en la malla centrada de mumax3, para ext_NormalFromFile.
-Uso: oommf_normal.py --P 16 --E 400 --nxy 100 --nz 600 -o normal_oommf.ovf  (nm, celda 1 nm)
+Writes a binary OVF2 (float32) on the centred mumax3 mesh, for ext_NormalFromFile.
+Usage: oommf_normal.py --P 16 --E 400 --nxy 100 --nz 600 -o normal_oommf.ovf  (nm, 1 nm cells)
 """
 import argparse
 import numpy as np
@@ -21,7 +21,7 @@ sech = lambda x: 1 / np.cosh(x)
 x = (np.arange(g.nxy) - 0.5 * (g.nxy - 1)); z = (np.arange(g.nz) - 0.5 * (g.nz - 1))
 Z, Y, X = np.meshgrid(z, x, x, indexing="ij")
 rho = np.hypot(X, Y); rho[rho == 0] = np.inf
-tan = amp * delta * (-(sech(a - delta * Z)) * 2 + (sech(a + delta * Z)) * 2)   # tal cual SIMU_P1
+tan = amp * delta * (-(sech(a - delta * Z)) * 2 + (sech(a + delta * Z)) * 2)   # exactly as in SIMU_P1
 u = np.stack([X / rho, Y / rho, -tan], axis=-1)
 u /= np.linalg.norm(u, axis=-1, keepdims=True)
 c = 1e-9

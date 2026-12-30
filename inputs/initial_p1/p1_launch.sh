@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Paso 1: relajación de un skyrmion en nanotubos gaussianos CN / UN / BN, dos posiciones iniciales.
-# Genera perfiles y scripts en run/inputs/initial_p1/p1/ y lanza una corrida por caso.
+# Step 1: relaxation of a skyrmion on Gaussian nanotubes CN / UN / BN, two initial positions.
+# Generates profiles and scripts in run/inputs/initial_p1/p1/ and launches one run per case.
 set -euo pipefail
 source "$HOME/micromagnetism/env.sh"
 IN="$MM_ROOT/run/inputs/initial_p1"
 OUT="$IN/p1"; mkdir -p "$OUT"
 R0=50; B=50
-#        nombre  A    NXY
+#        name    A    NXY
 CASES=( "CN -25 104" "UN 0 104" "BN 25 154" )
 for c in "${CASES[@]}"; do
   read -r name A NXY <<< "$c"

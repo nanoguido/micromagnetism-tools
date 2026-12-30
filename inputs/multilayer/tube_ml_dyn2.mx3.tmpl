@@ -1,9 +1,9 @@
 /*
-	Tubo R = @R@ nm (perfil @PROFILE@), cáscara de @THK@ nm de multicapa Pt/Co/Ta (Woo 2016, medio
-	efectivo; ver flat_ml.mx3.tmpl), dipolar completa, EdgeSmooth = 2, celdas de @CELL@ nm.
-	Skyrmion sembrado en z = 0, phi = 0 con el radio del film plano (~12 nm).
-	Protocolo v2 (sin relax): @TDYN@ ps de dinámica con alpha = 0.5, tabla cada 10 ps y m·n cada 100 ps.
-	El estado final se juzga por la tabla (MaxTorque, energía) y la serie de snapshots.
+	Tube R = @R@ nm (profile @PROFILE@), @THK@ nm shell of Pt/Co/Ta multilayer (Woo 2016, effective
+	medium; see flat_ml.mx3.tmpl), full dipolar, EdgeSmooth = 2, @CELL@ nm cells.
+	Skyrmion seeded at z = 0, phi = 0 with the flat-film radius (~12 nm).
+	Protocol v2 (no relax): @TDYN@ ps of dynamics with alpha = 0.5, table every 10 ps and m·n every 100 ps.
+	The final state is judged from the table (MaxTorque, energy) and the snapshot series.
 */
 profile := "@PROFILE@"
 thk := @THK@e-9
