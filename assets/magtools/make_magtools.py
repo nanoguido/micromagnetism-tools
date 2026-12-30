@@ -1,5 +1,5 @@
-"""Logo "mag-tools" (a partir de la variante v09): pulso sinc delgado que nace detrás de un skyrmion de Néel y
-termina en un espín en precesión con aureola grande. Tres paletas: magenta, verde y azul.
+"""Logo "mag-tools" (a partir de la variante v09): pulso sinc delgado que recorre un skyrmion de Néel curvo (un plato)
+de borde a borde y termina en un espín en precesión con aureola grande. Tres paletas: magenta, verde y azul.
 
 Genera mag-tools_<paleta>.png/.svg (logo con texto), mag-tools_<paleta>_icon.png/.svg y hoja_mag-tools.png.
 Uso: python3 make_magtools.py
@@ -32,32 +32,43 @@ def icono(ax, p, x0=0.0, y0=0.0, s=2.0):
     Y = lambda v: y0 + s*v
     ax.add_patch(FancyBboxPatch((X(0.03), Y(0.03)), 0.94*s, 0.94*s, boxstyle=f"round,pad=0,rounding_size={0.2*s}",
                                 fc=p["bg"], ec="none", zorder=1))
-    # pulso sinc (delgado), dibujado DETRÁS del skyrmion: nace de su núcleo
-    by = 0.25
-    x = np.linspace(0.08, 0.92, 600)
-    y = by + 0.38*np.sinc((x - 0.5)*36/np.pi)
-    ax.plot(X(x), Y(y), color=p["onda"], lw=2.0*s, solid_capstyle="round", solid_joinstyle="round", zorder=2)
-    # skyrmion de Néel en perspectiva, por delante del pulso
-    bx, rx, ry = 0.5, 0.20, 0.075
-    n = 300
+    # skyrmion curvo como un plato que abarca el pulso de extremo a extremo
+    xc, yc, rx, ry, prof = 0.5, 0.30, 0.43, 0.115, 0.075
+    u = np.linspace(-1, 1, 300)
+    borde = yc - ry*np.sqrt(1 - u**2)                    # arco frontal del borde
+    fondo = borde - prof*(1 - u**2)                      # panza del plato
+    ax.fill(np.r_[X(xc + rx*u), X(xc + rx*u[::-1])], np.r_[Y(borde), Y(fondo[::-1])],
+            fc=p["sk"][-1], ec="none", zorder=2)
+    ax.plot(X(xc + rx*u), Y(fondo), color=p["onda"], lw=0.8*s, alpha=.35, zorder=2)
+    # cara interior: textura del skyrmion; el núcleo cae en el fondo del plato (abajo en perspectiva)
+    n = 400
     XX, YY = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, n))
-    r = np.hypot(XX, YY)
-    mz = np.cos(2*np.arctan(np.exp((0.40 - r)/0.10)))
+    dentro = XX**2 + YY**2 <= 1
+    ny = -0.42                                           # centro del núcleo en coordenadas de la elipse
+    rr = np.hypot(XX, (YY - ny)/np.where(YY > ny, 1 - ny, 1 + ny))   # distancia normalizada al núcleo
+    mz = np.cos(2*np.arctan(np.exp((0.62 - rr)/0.13)))
     rgba = LinearSegmentedColormap.from_list("sk", p["sk"])((mz + 1)/2)
-    rgba[..., 3] = np.clip((1 - r)/0.12, 0, 1)
-    ax.imshow(rgba, extent=(X(bx - rx), X(bx + rx), Y(by - ry), Y(by + ry)), origin="lower", zorder=3,
+    rgba[..., 3] = dentro
+    ax.imshow(rgba, extent=(X(xc - rx), X(xc + rx), Y(yc - ry), Y(yc + ry)), origin="lower", zorder=3,
               interpolation="bilinear")
-    for k in range(12):  # flechas radiales sobre la pared (Néel)
-        ph = 2*np.pi*k/12
-        ax.add_patch(FancyArrow(X(bx + 0.30*rx*np.cos(ph)), Y(by + 0.30*ry*np.sin(ph)),
-                                s*0.24*rx*np.cos(ph), s*0.24*ry*np.sin(ph), width=0.006*s, head_width=0.02*s,
-                                head_length=0.016*s, length_includes_head=True, fc="white", ec="none", alpha=.9,
-                                zorder=4))
-    # el pico del pulso vuelve a dibujarse por encima del núcleo para que se vea salir del skyrmion
-    sel = np.abs(x - 0.5) < 0.04
-    ax.plot(X(x[sel]), Y(np.maximum(y[sel], by + 0.03)), color=p["onda"], lw=2.0*s, solid_capstyle="round", zorder=5)
+    ax.add_patch(Ellipse((X(xc), Y(yc)), 2*rx*s, 2*ry*s, fc="none", ec=p["onda"], lw=0.9*s, alpha=.5, zorder=3))
+    for k in range(16):                                  # flechas radiales sobre la pared (Néel)
+        ph = 2*np.pi*k/16
+        a0, a1 = 0.50, 0.74
+        ex = lambda a: (np.cos(ph)*a, ny + np.sin(ph)*a*((1 - ny) if np.sin(ph) > 0 else (1 + ny)))
+        (u0, v0), (u1, v1) = ex(a0), ex(a1)
+        ax.add_patch(FancyArrow(X(xc + rx*u0), Y(yc + ry*v0), s*rx*(u1 - u0), s*ry*(v1 - v0), width=0.005*s,
+                                head_width=0.018*s, head_length=0.016*s, length_includes_head=True, fc="white",
+                                ec="none", alpha=.85, zorder=4))
+    # pulso sinc que recorre la superficie curva del plato, de borde a borde
+    x = np.linspace(xc - rx + 0.01, xc + rx - 0.01, 600)
+    w = (x - xc)/rx
+    base = (yc + ry*ny) + (yc - (yc + ry*ny))*w**2       # sube hacia el borde (superficie cóncava)
+    by = yc + ry*ny
+    y = base + 0.40*np.sinc((x - xc)*36/np.pi)
+    ax.plot(X(x), Y(y), color=p["onda"], lw=2.0*s, solid_capstyle="round", solid_joinstyle="round", zorder=5)
     # espín en precesión con aureola grande
-    cx, cy = 0.5, by + 0.38
+    cx, cy = 0.5, by + 0.40
     hy = cy + 0.20
     ax.add_patch(Ellipse((X(cx), Y(hy)), 0.44*s, 0.12*s, fc="none", ec="white", lw=1.4*s, alpha=.75,
                          ls=(0, (3, 2)), zorder=6))
