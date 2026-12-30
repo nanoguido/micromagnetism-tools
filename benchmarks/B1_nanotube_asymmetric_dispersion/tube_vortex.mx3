@@ -1,0 +1,97 @@
+/*
+	Benchmark B1: curvature-induced asymmetric spin-wave dispersion in a permalloy nanotube (vortex state).
+
+	Reference: J. A. Otálora, M. Yan, H. Schultheiss, R. Hertel and A. Kákay, "Curvature-induced asymmetric
+	spin-wave dispersion", Phys. Rev. Lett. 117, 227203 (2016) (HZDR repository Publ-24431):
+	tube with outer radius R = 30 nm, wall thickness d = 10 nm, mu0 Ms = 1 T, A = 13 pJ/m, Ku = 0, alpha = 0.01,
+	vortex (azimuthal) state stabilized by a circular field mu0 H0 = 80 mT (> mu0 Hcrit = 53 mT), Fig. 2a.
+	Their analytic n = 0 dispersion is Eq. (1)-(3); the asymmetry Δf = f(k) - f(-k) is Eq. (5).
+
+	Here: finite-difference tube (staircase, 1.25 nm in-plane cells, 3.125 nm along the axis) 3.2 µm long, the
+	last 0.6 µm at each end with a graded damping (absorbing boundaries). A short sinc pulse (flat spectrum up to
+	fc = 35 GHz) in a 6.25-nm-wide ring at the centre: a radial field excites n = 0 and a uniform x field
+	excites n = ±1. ext_ModeMaps accumulates the Fourier amplitude of m_z in the central 1.6 µm at 1-32 GHz;
+	tube_dispersion.py Fourier-transforms it along z and phi to get f(k, n) (check.py).
+	Memory: the mode maps of the cropped m_z take 156 x 2 x 1.4 M x 4 B = 1.7 GB on the GPU and on disk.
+*/
+
+// ---------------------------------------------------------------- mesh and geometry
+dx := 1.25e-9
+dz := 3.125e-9
+Nxy := 52                  // 65 nm box around the 60-nm-wide tube
+Nz := 1024                 // 3.2 µm
+SetGridSize(Nxy, Nxy, Nz)
+SetCellSize(dx, dx, dz)
+R  := 30e-9
+Ri := 20e-9
+L  := Nz * dz
+SetGeom(Cylinder(2*R, L).Sub(Cylinder(2*Ri, L)))
+
+// ---------------------------------------------------------------- permalloy (PRL parameters)
+Msat  = 1.0 / mu0          // mu0 Ms = 1 T
+Aex   = 13e-12
+alpha = 0.01
+EnableDemag = true
+
+// absorbing ends: alpha grows quadratically from 0.01 to 1 over the last Nabs layers (regions 1..nreg per side)
+Nabs := 192                // 0.6 µm
+nreg := 48
+for i := 0; i < nreg; i++ {
+	a := 0.01 + (1.0-0.01)*pow((i+1.0)/nreg, 2)
+	z1 := Nabs - (i+1)*(Nabs/nreg)
+	z2 := Nabs - i*(Nabs/nreg)
+	DefRegion(1+i, Layers(z1, z2))                 // bottom end
+	DefRegion(101+i, Layers(Nz-z2, Nz-z1))         // top end
+	alpha.SetRegion(1+i, a)
+	alpha.SetRegion(101+i, a)
+}
+
+// ---------------------------------------------------------------- circular field 80 mT (constant magnitude, as h0 in Eq. 2)
+B0 := 0.080
+circ := NewVectorMask(Nxy, Nxy, 1)    // resampled along z by B_ext.Add
+for ix := 0; ix < Nxy; ix++ {
+	for iy := 0; iy < Nxy; iy++ {
+		x := (ix - (Nxy-1)/2.0) * dx
+		y := (iy - (Nxy-1)/2.0) * dx
+		r := sqrt(x*x + y*y)
+		circ.SetVector(ix, iy, 0, vector(-B0*y/r, B0*x/r, 0))   // +phi (counter-clockwise seen from +z)
+	}
+}
+B_ext.Add(circ, 1)
+
+// ---------------------------------------------------------------- vortex state
+m = Vortex(1, 1)           // counter-clockwise in-plane circulation, parallel to the circular field
+relax()
+SaveAs(m, "m_relaxed")
+print("relaxed: <m> =", m.Average(), "  (m_phi should be ~1, see check.py)")
+
+// ---------------------------------------------------------------- excitation: sinc pulse in a central ring
+fc := 35e9
+t0 := 60e-12
+bp := 10e-3
+ringR := NewVectorMask(Nxy, Nxy, Nz)   // radial field: n = 0
+ringX := NewVectorMask(Nxy, Nxy, Nz)   // uniform x field: n = ±1
+for iz := Nz/2 - 1; iz <= Nz/2; iz++ {
+	for ix := 0; ix < Nxy; ix++ {
+		for iy := 0; iy < Nxy; iy++ {
+			x := (ix - (Nxy-1)/2.0) * dx
+			y := (iy - (Nxy-1)/2.0) * dx
+			r := sqrt(x*x + y*y)
+			ringR.SetVector(ix, iy, iz, vector(bp*x/r, bp*y/r, 0))
+			ringX.SetVector(ix, iy, iz, vector(bp, 0, 0))
+		}
+	}
+}
+t = 0
+B_ext.Add(ringR, sinc(2*pi*fc*(t-t0)))
+B_ext.Add(ringX, sinc(2*pi*fc*(t-t0)))
+
+// ---------------------------------------------------------------- mode maps of m_z in the central 1.6 µm
+Nc := 512
+ext_ModeMaps(Crop(m.Comp(2), 0, Nxy, 0, Nxy, Nz/2-Nc/2, Nz/2+Nc/2), 1e9, 32e9, 0.2e9)
+MaxDt = 1e-12
+TableAdd(B_ext)
+TableAutoSave(10e-12)
+run(6e-9)
+ext_SaveModeMaps()
+SaveAs(m, "m_final")

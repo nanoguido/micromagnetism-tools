@@ -1,0 +1,55 @@
+/*
+	Benchmark A4 (aniso): propagating Damon-Eshbach spin waves in a 40-nm YIG film excited by a coplanar
+	waveguide, as in the broadband spin-wave spectroscopy of
+	H. Qin, S. J. Hämäläinen, K. Arjas, J. Witteveen and S. van Dijken, arXiv:1810.04973:
+	PLD YIG d = 40 nm, Ms = 115 kA/m (VSM), Meff = 184 kA/m (FMR, H_ani = -69 kA/m), gamma/2pi = 28 GHz/T,
+	alpha = 3.5e-4, CPW with 2-um signal and ground lines and 1.6-um gaps (120 nm Au), signal lines s = 45 um apart,
+	in-plane bias mu0 H = 15.5 mT along the lines (Damon-Eshbach), Figs. 2(e), 4(a), 5-7.
+
+	Variant "aniso": the measured static parameters, Ms = 115 kA/m plus an easy-plane anisotropy
+	Ku1 = mu0 H_ani Ms / 2 = -4.99 kJ/m3 (anisU = z) so that Meff = Ms - H_ani = 184 kA/m.
+	Model: the film is uniform along the lines (y): one cell in y with periodic images (+-100 um), 25 nm cells
+	along x over 409.6 um, one cell through the thickness (thin film, uniform mode), absorbing ends (graded alpha
+	over 50 um). The CPW field (cpw_qin.ovf, written by mmfmr.antenna: exact field of rectangular conductors,
+	uniform current, peak in-plane field 0.2 mT) is driven by a sinc pulse (flat spectrum up to 5 GHz) at
+	x = -22.5 um. ext_ModeMaps stores the Fourier amplitude of m at 1.5-3.5 GHz every 2.5 MHz over 400 ns;
+	check.py computes k(f), v_g, the antenna-2 pickup "S12" (reciprocity: integral of h_2 . A) and its period
+	delta_f = v_g / s (Qin Eq. 5).
+*/
+SetGridSize(16384, 1, 1)
+SetCellSize(25e-9, 5e-6, 40e-9)
+SetPBC(0, 20, 0)
+
+Msat  = 115e3
+Aex   = 3.5e-12
+Ku1   = -4986
+anisU = vector(0, 0, 1)
+GammaLL = 2 * pi * 28e9
+alpha = 3.5e-4
+EnableDemag = true
+
+// absorbing ends: 50 um each side, alpha quadratic up to 0.5 (regions 1-50 left, 101-150 right)
+Lx := 16384 * 25e-9
+for i := 0; i < 50; i++ {
+	a := 3.5e-4 + 0.5*pow((i+1.0)/50, 2)
+	x2 := -Lx/2 + 50e-6 - i*1e-6
+	DefRegion(1+i, XRange(x2-1e-6, x2))
+	DefRegion(101+i, XRange(-x2, -x2+1e-6))
+	alpha.SetRegion(1+i, a)
+	alpha.SetRegion(101+i, a)
+}
+
+B_ext = vector(0, 15.5e-3, 0)
+m = Uniform(0, 1, 0)
+relax()
+print("relaxed <m> =", m.Average())
+
+t = 0
+fc := 5e9
+t0 := 0.5e-9
+B_ext.Add(LoadFile("cpw_qin.ovf"), sinc(2*pi*fc*(t-t0)))
+ext_ModeMaps(m, 1.5e9, 3.5e9, 2.5e6)
+MaxDt = 2e-12
+TableAutoSave(20e-12)
+run(400e-9)
+ext_SaveModeMaps()

@@ -106,6 +106,15 @@ around a guess curve), `ridge_k` (k for each f, one sign), `compare_curves`, `pl
 for curved geometries, unroll the maps first (e.g. `modes.unroll_tube`) and pass the unrolled lines as (nf, n) arrays
 with `d=` the arc-length step. Benchmarks A1–A3 (`benchmarks/`) use it.
 
+## Antennas and tube dispersion
+
+`mmfmr.antenna` computes the exact 2D Oersted field of a microstrip or a coplanar waveguide (uniform or edge-crowded
+current), samples it on the mumax3 mesh and writes an OVF for `B_ext.Add(LoadFile("antenna.ovf"), sin(...))`, and gives
+its excitation spectrum in k (`python -m mmfmr.antenna --help`). `mmfmr.tube_dispersion` averages mode maps over the
+shell of a tube and returns ω(k, n) by FFT along z and φ, with ridge extraction and the asymmetry Δf(k) = f(k) − f(−k)
+(`python -m mmfmr.tube_dispersion --help`); k > 0 means propagation towards +z, as in `mmfmr.dispersion`. Benchmarks A4
+and B1 use them.
+
 ## Current-driven skyrmions (Thiele)
 
 `mmfmr.current` computes the Thiele tensors (gyrovector G and dissipation tensor 𝒟) from a relaxed magnetization,

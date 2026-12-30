@@ -1,0 +1,51 @@
+/*
+	Benchmark A4 (decay length): CW excitation of Damon-Eshbach spin waves at 6 GHz in a 38-nm YIG film, as in
+	A. Talalaevskij et al., "Magnetic properties of spin waves in thin yttrium iron garnet films",
+	Phys. Rev. B 95, 064409 (2017): measured attenuation length L_att = 2.7 +- 0.2 um (38 nm) and 3.6 +- 0.2 um
+	(49 nm); their Eq. (7) gives 3.0 and 3.7 um (Table II).
+	Parameters (Table I, 38 nm): mu0 Ms = 150 mT, mu0 Meff = 227 mT (easy-plane Ku1 = -mu0 (Meff - Ms) Ms / 2),
+	gamma/2pi = 29.0 GHz/T; alpha = 2.8e-3 (value used in their mumax3 simulations: the Ti/Au cap raises the film
+	damping ~10x by spin pumping); Aex = 3.5 pJ/m (as in their simulations).
+	CPW: signal 2 um, gap 1.5 um, 150 nm thick, 31 nm above the film (Ti 3 nm / Au 8 nm / Al2O3 20 nm); ground width
+	not given in the paper, assumed 2 um. The bias is not given for the fitted line scans either; we take
+	mu0 H = 121.33 mT, at which 6 GHz corresponds to the main wave vector of the CPW, k1 = 0.83 rad/um
+	(analytic.py, bias_for). Film uniform along y (periodic images), 20 nm cells along x, absorbing ends.
+	After 40 ns of CW driving (steady state: 1/Gamma = 8 ns), ext_ModeMaps records the 6 GHz amplitude for 20 ns.
+*/
+SetGridSize(4096, 1, 1)
+SetCellSize(20e-9, 5e-6, 38e-9)
+SetPBC(0, 20, 0)
+
+Msat  = 0.150 / mu0
+Aex   = 3.5e-12
+Ku1   = -(0.227 - 0.150) / mu0 * 0.150 / 2
+anisU = vector(0, 0, 1)
+GammaLL = 2 * pi * 29.0e9
+alpha = 2.8e-3
+EnableDemag = true
+
+// absorbing ends: 12 um each side, alpha quadratic up to 0.5
+Lx := 4096 * 20e-9
+for i := 0; i < 40; i++ {
+	a := 2.8e-3 + 0.5*pow((i+1.0)/40, 2)
+	x2 := -Lx/2 + 12e-6 - i*0.3e-6
+	DefRegion(1+i, XRange(x2-0.3e-6, x2))
+	DefRegion(101+i, XRange(-x2, -x2+0.3e-6))
+	alpha.SetRegion(1+i, a)
+	alpha.SetRegion(101+i, a)
+}
+
+B_ext = vector(0, 121.33e-3, 0)
+m = Uniform(0, 1, 0)
+relax()
+print("relaxed <m> =", m.Average())
+
+t = 0
+f := 6e9
+B_ext.Add(LoadFile("cpw_tala.ovf"), sin(2*pi*f*t))
+MaxDt = 5e-12
+TableAutoSave(50e-12)
+run(40e-9)
+ext_ModeMaps(m, f, f, 1e9)
+run(20e-9)                 // 120 periods
+ext_SaveModeMaps()
