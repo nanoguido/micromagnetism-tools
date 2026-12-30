@@ -35,7 +35,7 @@ fc := 40e9
 t0 := 75e-12
 b  := 2e-3
 B_ext = vector(b*sinc(2*pi*fc*(t-t0)), 0, b*sinc(2*pi*fc*(t-t0)))
-FixDt = 5e-14   // fixed step: the table is sampled exactly every 5 ps (= 100 steps); the adaptive solver averaged 0.051 ps here
+MaxDt = 5e-13
 ext_ModeMaps(m, 0.2e9, 24e9, 0.2e9)
 TableAutoSave(5e-12)
 run(8e-9)
