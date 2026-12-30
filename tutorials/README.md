@@ -7,22 +7,20 @@ Short, self-contained tutorials for the mumax3 fork and the mag-tools analysis p
 * a `check.py` that analyses the output and compares it with the reference;
 * the expected figures.
 
-| # | tutorial | what you learn | needs a GPU |
-|---|---|---|---|
-| [00](00_install) | Install | one command (`bash install.sh`) clones, builds and tests the fork | yes, ~1 min |
-| [01](01_fmr_standard_problem) | FMR standard problem (Baker *et al.* 2017) | a spectrum and the spatial profile of every mode from one run, with no snapshots | yes, ~6 min |
-| [02](02_curved_to_flat) | From a curved shell to a flat film | the full derivation (LaTeX + PDF) of the curvature-induced DMI and anisotropy for any surface, checked with sympy | no |
-| [03](03_curvilinear_anisotropy_dmi) | Anisotropy and DMI along the surface normal | `hello_normal.mx3` (seconds), how to give mumax3 a normal, skyrmions on cylinders vs the flat model, the staircase test | yes, seconds to ~40 min |
+The tutorials build on each other: each one adds one ingredient to the previous ones, from the uniform modes of a
+square film to the modes of a skyrmion on a deformed nanotube.
 
-In preparation:
-
-| # | tutorial |
-|---|---|
-| 04 | Skyrmion modes in a flat film: sinc pulse, breathing and gyration modes |
-| 05 | Reading mode maps: amplitude, phase and azimuthal decomposition around a skyrmion |
-| 06 | Skyrmion modes on a nanotube: local frame, unrolled maps |
-| 07 | Comparing spectra: Néel vs Bloch, cylinder vs bulge vs neck |
-| 08 | Exporting mode maps to ParaView |
+| # | tutorial | what it adds | figures | needs a GPU |
+|---|---|---|---|---|
+| [00](00_install) | Install | one command (`bash install.sh`) clones, builds and tests the fork | — | yes, ~1 min |
+| [01](01_fmr_standard_problem) | FMR standard problem (Baker *et al.* 2017) | a spectrum and the spatial profile of every mode from one run, with no snapshots | spectrum, mode profiles | yes, ~6 min |
+| [02](02_flat_skyrmion_modes) | Skyrmion modes in a flat film | a skyrmion, a sinc pulse and the dynamic susceptibility χ″(f); which peak is the skyrmion and which the background | skyrmion profile, χ″ spectra | yes, ~40 min |
+| 03 | Mode maps around a skyrmion | amplitude and phase of each mode, decomposition into azimuthal numbers n (breathing n = 0, gyration n = ±1) | mode maps, n-spectrum | *in preparation* |
+| [04](04_curved_to_flat) | From a curved shell to a flat film | the theory: curvature-induced DMI and anisotropy for any surface (LaTeX + PDF), checked with sympy | curvatures of a bulge and a neck | no |
+| [05](05_curvilinear_anisotropy_dmi) | Anisotropy and DMI along the surface normal | curvature in mumax3: `hello_normal.mx3` (seconds), the three ways to give a normal, skyrmions on cylinders vs the flat model of 04, the staircase test | unrolled skyrmions, size vs curvature | yes, seconds to ~40 min |
+| 06 | Skyrmion modes on a nanotube | 02 + 03 on a curved film: local frame, unrolled mode maps | *in preparation* | |
+| 07 | Comparing spectra | cylinder, bulge and neck; Néel and Bloch: which modes shift and with which parity | *in preparation* | |
+| 08 | Exporting mode maps to ParaView | 3D views of the modes on the tube | *in preparation* | |
 
 All commands are given from the repository root; the analysis needs `PYTHONPATH=tools` (the `check.py` scripts add it
 themselves).

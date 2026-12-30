@@ -28,8 +28,8 @@ This difference in order is why Néel and Bloch skyrmions respond so differently
 ## Run
 
 ```bash
-python tutorials/02_curved_to_flat/check.py                          # 19 symbolic checks, about 10 s
-cd tutorials/02_curved_to_flat && latexmk -pdf derivation.tex        # rebuild the PDF
+python tutorials/04_curved_to_flat/check.py                          # 19 symbolic checks, about 10 s
+cd tutorials/04_curved_to_flat && latexmk -pdf derivation.tex        # rebuild the PDF
 ```
 
 `check.py` needs `sympy` and `matplotlib`. It verifies every boxed formula of the note, prints `PASS`/`FAIL` for each,

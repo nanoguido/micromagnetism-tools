@@ -88,7 +88,7 @@ The peak frequencies come from Lorentzian fits; the paper quotes the FFT bin (Δ
 * Halve the ringdown (`run(10e-9)`). The lines broaden, because Δf = 0.1 GHz.
 * Change `ext_ModeMaps(m, 0.5e9, 20e9, 0.05e9)` to `ext_ModeMaps(m, 8e9, 12e9, 0.01e9)` for a fine grid around
   the two modes.
-* Replace the field step by a sinc pulse. Tutorial 04 does this for a skyrmion.
+* Replace the field step by a sinc pulse. Tutorial 02 does this for a skyrmion.
 
 ## Expected figures
 

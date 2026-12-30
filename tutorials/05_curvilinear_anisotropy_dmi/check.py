@@ -1,9 +1,9 @@
-"""Tutorial 03: skyrmions on curved films with the anisotropy and DMI along the surface normal.
+"""Tutorial 05: skyrmions on curved films with the anisotropy and DMI along the surface normal.
 
 Reads the mn_relaxed.ovf (m·n) of the runs and
   * measures the skyrmion size as the radius of a disk with the same area as the core (m·n < 0);
   * compares the sizes on cylinders of radius 100, 70 and 50 nm with the prediction of the equivalent
-    flat model of tutorial 02: D_eff = D + 2AH, K_c = K - 2DH - A(H² + Δ²), with H and Δ at the
+    flat model of tutorial 04: D_eff = D + 2AH, K_c = K - 2DH - A(H² + Δ²), with H and Δ at the
     skyrmion centre (mid-surface of the film);
   * checks that a flat film tilted with respect to the mesh gives the same skyrmion (staircase test).
 Writes skyrmions.png (unrolled m·n maps), size_vs_curvature.png and sizes.csv.
@@ -178,7 +178,7 @@ def main():
                                  gridspec_kw={"width_ratios": [1.6, 1]})
         Hs = np.linspace(0, 1.1e7, 23)
         rmodel = np.array([model_radius(H, -H) for H in Hs])    # cylinders: Δ = -H
-        axes[0].plot(Hs * 1e-6, rmodel / r_flat_model, color="0.6", label=r"flat model (tutorial 02), cylinder $\Delta=-H$")
+        axes[0].plot(Hs * 1e-6, rmodel / r_flat_model, color="0.6", label=r"flat model (tutorial 04), cylinder $\Delta=-H$")
         for name, H, Dl, rs, rm in rows:
             col = TUBES.get(name, (None, "k"))[1]
             if r_flat_sim:

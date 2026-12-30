@@ -1,0 +1,4 @@
+run,response,f0_GHz,fwhm_GHz,Q
+skyrmion,chi_zz,3.1985,0.2648,12.1
+skyrmion,chi_xx,14.0502,0.5670,24.8
+uniform,chi_xx,14.0687,0.5626,25.0

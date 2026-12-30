@@ -1,4 +1,4 @@
-"""Tutorial 02: symbolic checks of derivation.tex (curved shell -> equivalent flat film).
+"""Tutorial 04: symbolic checks of derivation.tex (curved shell -> equivalent flat film).
 
 Every boxed formula of derivation.tex is verified with sympy:
   1. frame equations, curvatures and Gaussian curvature of a surface of revolution R(z)

@@ -1,5 +1,5 @@
 /*
-	Tutorial 03, first contact: anisotropy normal to a curved surface, with no extra files.
+	Tutorial 05, first contact: anisotropy normal to a curved surface, with no extra files.
 
 	A tube whose easy axis is the local normal (radial here). Two checks, both exact:
 	  * m along the normal everywhere          -> E_anis = -Ku1 V (every cell on its easy axis)

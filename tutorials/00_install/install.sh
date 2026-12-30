@@ -65,4 +65,4 @@ fi
 say "done"
 echo "    binary: $DIR/bin/mumax3"
 echo "    add to your shell:  export PATH=\"$DIR/bin:\$PATH\" LD_LIBRARY_PATH=\"$CUDA_HOME/lib64:\$LD_LIBRARY_PATH\""
-echo "    first run:          mumax3 hello_normal.mx3   (tutorials/03_curvilinear_anisotropy_dmi)"
+echo "    first run:          mumax3 hello_normal.mx3   (tutorials/05_curvilinear_anisotropy_dmi)"

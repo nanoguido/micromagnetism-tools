@@ -1,7 +1,7 @@
 # 03 · Anisotropy and DMI along the surface normal
 
 **Goal:** run mumax3 on curved films whose anisotropy axis and interfacial DMI follow the local surface normal, and
-check the result against the flat model of tutorial 02.
+check the result against the flat model of tutorial 04.
 
 **Physics.** In a curved film with perpendicular anisotropy, the easy axis is the local normal n(r), not a fixed axis.
 For an interfacial DMI, the interface normal is n(r) as well. Plain mumax3 defines the anisotropy axis per region (at
@@ -14,7 +14,7 @@ ext_AnisUAlongNormal = true      // E = -Ku1 (m·n)² - Ku2 (m·n)⁴
 ext_DindAlongNormal  = true      // E = Dind [ m_n ∇·m - (m·∇) m_n ],  m_n = m·n
 ```
 
-Tutorial 02 predicts that a Néel skyrmion on a surface of mean curvature H behaves like a flat skyrmion with
+Tutorial 04 predicts that a Néel skyrmion on a surface of mean curvature H behaves like a flat skyrmion with
 D_eff = D + 2AH and K_c = K − 2DH − A(H² + Δ²). Here we test that prediction on cylinders of three radii.
 
 **Publications:** V. P. Kravchuk *et al.*, Phys. Rev. B **94**, 144402 (2016), for the curvilinear DMI. The material
@@ -98,7 +98,7 @@ skyrmion size should therefore not depend on θ. Run `tilt.mx3` with `th := 0`, 
 
 The skyrmion grows by 30–70 % with curvature, and the flat model follows it within 2–8 %. The staircase alone spreads
 the radius by 4 %, so the R = 100 nm point is within it. The difference that remains grows with H, and it has a
-clear origin: a cylinder is curved along φ only (Δ = −H), which gives the two anisotropic terms of tutorial 02,
+clear origin: a cylinder is curved along φ only (Δ = −H), which gives the two anisotropic terms of tutorial 04,
 2AΔ in the DMI and 2AHΔ(m₂² − m₁²) in the anisotropy. They make the skyrmion slightly elliptic (axial/azimuthal width
 1.16 at R = 50 nm, visible in `skyrmions.png`), and the radial model, which assumes a round skyrmion, leaves them out.
 The relaxations take 4–15 minutes each on an RTX 2080 Ti (22 M cells for R = 100 nm).
@@ -126,7 +126,7 @@ The relaxations take 4–15 minutes each on an RTX 2080 Ti (22 M cells for R = 1
   the result depends on where the skyrmion sits.
 * Use a Gaussian profile (`tools/profile.py gaussian --R0 32 --A 6 --B 30 ...`) without `SetPBC`, and see where the
   skyrmion goes on a bulge and on a neck.
-* Use `Dbulk` instead of `Dind` (a Bloch skyrmion): tutorial 02 predicts a second-order effect, much weaker than for
+* Use `Dbulk` instead of `Dind` (a Bloch skyrmion): tutorial 04 predicts a second-order effect, much weaker than for
   Néel.
 * Build a spherical cap with `SetGeom(Ellipsoid(...).Sub(Ellipsoid(...)))` and `ext_NormalFromGeom`.
 

@@ -1,5 +1,5 @@
 /*
-	Tutorial 03: reference skyrmion in a flat film of the same material and cell size.
+	Tutorial 05: reference skyrmion in a flat film of the same material and cell size.
 	Here the normal is z everywhere, so the standard Ku1/anisU and Dind are enough.
 */
 c := 0.5e-9

@@ -1,5 +1,5 @@
 /*
-	Tutorial 03: staircase test. A flat film tilted by th with respect to the mesh, with
+	Tutorial 05: staircase test. A flat film tilted by th with respect to the mesh, with
 	the normal computed from the geometry (ext_NormalFromGeom). On a perfect mesh the
 	skyrmion would not depend on th; the difference measures the staircase error.
 */

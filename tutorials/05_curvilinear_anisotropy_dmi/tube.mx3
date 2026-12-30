@@ -1,5 +1,5 @@
 /*
-	Tutorial 03: a Néel skyrmion on a cylinder, with the anisotropy axis and the interfacial
+	Tutorial 05: a Néel skyrmion on a cylinder, with the anisotropy axis and the interfacial
 	DMI following the local surface normal.
 
 	Material: Pt/Co/AlOx (Costilla et al., arXiv:2612.27145), 4 nm film. The dipolar interaction
