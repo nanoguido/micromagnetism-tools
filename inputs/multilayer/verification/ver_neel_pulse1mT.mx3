@@ -1,0 +1,39 @@
+/*
+	Verification 2 (linear regime): Néel skyrmion in the Pt/Co/Ta multilayer (Woo 2016, effective medium; see flat_ml.mx3.tmpl),
+	flat 10 nm film with dipolar, zero field. Same as flat_modes_ml.mx3.tmpl with a 1 mT pulse instead of 2 mT:
+	the frequencies must not change.
+*/
+f   := 0.9 / 7.9
+Ms0 := 6e5
+mu0Hk := 0.5
+Ku0 := Ms0 * (mu0Hk + mu0*f*Ms0) / 2
+A0  := (5.3e-3/4) * (5.3e-3/4) / (mu0Hk*Ms0/2)
+D0  := 1.3e-3
+Msat  = f * Ms0
+Aex   = f * A0
+Ku1   = f * Ku0
+Dind  = f * D0
+anisU = vector(0, 0, 1)
+alpha = 0.02
+
+cxy := 2e-9
+cz  := 1e-9
+SetGridSize(256, 256, trunc(10e-9/cz + 0.5))
+SetCellSize(cxy, cxy, cz)
+SetPBC(2, 2, 0)
+EnableDemag = true
+
+m = Uniform(0, 0, 1)
+m.SetInShape(Circle(24e-9), Uniform(0, 0, -1))
+relax()
+SaveAs(m, "m_relaxed")
+print("relaxed: E_total:", E_total.Get(), "<mz>:", m.Average()[2])
+
+t = 0
+fc := 40e9
+t0 := 75e-12
+b  := 1e-3   // verification: half the pulse
+B_ext = vector(b*sinc(2*pi*fc*(t-t0)), 0, b*sinc(2*pi*fc*(t-t0)))
+MaxDt = 5e-13
+TableAutoSave(5e-12)
+run(8e-9)

@@ -45,6 +45,21 @@ PYTHONPATH=tools python3 -m mmfmr modes <run>/input.out               # mode map
 python3 tools/skyrmion_info.py <run>/input.out/mn_relaxed.ovf        # skyrmion position, size, ellipticity
 ```
 
+Dynamic susceptibility from a ringdown whose table has no `B_ext` column (the pulse is rebuilt from its parameters):
+
+```bash
+PYTHONPATH=tools python3 -m mmfmr spectrum <run> --m mz \
+    --pulse sinc:fc=40e9,t0=75e-12,b=2e-3 --dt 5 --subtract linear
+```
+
+* `--pulse` takes `sinc:fc=...,t0=...,b=...` (mumax3's `sinc`, i.e. sin x / x with x = 2π fc (t − t0)) or
+  `gauss:sigma=...,t0=...,b=...`. It is evaluated on the final time grid, not interpolated.
+* `--dt 5` resamples the table onto exactly 5 ps (the `TableAutoSave` interval). mumax3 writes each row at the first
+  solver step after the nominal time, so the raw steps jitter by about ±1 %.
+* `--subtract linear` removes the small step between the initial and the final state of m, which otherwise shows up as
+  a comb of spurious low-frequency peaks.
+* With `--b <column>` the field is read from the table instead; with neither option the PSD is computed.
+
 ## Cluster layout (`~/micromagnetism`)
 
 Everything needed to build and run lives in one folder, and every result can be traced back to the exact binary and

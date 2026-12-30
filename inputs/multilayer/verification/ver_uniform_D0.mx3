@@ -1,0 +1,38 @@
+/*
+	Verification 1a: uniform film WITHOUT skyrmion and WITHOUT DMI, Pt/Co/Ta multilayer (Woo 2016, effective medium; see flat_ml.mx3.tmpl),
+	flat 10 nm film with dipolar, zero field, 64 x 64 x 10 cells with PBC. Ringdown after a sinc pulse
+	(Bx and Bz, fc = 40 GHz, 2 mT), alpha = 0.02. Expected: Kittel mode at γ/2π·μ0Hk,eff = 14.0 GHz.
+*/
+f   := 0.9 / 7.9
+Ms0 := 6e5
+mu0Hk := 0.5
+Ku0 := Ms0 * (mu0Hk + mu0*f*Ms0) / 2
+A0  := (5.3e-3/4) * (5.3e-3/4) / (mu0Hk*Ms0/2)
+D0  := 1.3e-3
+Msat  = f * Ms0
+Aex   = f * A0
+Ku1   = f * Ku0
+Dind  = 0   // verification: no DMI
+anisU = vector(0, 0, 1)
+alpha = 0.02
+
+cxy := 2e-9
+cz  := 1e-9
+SetGridSize(64, 64, trunc(10e-9/cz + 0.5))
+SetCellSize(cxy, cxy, cz)
+SetPBC(2, 2, 0)
+EnableDemag = true
+
+m = Uniform(0, 0, 1)
+relax()
+SaveAs(m, "m_relaxed")
+print("relaxed: E_total:", E_total.Get(), "<mz>:", m.Average()[2])
+
+t = 0
+fc := 40e9
+t0 := 75e-12
+b  := 2e-3
+B_ext = vector(b*sinc(2*pi*fc*(t-t0)), 0, b*sinc(2*pi*fc*(t-t0)))
+MaxDt = 5e-13
+TableAutoSave(5e-12)
+run(8e-9)
