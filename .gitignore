@@ -2,7 +2,7 @@
 __pycache__/
 *.pyc
 .pytest_cache/
-# salidas de mumax3 y corridas (viven en el cluster, con su PROVENANCE)
+# mumax3 outputs and runs (they live on the cluster, with their PROVENANCE)
 *.out/
 run/
 *.ovf

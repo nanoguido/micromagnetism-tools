@@ -1,4 +1,4 @@
-"""Hace importable el paquete al ejecutar los tests como scripts sueltos."""
+"""Makes the package importable when the tests are run as standalone scripts."""
 import os
 import sys
 

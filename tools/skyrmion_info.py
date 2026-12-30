@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Localiza un skyrmion en un nanotubo a partir de mn = m·n (OVF2 de mumax3).
+"""Locates a skyrmion on a nanotube from mn = m·n (mumax3 OVF2).
 
-Uso: skyrmion_info.py <run_dir>/input.out/mn_relaxed.ovf [más archivos...]
+Usage: skyrmion_info.py <run_dir>/input.out/mn_relaxed.ovf [more files...]
 
-Núcleo = celdas con m·n < 0. Reporta número de celdas del núcleo, centro (z, φ),
-extensión axial y azimutal (desviación estándar, en nm y nm de arco) y min(m·n).
+Core = cells with m·n < 0. Reports the number of core cells, the centre (z, φ),
+the axial and azimuthal extent (standard deviation, in nm and nm of arc) and min(m·n).
 """
 import sys
 
@@ -42,15 +42,15 @@ def read_ovf(fname):
 def info(fname):
     mn, n, c = read_ovf(fname)
     mn = mn[..., 0]
-    # coordenadas centradas como en mumax3
+    # centred coordinates, as in mumax3
     x = (np.arange(n[0]) - 0.5 * (n[0] - 1)) * c[0]
     y = (np.arange(n[1]) - 0.5 * (n[1] - 1)) * c[1]
     z = (np.arange(n[2]) - 0.5 * (n[2] - 1)) * c[2]
     Z, Y, X = np.meshgrid(z, y, x, indexing="ij")
-    core = mn < -0.0  # celdas fuera de la geometría tienen m = 0 -> mn = 0
+    core = mn < -0.0  # cells outside the geometry have m = 0 -> mn = 0
     N = int(core.sum())
     if N == 0:
-        return f"{fname}: sin skyrmion (ninguna celda con m·n < 0)"
+        return f"{fname}: no skyrmion (no cell with m·n < 0)"
     phi = np.arctan2(Y[core], X[core])
     w = -mn[core]
     phi0 = np.angle(np.sum(w * np.exp(1j * phi)))
@@ -59,9 +59,9 @@ def info(fname):
     zc = np.sum(w * Z[core]) / w.sum()
     sz = np.sqrt(np.sum(w * (Z[core] - zc) ** 2) / w.sum())
     sarc = np.sqrt(np.sum(w * (rho * dphi) ** 2) / w.sum())
-    return (f"{fname}:\n  celdas núcleo {N},  min(m·n) {mn.min():+.3f}\n"
-            f"  centro z = {zc * 1e9:+.2f} nm, φ = {np.degrees(phi0):+.1f}°, ρ medio = {rho.mean() * 1e9:.1f} nm\n"
-            f"  ancho axial σz = {sz * 1e9:.2f} nm, ancho azimutal σarc = {sarc * 1e9:.2f} nm, razón {sz / sarc:.3f}")
+    return (f"{fname}:\n  core cells {N},  min(m·n) {mn.min():+.3f}\n"
+            f"  centre z = {zc * 1e9:+.2f} nm, φ = {np.degrees(phi0):+.1f}°, mean ρ = {rho.mean() * 1e9:.1f} nm\n"
+            f"  axial width σz = {sz * 1e9:.2f} nm, azimuthal width σarc = {sarc * 1e9:.2f} nm, ratio {sz / sarc:.3f}")
 
 
 if __name__ == "__main__":

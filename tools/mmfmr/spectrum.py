@@ -1,10 +1,10 @@
-"""Espectros FMR a partir de series temporales (table.txt) y DFT de snapshots.
+"""FMR spectra from time series (table.txt) and DFT of snapshots.
 
-Convención de Fourier: las FFT usan la de numpy, X(f) = Σ x(t) e^{-i 2π f t}.
-Con ella un sistema pasivo (p. ej. x'' + 2Γx' + ω0² x = F) tiene Im χ < 0 en la
-resonancia. ``susceptibility(..., convention="physics")`` (por defecto) devuelve
-el conjugado, de modo que la absorción Im χ'' > 0 como en la literatura FMR.
-El FWHM de Im χ (y de |χ|²) es Δf = Γ/π.
+Fourier convention: the FFTs use numpy's, X(f) = Σ x(t) e^{-i 2π f t}.
+With it a passive system (e.g. x'' + 2Γx' + ω0² x = F) has Im χ < 0 at
+resonance. ``susceptibility(..., convention="physics")`` (the default) returns
+the complex conjugate, so that absorption Im χ'' > 0 as in the FMR literature.
+The FWHM of Im χ (and of |χ|²) is Δf = Γ/π.
 """
 from __future__ import annotations
 
@@ -22,11 +22,11 @@ __all__ = [
 
 # --------------------------------------------------------------------------- muestreo
 def uniform_time(t, *signals, rel_tol=1e-3):
-    """Asegura muestreo uniforme.
+    """Ensures uniform sampling.
 
-    Elimina tiempos repetidos/no crecientes. Si max|Δt - mediana| > rel_tol·mediana,
-    interpola linealmente sobre una malla uniforme con dt = mediana(Δt).
-    Devuelve (t_uniforme, dt, [señales...], resampled: bool).
+    Removes repeated / non-increasing times. If max|Δt - median| > rel_tol·median,
+    interpolates linearly onto a uniform grid with dt = median(Δt).
+    Returns (t_uniform, dt, [signals...], resampled: bool).
     """
     t = np.asarray(t, float)
     tmax = np.maximum.accumulate(t)
@@ -40,14 +40,14 @@ def uniform_time(t, *signals, rel_tol=1e-3):
     n = int(np.floor((t[-1] - t[0]) / dt)) + 1
     tu = t[0] + dt * np.arange(n)
     sig = [np.interp(tu, t, s) for s in sig]
-    warnings.warn(f"muestreo no uniforme (Δt de {d.min():.3e} a {d.max():.3e} s): "
-                  f"interpolado a dt = {dt:.3e} s")
+    warnings.warn(f"non-uniform sampling (Δt from {d.min():.3e} to {d.max():.3e} s): "
+                  f"interpolated to dt = {dt:.3e} s")
     return tu, dt, sig, True
 
 
 def make_window(n, kind="none"):
-    """Ventanas: 'none', 'hann' (simétrica) o 'half-hann' (1 en t=0 → 0 al final;
-    útil para pulsos en t≈0, ya que no atenúa la excitación)."""
+    """Windows: 'none', 'hann' (symmetric) or 'half-hann' (1 at t=0 → 0 at the end;
+    useful for pulses at t≈0, since it does not damp the excitation)."""
     kind = (kind or "none").lower()
     if kind in ("none", "rect", "boxcar"):
         return np.ones(n)
@@ -55,7 +55,7 @@ def make_window(n, kind="none"):
         return np.hanning(n)
     if kind in ("half-hann", "halfhann", "exp-hann"):
         return np.hanning(2 * n)[n:]
-    raise ValueError(f"ventana desconocida: {kind}")
+    raise ValueError(f"unknown window: {kind}")
 
 
 def _nfft(n, pad):
@@ -78,16 +78,16 @@ def _baseline(x, subtract):
 
 @dataclass
 class Spectrum:
-    f: np.ndarray            # Hz, frecuencias >= 0
-    value: np.ndarray        # complejo (χ) o real (PSD); NaN donde está enmascarado
-    kind: str                # 'chi' o 'psd'
+    f: np.ndarray            # Hz, frequencies >= 0
+    value: np.ndarray        # complex (χ) or real (PSD); NaN where masked
+    kind: str                # 'chi' or 'psd'
     dt: float
     n_samples: int
     window: str
     resampled: bool
 
     def quantity(self, which="imag"):
-        """Cantidad real para graficar/buscar picos: imag, real, abs, abs2 (χ) o psd."""
+        """Real quantity to plot / search peaks in: imag, real, abs, abs2 (χ) or psd."""
         v = self.value
         if self.kind == "psd":
             return np.real(v)
@@ -97,18 +97,18 @@ class Spectrum:
 
 def susceptibility(t, m, b, window="none", pad=1, rel_tol=1e-3, subtract="first",
                    t_min=None, t_max=None, subtract_b=None, convention="physics"):
-    """χ(f) = FFT(δm)/FFT(B) con el eje temporal real.
+    """χ(f) = FFT(δm)/FFT(B) using the real time axis.
 
-    Parámetros
+    Parameters
     ----------
-    t, m, b : arreglos 1D (tiempo en s, respuesta, campo de excitación).
-    window : 'none' | 'hann' | 'half-hann' (se aplica igual a δm y B).
-    pad : factor de zero padding (nfft = potencia de 2 ≥ pad·N).
-    rel_tol : se enmascara (NaN) donde |B̃| < rel_tol·max|B̃|.
-    subtract : línea base de m ('first', 'mean', 'linear', None).
-    subtract_b : idem para B (por defecto None: B ya es solo el pulso).
-    t_min, t_max : recorte temporal opcional.
-    convention : 'physics' (Im χ > 0 en absorción, = conj de la razón numpy) o 'numpy'.
+    t, m, b : 1D arrays (time in s, response, excitation field).
+    window : 'none' | 'hann' | 'half-hann' (applied equally to δm and B).
+    pad : zero-padding factor (nfft = power of 2 ≥ pad·N).
+    rel_tol : masked (NaN) where |B̃| < rel_tol·max|B̃|.
+    subtract : baseline of m ('first', 'mean', 'linear', None).
+    subtract_b : likewise for B (default None: B is already just the pulse).
+    t_min, t_max : optional time cropping.
+    convention : 'physics' (Im χ > 0 for absorption, = conj of the numpy ratio) or 'numpy'.
     """
     t = np.asarray(t, float)
     sel = np.ones(len(t), bool)
@@ -131,12 +131,12 @@ def susceptibility(t, m, b, window="none", pad=1, rel_tol=1e-3, subtract="first"
     if convention == "physics":
         chi = np.conj(chi)
     elif convention != "numpy":
-        raise ValueError("convention debe ser 'physics' o 'numpy'")
+        raise ValueError("convention must be 'physics' or 'numpy'")
     return Spectrum(f, chi, "chi", dt, len(t), window, res)
 
 
 def psd(t, m, window="hann", pad=1, subtract="mean", t_min=None, t_max=None):
-    """Densidad espectral de potencia unilateral de δm (unidades de m²/Hz)."""
+    """One-sided power spectral density of δm (units of m²/Hz)."""
     t = np.asarray(t, float)
     sel = np.ones(len(t), bool)
     if t_min is not None:
@@ -153,18 +153,18 @@ def psd(t, m, window="hann", pad=1, subtract="mean", t_min=None, t_max=None):
     return Spectrum(np.fft.rfftfreq(nf, dt), p, "psd", dt, len(t), window, res)
 
 
-# --------------------------------------------------------------------------- picos
+# --------------------------------------------------------------------------- peaks
 @dataclass
 class Peak:
-    f0: float               # Hz (máximo local, o centro del ajuste si fit_ok)
+    f0: float               # Hz (local maximum, or fit centre if fit_ok)
     height: float
     prominence: float
-    fwhm: float             # Hz (del ajuste Lorentziano si fit_ok, si no de peak_widths)
+    fwhm: float             # Hz (from the Lorentzian fit if fit_ok, otherwise from peak_widths)
     amplitude: float = np.nan
     offset: float = np.nan
     q_factor: float = np.nan
     fit_ok: bool = False
-    f_raw: float = np.nan   # frecuencia del máximo discreto
+    f_raw: float = np.nan   # frequency of the discrete maximum
 
     def to_dict(self):
         return {k: (float(v) if isinstance(v, (float, np.floating)) else v) for k, v in asdict(self).items()}
@@ -176,7 +176,7 @@ def lorentzian(f, f0, fwhm, amp, c):
 
 
 def fit_lorentzian(f, y, f0, fwhm0, span=3.0):
-    """Ajusta A·(Γ/2)²/((f-f0)²+(Γ/2)²)+c en f0 ± span·fwhm0. Devuelve (f0, fwhm, A, c) o None."""
+    """Fits A·(Γ/2)²/((f-f0)²+(Γ/2)²)+c on f0 ± span·fwhm0. Returns (f0, fwhm, A, c) or None."""
     from scipy.optimize import curve_fit
     sel = np.isfinite(y) & (np.abs(f - f0) <= span * max(fwhm0, 2 * (f[1] - f[0])))
     if sel.sum() < 5:
@@ -197,10 +197,10 @@ def fit_lorentzian(f, y, f0, fwhm0, span=3.0):
 
 def find_spectrum_peaks(f, y, fmin=None, fmax=None, rel_prominence=0.05,
                         min_distance_hz=None, fit=True, fit_span=3.0, use_abs=True):
-    """Busca picos con scipy.signal.find_peaks (prominencia relativa al máximo).
+    """Finds peaks with scipy.signal.find_peaks (prominence relative to the maximum).
 
-    y : cantidad real (p. ej. Im χ o PSD). NaN se trata como 0.
-    use_abs : buscar en |y| (útil si el signo de Im χ depende de la convención).
+    y : real quantity (e.g. Im χ or PSD). NaN is treated as 0.
+    use_abs : search in |y| (useful if the sign of Im χ depends on the convention).
     """
     from scipy.signal import find_peaks, peak_widths
     f = np.asarray(f, float)
@@ -237,20 +237,20 @@ def find_spectrum_peaks(f, y, fmin=None, fmax=None, rel_prominence=0.05,
     return out
 
 
-# --------------------------------------------------------------------------- DFT de snapshots
+# --------------------------------------------------------------------------- DFT of snapshots
 def dft_snapshots(files, freqs, times=None, dt=None, reference="first", window="none",
                   components=None, loader=None, progress=False):
-    """DFT en streaming de una pila de snapshots (OVF u npy) a frecuencias dadas.
+    """Streaming DFT of a stack of snapshots (OVF or npy) at given frequencies.
 
-    Lee cada archivo una sola vez y acumula, para cada f,
+    Reads every file only once and accumulates, for each f,
         A_f(r) = Σ_k w_k Δt_k [m_k(r) − m_ref(r)] e^{-i2πf t_k}
-    (integración trapezoidal: válida con tiempos no uniformes).
+    (trapezoidal integration: valid for non-uniform times).
 
-    Tiempos: ``times`` explícitos > tiempo del encabezado OVF > k·dt.
-    reference : 'first' (primer snapshot), None, o arreglo (p. ej. estado relajado).
-    components : índices de componentes a conservar (None = todas).
-    Devuelve (freqs, maps) con maps de forma (nf, nz, ny, nx, nc) complex128,
-    normalizados por la duración total T (amplitud ≈ a/2 para a·cos(2πft)).
+    Times: explicit ``times`` > time in the OVF header > k·dt.
+    reference : 'first' (first snapshot), None, or an array (e.g. the relaxed state).
+    components : indices of the components to keep (None = all).
+    Returns (freqs, maps) with maps of shape (nf, nz, ny, nx, nc) complex128,
+    normalized by the total duration T (amplitude ≈ a/2 for a·cos(2πft)).
     """
     from .io import load_field, read_ovf_header
     files = list(files)
@@ -265,14 +265,14 @@ def dft_snapshots(files, freqs, times=None, dt=None, reference="first", window="
         elif dt is not None:
             times = dt * np.arange(len(files))
         else:
-            raise ValueError("sin tiempos: pase times=... o dt=... (los .npy no llevan tiempo)")
+            raise ValueError("no times: pass times=... or dt=... (.npy files carry no time)")
     times = np.asarray(times, float)
     if len(times) != len(files):
-        raise ValueError("len(times) != número de archivos")
+        raise ValueError("len(times) != number of files")
     o = np.argsort(times, kind="stable")
     files = [files[i] for i in o]
     times = times[o]
-    # pesos trapezoidales
+    # trapezoidal weights
     dtk = np.empty_like(times)
     if len(times) > 1:
         d = np.diff(times)

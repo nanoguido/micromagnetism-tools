@@ -1,65 +1,65 @@
-# mmfmr — análisis FMR y de modos para mumax3
+# mmfmr — FMR and mode analysis for mumax3
 
-Paquete liviano (numpy, scipy, matplotlib) para:
+Lightweight package (numpy, scipy, matplotlib) for:
 
-* **Espectros**: χ(f) = FFT(δm)/FFT(B) desde `table.txt`, usando la columna de tiempo real
-  (remuestrea si el muestreo no es uniforme), ventana opcional, zero padding, división
-  regularizada (NaN donde |B̃| < rel_tol·max), búsqueda de picos y ajuste Lorentziano
-  (f0, FWHM, Q). PSD de δm cuando no hay campo de referencia.
-* **Mapas de modos**: consume pares `*_re.ovf` / `*_im.ovf` (DFT en GPU) o hace la DFT en
-  streaming de una pila de snapshots (`m*.ovf` con su tiempo del encabezado, o `.npy` + `--dt`).
-* **Tubos**: marco local (e_s, e_φ, n) desde `normal.ovf` o un perfil `z R`, proyección de δm,
-  mapas desenrollados (z, R̄φ) de amplitud y fase, y descomposición en armónicos e^{inθ}
-  alrededor del skyrmion → etiqueta: breathing (n=0), gyrotropic (±1), elliptical (±2), ...
+* **Spectra**: χ(f) = FFT(δm)/FFT(B) from `table.txt`, using the real time column (resampled when the
+  sampling is not uniform), optional window, zero padding, regularized division (NaN where
+  |B̃| < rel_tol·max), peak search and Lorentzian fit (f0, FWHM, Q). PSD of δm when there is no
+  reference field.
+* **Mode maps**: reads `*_re.ovf` / `*_im.ovf` pairs (GPU DFT) or runs a streaming DFT over a stack of
+  snapshots (`m*.ovf` with the time from their header, or `.npy` + `--dt`).
+* **Tubes**: local frame (e_s, e_φ, n) from `normal.ovf` or a `z R` profile, projection of δm,
+  unrolled (z, R̄φ) amplitude and phase maps, and decomposition into harmonics e^{inθ} around the
+  skyrmion → label: breathing (n=0), gyrotropic (±1), elliptical (±2), ...
 
-Uso desde `cluster/tools/` (o con esa carpeta en `PYTHONPATH`).
+Use it from `tools/` (or with that folder on `PYTHONPATH`).
 
-## Espectro
+## Spectrum
 
 ```bash
-# χ_zz con el pulso en B_extz; picos + ajuste Lorentziano
+# χ_zz with the pulse in B_extz; peaks + Lorentzian fit
 python3 -m mmfmr spectrum runs/sk_R50 --m mz --b B_extz --fmax 20
-# sin campo de referencia: PSD de δmz (p. ej. ruido térmico o relajación libre)
+# no reference field: PSD of δmz (e.g. thermal noise or free relaxation)
 python3 -m mmfmr spectrum runs/sk_R50 --m mz --window hann
 ```
 
-Opciones útiles: `--window none|hann|half-hann` (half-hann no atenúa un pulso en t≈0),
+Useful options: `--window none|hann|half-hann` (half-hann does not damp a pulse at t≈0),
 `--pad 4`, `--rel-tol 1e-3`, `--tmin 0.5` (ns), `--quantity imag|real|abs`, `--prominence 0.05`.
-Para anchos de línea usar `--window none` y un registro largo (la ventana ensancha/estrecha picos).
+For linewidths use `--window none` and a long record (a window broadens or narrows peaks).
 
-Salida en `runs/sk_R50/analysis/`: `chi_mz_B_extz.{pdf,png,csv}`, `peaks_chi_mz_B_extz.{json,csv}`.
+Output in `runs/sk_R50/analysis/`: `chi_mz_B_extz.{pdf,png,csv}`, `peaks_chi_mz_B_extz.{json,csv}`.
 
-Convención: por defecto Im χ > 0 en absorción (`convention="physics"`, conjugado de la razón
-de FFT de numpy).
+Convention: by default Im χ > 0 for absorption (`convention="physics"`, the complex conjugate of numpy's
+FFT ratio).
 
-## Modos
+## Modes
 
 ```bash
-# pares re/im (busca *_re.ovf en run_dir y run_dir/*.out); normal.ovf y mn_relaxed.ovf se detectan solos
+# re/im pairs (searches *_re.ovf in run_dir and run_dir/*.out); normal.ovf and mn_relaxed.ovf are found automatically
 python3 -m mmfmr modes runs/sk_R50
 python3 -m mmfmr modes runs/sk_R50 --pairs 'modemap_f*_re.ovf' --freq-regex 'f(?P<f>[0-9.]+)(?P<unit>GHz)'
 
-# desde snapshots: frecuencias a mano o de los picos de 'spectrum'
+# from snapshots: frequencies by hand or from the peaks found by 'spectrum'
 python3 -m mmfmr modes runs/sk_R50 --snapshots 'm*.ovf' --freqs 4.2,7.9 --save-ovf
 python3 -m mmfmr modes runs/sk_R50 --snapshots 'm*.ovf' --from-peaks runs/sk_R50/analysis/peaks_chi_mz_B_extz.json
-# snapshots .npy antiguos (sin tiempo): dt en ps y tamaño de celda en nm
-python3 -m mmfmr modes viejo/ --snapshots '*.npy' --dt 10 --cell 2,2,2 --profile cn.txt --center 0,90
+# old .npy snapshots (no time stamp): dt in ps and cell size in nm
+python3 -m mmfmr modes old/ --snapshots '*.npy' --dt 10 --cell 2,2,2 --profile cn.txt --center 0,90
 ```
 
-Geometría: `--normal normal.ovf` > `--profile perfil.txt` (de `profile.py`) > `normal*.ovf` en el run >
-cilindro (con aviso). Con `--profile` además s es longitud de arco del meridiano.
-Estado base: `--mn mn_relaxed.ovf` o `--ground m_relaxed.ovf` (m·n se calcula con la normal).
+Geometry: `--normal normal.ovf` > `--profile profile.txt` (from `profile.py`) > `normal*.ovf` in the run >
+cylinder (with a warning). With `--profile`, s is also the arc length along the meridian.
+Ground state: `--mn mn_relaxed.ovf` or `--ground m_relaxed.ovf` (m·n is computed with the normal).
 
-Opciones: `--component n|s|phi|inplane|all` (default n = δm·n), `--nmax 4`, `--rmax 30` (nm; por
-defecto 2·R_est del skyrmion), `--conj` si la DFT de origen usa e^{+iωt}.
+Options: `--component n|s|phi|inplane|all` (default n = δm·n), `--nmax 4`, `--rmax 30` (nm; default
+2·R_est of the skyrmion), `--conj` if the source DFT uses e^{+iωt}.
 
-Salida: `mode_f<f>GHz.{png,pdf}` (amplitud y fase desenrolladas + barras |c_n|²), `modes.json`, `modes.csv`.
+Output: `mode_f<f>GHz.{png,pdf}` (unrolled amplitude and phase + |c_n|² bars), `modes.json`, `modes.csv`.
 
-**Signo de n**: con la convención de numpy, un mapa ∝ e^{inθ} a f > 0 es δm ∝ cos(nθ + ωt), que gira
-en sentido horario visto desde fuera del tubo para n > 0 (θ va de e_φ hacia e_s, antihorario
-visto desde fuera). Verificar la convención de la DFT en GPU antes de interpretar el sentido de giro.
+**Sign of n**: with numpy's convention, a map ∝ e^{inθ} at f > 0 is δm ∝ cos(nθ + ωt), which rotates
+clockwise seen from outside the tube for n > 0 (θ goes from e_φ towards e_s, counter-clockwise seen
+from outside). Check the convention of the GPU DFT before interpreting the sense of rotation.
 
-## Desde Python
+## From Python
 
 ```python
 from mmfmr import read_table, susceptibility, find_spectrum_peaks
@@ -74,6 +74,6 @@ from mmfmr.modes import tube_frame, project_local, skyrmion_center, surface_coor
 ## Tests
 
 ```bash
-python3 -m pytest -q mmfmr/tests            # o: python3 mmfmr/tests/test_spectrum.py (etc.)
+python3 -m pytest -q mmfmr/tests            # or: python3 mmfmr/tests/test_spectrum.py (etc.)
 ```
-(`MMFMR_TMP=<dir>` fija la carpeta temporal de los tests.)
+(`MMFMR_TMP=<dir>` sets the temporary folder used by the tests.)

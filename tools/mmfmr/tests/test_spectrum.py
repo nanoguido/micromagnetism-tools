@@ -1,4 +1,4 @@
-"""Recuperación de picos de osciladores amortiguados excitados por un pulso sinc."""
+"""Recovery of the peaks of damped oscillators driven by a sinc pulse."""
 import numpy as np
 
 try:
@@ -8,7 +8,7 @@ except ImportError:
 
 from mmfmr.spectrum import susceptibility, psd, find_spectrum_peaks, uniform_time, dft_snapshots
 
-MODES = [(5.0e9, 0.10e9, 1.0), (8.3e9, 0.20e9, 0.6)]  # f0, FWHM (Hz), peso
+MODES = [(5.0e9, 0.10e9, 1.0), (8.3e9, 0.20e9, 0.6)]  # f0, FWHM (Hz), weight
 
 
 def _simulate(t_end=20e-9, dt=5e-12, jitter=0.0, seed=0):
@@ -48,7 +48,7 @@ def test_damped_oscillator_chi():
     assert not sp.resampled
     pk = find_spectrum_peaks(sp.f, sp.quantity("imag"), fmin=1e9, fmax=20e9, rel_prominence=0.05)
     _check(pk, ftol=0.005, wtol=0.10)
-    # Im χ > 0 en resonancia con convention='physics' (default) y < 0 con 'numpy'
+    # Im χ > 0 at resonance with convention='physics' (default) and < 0 with 'numpy'
     i = np.argmin(abs(sp.f - 5e9))
     assert np.imag(sp.value[i]) > 0
     sp2 = susceptibility(t, mz, b, convention="numpy")
@@ -91,7 +91,7 @@ def test_uniform_time_drops_duplicates():
 def test_dft_snapshots_npy():
     tmp = _common.tmpdir("snap")
     import os
-    f0, dt, N = 4e9, 10e-12, 501   # T = (N-1)dt = 5 ns -> 20 periodos exactos
+    f0, dt, N = 4e9, 10e-12, 501   # T = (N-1)dt = 5 ns -> exactly 20 periods
     ny, nx = 4, 6
     phase = np.linspace(0, np.pi, nx)[None, None, :, None] * np.ones((1, ny, nx, 3))
     files = []
@@ -104,7 +104,7 @@ def test_dft_snapshots_npy():
     a = A[0]
     assert np.allclose(np.abs(a), 0.05, rtol=0.02)
     dph = np.angle(a[0, 0, :, 0] * np.conj(a[0, 0, 0, 0]))
-    # cos(ωt + φ) -> e^{+iφ}/2 con la convención de numpy
+    # cos(ωt + φ) -> e^{+iφ}/2 with numpy's convention
     assert np.allclose(np.unwrap(dph), np.linspace(0, np.pi, nx), atol=0.02)
 
 

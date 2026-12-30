@@ -1,11 +1,11 @@
-"""Entrada/salida para salidas de mumax3: table.txt, OVF2, perfiles z R y mallas.
+"""Input/output for mumax3 output: table.txt, OVF2, z R profiles and meshes.
 
-Convenciones
-------------
-* Los arreglos de campo tienen forma (nz, ny, nx, ncomp), igual que ``read_ovf``
-  de ``skyrmion_info.py``.
-* Las coordenadas de celda son centradas como en mumax3:
-  x_i = (i - (Nx-1)/2) dx  (idem y, z).
+Conventions
+-----------
+* Field arrays have shape (nz, ny, nx, ncomp), the same as ``read_ovf``
+  in ``skyrmion_info.py``.
+* Cell coordinates are centred as in mumax3:
+  x_i = (i - (Nx-1)/2) dx  (likewise y, z).
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ __all__ = [
 # --------------------------------------------------------------------------- tabla
 @dataclass
 class Table:
-    """Columnas de un table.txt de mumax3. ``tab["mz"]`` devuelve el arreglo."""
+    """Columns of a mumax3 table.txt. ``tab["mz"]`` returns the array."""
     columns: dict = field(default_factory=dict)
     units: dict = field(default_factory=dict)
     path: str = ""
@@ -66,11 +66,11 @@ def _parse_header(line):
 
 
 def read_table(path):
-    """Lee un table.txt de mumax3.
+    """Reads a mumax3 table.txt.
 
-    El encabezado ``# t (s)\\tmx ()\\tmy ()...`` define nombres y unidades.
-    Las filas con un número de columnas distinto (p. ej. la última línea
-    truncada de una simulación en curso) se descartan.
+    The header ``# t (s)\\tmx ()\\tmy ()...`` defines names and units.
+    Rows with a different number of columns (e.g. the truncated last line
+    of a running simulation) are dropped.
     """
     names = units = None
     rows = []
@@ -90,7 +90,7 @@ def read_table(path):
             except ValueError:
                 continue
     if names is None:
-        raise ValueError(f"{path}: no se encontró encabezado '# t (s) ...'")
+        raise ValueError(f"{path}: no header '# t (s) ...' found")
     data = np.array(rows, dtype=float).reshape(-1, len(names))
     cols = {n: data[:, i] for i, n in enumerate(names)}
     return Table(cols, dict(zip(names, units)), str(path))
@@ -105,7 +105,7 @@ def _read_header(f):
     while True:
         raw = f.readline()
         if not raw:
-            raise ValueError("OVF sin sección '# Begin: Data'")
+            raise ValueError("OVF without a '# Begin: Data' section")
         line = raw.decode("latin-1").strip()
         if line.lower().startswith("# begin: data"):
             hdr["_format"] = line.split(":", 1)[1].strip()[len("Data"):].strip()
@@ -128,17 +128,17 @@ def _read_header(f):
 
 
 def read_ovf_header(fname):
-    """Solo el encabezado (dict en minúsculas). ``hdr['time']`` = tiempo total o None."""
+    """Header only (lower-case dict). ``hdr['time']`` = total time or None."""
     with open(fname, "rb") as f:
         return _read_header(f)
 
 
 def read_ovf(fname, return_header=False):
-    """Lee un OVF2 (Binary 4, Binary 8 o Text).
+    """Reads an OVF2 file (Binary 4, Binary 8 or Text).
 
-    Devuelve ``data, n, step`` con data de forma (nz, ny, nx, ncomp),
-    n = [nx, ny, nz] y step = [dx, dy, dz] (m). Con ``return_header=True``
-    devuelve además el dict del encabezado.
+    Returns ``data, n, step`` with data of shape (nz, ny, nx, ncomp),
+    n = [nx, ny, nz] and step = [dx, dy, dz] (m). With ``return_header=True``
+    it also returns the header dict.
     """
     with open(fname, "rb") as f:
         hdr = _read_header(f)
@@ -149,17 +149,17 @@ def read_ovf(fname, return_header=False):
         if fmt.startswith("Binary 4"):
             check = np.frombuffer(f.read(4), "<f4")[0]
             if abs(check - 1234567.0) > 1e-3:
-                raise ValueError(f"{fname}: valor de control OVF binary4 incorrecto")
+                raise ValueError(f"{fname}: wrong OVF binary4 check value")
             data = np.frombuffer(f.read(4 * cnt), "<f4")
         elif fmt.startswith("Binary 8"):
             check = np.frombuffer(f.read(8), "<f8")[0]
             if abs(check - 123456789012345.0) > 1e-3:
-                raise ValueError(f"{fname}: valor de control OVF binary8 incorrecto")
+                raise ValueError(f"{fname}: wrong OVF binary8 check value")
             data = np.frombuffer(f.read(8 * cnt), "<f8")
         else:
             data = np.loadtxt(f, max_rows=n[0] * n[1] * n[2]).ravel()
     if data.size != cnt:
-        raise ValueError(f"{fname}: archivo truncado ({data.size} de {cnt} valores)")
+        raise ValueError(f"{fname}: truncated file ({data.size} of {cnt} values)")
     data = data.reshape(n[2], n[1], n[0], dim)
     step = [float(hdr[k]) for k in ("xstepsize", "ystepsize", "zstepsize")]
     if return_header:
@@ -168,7 +168,7 @@ def read_ovf(fname, return_header=False):
 
 
 def write_ovf(fname, data, step, title="field", time=None, labels=None, units=None):
-    """Escribe un OVF2 Binary 4 legible por mumax3/muview. data: (nz, ny, nx[, ncomp])."""
+    """Writes an OVF2 Binary 4 file readable by mumax3/muview. data: (nz, ny, nx[, ncomp])."""
     data = np.asarray(data, dtype="<f4")
     if data.ndim == 3:
         data = data[..., None]
@@ -197,7 +197,7 @@ def write_ovf(fname, data, step, title="field", time=None, labels=None, units=No
 
 
 def load_field(path):
-    """Carga un campo desde .ovf o .npy -> (data (nz,ny,nx,c), step o None, time o None)."""
+    """Loads a field from .ovf or .npy -> (data (nz,ny,nx,c), step or None, time or None)."""
     if str(path).endswith(".npy"):
         d = np.load(path)
         if d.ndim == 3:
@@ -210,7 +210,7 @@ def load_field(path):
 # --------------------------------------------------------------------------- malla
 @dataclass
 class Mesh:
-    """Malla de mumax3: coordenadas centradas de cada celda (forma (nz, ny, nx))."""
+    """mumax3 mesh: centred coordinates of every cell (shape (nz, ny, nx))."""
     n: tuple   # (nx, ny, nz)
     step: tuple  # (dx, dy, dz)
 
@@ -218,13 +218,13 @@ class Mesh:
         return tuple((np.arange(N) - 0.5 * (N - 1)) * d for N, d in zip(self.n, self.step))
 
     def grids(self):
-        """X, Y, Z de forma (nz, ny, nx)."""
+        """X, Y, Z with shape (nz, ny, nx)."""
         x, y, z = self.axes()
         Z, Y, X = np.meshgrid(z, y, x, indexing="ij")
         return X, Y, Z
 
     def cylindrical(self):
-        """rho, phi, Z de cada celda (phi = atan2(y, x))."""
+        """rho, phi, Z of every cell (phi = atan2(y, x))."""
         X, Y, Z = self.grids()
         return np.hypot(X, Y), np.arctan2(Y, X), Z
 
@@ -237,16 +237,16 @@ def mesh_from_ovf(fname):
 
 
 def read_profile(path):
-    """Perfil 'z R' (m) como lo escribe profile.py -> (z, R) ordenado en z."""
+    """'z R' profile (m) as written by profile.py -> (z, R) sorted in z."""
     d = np.loadtxt(path, comments="#")
     z, R = d[:, 0], d[:, 1]
     o = np.argsort(z)
     return z[o], R[o]
 
 
-# --------------------------------------------------------------------------- archivos
+# --------------------------------------------------------------------------- files
 def find_file(run_dir, pattern, required=True):
-    """Busca ``pattern`` (glob) en run_dir, run_dir/*.out y run_dir/analysis."""
+    """Looks for ``pattern`` (glob) in run_dir, run_dir/*.out and run_dir/analysis."""
     if os.path.isabs(pattern) or os.path.exists(pattern):
         hits = sorted(glob.glob(pattern))
     else:
@@ -255,7 +255,7 @@ def find_file(run_dir, pattern, required=True):
             hits += sorted(glob.glob(os.path.join(run_dir, sub, pattern)))
     if not hits:
         if required:
-            raise FileNotFoundError(f"no se encontró '{pattern}' en {run_dir} (ni en *.out/)")
+            raise FileNotFoundError(f"'{pattern}' not found in {run_dir} (nor in *.out/)")
         return None
     return hits[0]
 
@@ -265,17 +265,17 @@ DEFAULT_FREQ_REGEX = r"f(?P<f>[-+]?\d+(?:[.p]\d*)?(?:[eE][-+]?\d+)?)(?P<unit>[kM
 
 
 def parse_frequency(name, regex=DEFAULT_FREQ_REGEX, default_unit="Hz"):
-    """Extrae la frecuencia (Hz) de un nombre de archivo.
+    """Extracts the frequency (Hz) from a file name.
 
-    La regex debe tener el grupo ``f`` (número; se acepta 'p' como punto decimal)
-    y opcionalmente ``unit`` (Hz, MHz, GHz...). Sin unidad se usa ``default_unit``.
+    The regex must have a group ``f`` (a number; 'p' is accepted as decimal point)
+    and optionally ``unit`` (Hz, MHz, GHz...). Without a unit ``default_unit`` is used.
     Ejemplos: modemap_f5.250GHz_re.ovf, modemap_f5.25e9_re.ovf, mode_f5p25GHz_im.ovf
     """
     m = None
     for m in re.finditer(regex, os.path.basename(name)):
-        pass  # última coincidencia (evita confundir prefijos)
+        pass  # last match (avoids confusing prefixes)
     if m is None:
-        raise ValueError(f"no se pudo leer frecuencia de '{name}' con regex {regex!r}")
+        raise ValueError(f"could not read a frequency from '{name}' with regex {regex!r}")
     val = float(m.group("f").replace("p", "."))
     unit = (m.groupdict().get("unit") or default_unit).lower()
     return val * _UNIT[unit]
@@ -283,7 +283,7 @@ def parse_frequency(name, regex=DEFAULT_FREQ_REGEX, default_unit="Hz"):
 
 def find_mode_pairs(directory, pattern="*_re.ovf", re_tag="_re", im_tag="_im",
                     regex=DEFAULT_FREQ_REGEX, default_unit="Hz"):
-    """Empareja archivos ``*_re`` / ``*_im`` y devuelve [(f_Hz, ruta_re, ruta_im)] ordenado en f."""
+    """Pairs ``*_re`` / ``*_im`` files and returns [(f_Hz, path_re, path_im)] sorted in f."""
     out = []
     for fre in sorted(glob.glob(os.path.join(directory, pattern))):
         base = os.path.basename(fre)
@@ -303,5 +303,5 @@ def _natural_key(s):
 
 
 def list_snapshots(directory, pattern="m*.ovf"):
-    """Lista ordenada (orden natural) de snapshots."""
+    """Naturally sorted list of snapshots."""
     return sorted(glob.glob(os.path.join(directory, pattern)), key=_natural_key)

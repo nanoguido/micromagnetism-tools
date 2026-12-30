@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/magtools/mag-tools_azul.svg" alt="mag-tools" width="520"></p>
+<p align="center"><img src="assets/magtools/mag-tools_blue.svg" alt="mag-tools" width="520"></p>
 
 # micromagnetism-tools
 

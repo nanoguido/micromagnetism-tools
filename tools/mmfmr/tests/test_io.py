@@ -1,4 +1,4 @@
-"""Lector de tablas, OVF y emparejado de mapas re/im."""
+"""Table and OVF readers, and pairing of re/im maps."""
 import os
 
 import numpy as np
@@ -28,11 +28,11 @@ def test_table_parser():
     assert t.names == ["t", "mx", "my", "mz", "B_extx", "B_exty", "B_extz",
                        "ext_topologicalchargelattice"]
     assert t.units["t"] == "s" and t.units["B_extz"] == "T" and t.units["mz"] == ""
-    assert len(t) == 3  # fila truncada descartada
+    assert len(t) == 3  # truncated row dropped
     assert np.allclose(t["mz"], [0.9, 0.89, 0.88])
     try:
         t["nope"]
-        raise AssertionError("debió fallar")
+        raise AssertionError("should have failed")
     except KeyError:
         pass
 
@@ -46,7 +46,7 @@ def test_ovf_roundtrip_and_pairs():
     for f, base in names.items():
         write_ovf(os.path.join(d, base + "_re.ovf"), data * f / 1e9, step, "re", time=1e-9)
         write_ovf(os.path.join(d, base + "_im.ovf"), -data, step, "im")
-    write_ovf(os.path.join(d, "lonely_f9GHz_re.ovf"), data, step)  # sin _im -> ignorado
+    write_ovf(os.path.join(d, "lonely_f9GHz_re.ovf"), data, step)  # no _im -> ignored
     pairs = find_mode_pairs(d)
     assert [round(p[0] / 1e6) for p in pairs] == [3100, 5250, 7500], pairs
     a, n, st, hdr = read_ovf(pairs[1][1], return_header=True)
@@ -61,7 +61,7 @@ def test_ovf_roundtrip_and_pairs():
 def test_mumax_testdata_binary8():
     p = os.path.join(_common.TOOLS, "..", "..", "mumax3", "test", "testdata", "binary8.ovf")
     if not os.path.exists(p):
-        print("  (sin testdata de mumax3, se omite)")
+        print("  (no mumax3 test data, skipped)")
         return
     a, n, st, hdr = read_ovf(p, return_header=True)
     assert a.shape == (n[2], n[1], n[0], 3) and hdr["time"] is not None

@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
-# Lanza una corrida de mumax3 con su procedencia registrada.
+# Submits a mumax3 run with its provenance recorded.
 #
-# Uso: run/submit.sh <script.mx3> <etiqueta> [opciones]
-#   --build <dir>      build a usar (por defecto: mumax3/current, que se resuelve y congela)
-#   --time HH:MM:SS    límite de tiempo slurm (por defecto 02:00:00)
-#   --mem M            memoria RAM slurm (por defecto 16G; sin esto slurm reserva el nodo entero)
-#   --extra <ruta>     archivo o carpeta a copiar junto al script (p.ej. perfiles .txt); repetible
-#   --dry              prepara la carpeta pero no ejecuta sbatch
+# Usage: run/submit.sh <script.mx3> <label> [options]
+#   --build <dir>      build to use (default: mumax3/current, resolved and frozen)
+#   --time HH:MM:SS    slurm time limit (default 02:00:00)
+#   --mem M            slurm RAM (default 16G; without it slurm reserves the whole node)
+#   --extra <path>     file or folder copied next to the script (e.g. .txt profiles); repeatable
+#   --dry              prepare the folder but do not call sbatch
 #
-# Crea run/<AAAAMMDD-HHMMSS>_<etiqueta>_<commit>/ con:
-#   input.mx3, archivos extra, job.slurm, PROVENANCE, y la salida input.out/
+# Creates run/<YYYYMMDD-HHMMSS>_<label>_<commit>/ with:
+#   input.mx3, extra files, job.slurm, PROVENANCE, and the output input.out/
 set -euo pipefail
 source "$(cd "$(dirname "$0")/.." && pwd)/env.sh"
 
 [[ $# -ge 2 ]] || { sed -n '2,12p' "$0"; exit 2; }
 SCRIPT="$(realpath "$1")"; LABEL="$2"; shift 2
 BUILD="$MM_ROOT/mumax3/current"; TIME="02:00:00"; MEM="16G"; DRY=0; EXTRA=()
-LANES="${MM_LANES:-6}"   # máximo de trabajos simultáneos (carriles con dependency=singleton)
+LANES="${MM_LANES:-6}"   # maximum concurrent jobs (lanes with dependency=singleton)
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --build) BUILD="$2"; shift 2 ;;
@@ -24,16 +24,16 @@ while [[ $# -gt 0 ]]; do
     --mem)   MEM="$2"; shift 2 ;;
     --extra) EXTRA+=("$(realpath "$2")"); shift 2 ;;
     --dry)   DRY=1; shift ;;
-    *) echo "opción desconocida: $1" >&2; exit 2 ;;
+    *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
 
 if grep -n '@[A-Za-z0-9_]*@' "$SCRIPT" >&2; then
-  echo "ERROR: $SCRIPT tiene marcadores de plantilla sin reemplazar" >&2; exit 1
+  echo "ERROR: $SCRIPT has unreplaced template markers" >&2; exit 1
 fi
-BUILD="$(realpath "$BUILD")"     # congela el build concreto, no el enlace
+BUILD="$(realpath "$BUILD")"     # freeze the concrete build, not the link
 BIN="$BUILD/bin/mumax3"
-[[ -x "$BIN" ]] || { echo "ERROR: no existe $BIN" >&2; exit 1; }
+[[ -x "$BIN" ]] || { echo "ERROR: $BIN does not exist" >&2; exit 1; }
 COMMIT=$(awk '/^commit:/{print substr($2,1,8)}' "$BUILD/BUILDINFO")
 DIRTY=$(awk '/^dirty:/{print $2}' "$BUILD/BUILDINFO")
 [[ "$DIRTY" == yes ]] && COMMIT="${COMMIT}-dirty"
@@ -44,8 +44,8 @@ cp "$SCRIPT" "$RUN/input.mx3"
 for f in "${EXTRA[@]}"; do cp -r "$f" "$RUN/"; done
 chmod a-w "$RUN/input.mx3"
 
-# Carril: los trabajos con el mismo nombre corren de a uno (singleton), así que
-# nunca hay más de LANES trabajos nuestros corriendo a la vez.
+# Lane: jobs with the same name run one at a time (singleton), so never more
+# than LANES of our jobs run at once.
 LANE=$(( $(cat "$MM_ROOT/run/.lane" 2>/dev/null || echo 0) % LANES + 1 ))
 echo $LANE > "$MM_ROOT/run/.lane"
 cat > "$RUN/job.slurm" <<EOF
@@ -56,16 +56,16 @@ cat > "$RUN/job.slurm" <<EOF
 #SBATCH --partition=th1-2020-gpu
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=12   # 48 CPUs / 4 GPUs por nodo: máx. 4 trabajos por nodo
+#SBATCH --cpus-per-task=12   # 48 CPUs / 4 GPUs per node: at most 4 jobs per node
 #SBATCH --mem=${MEM}
 #SBATCH --time=${TIME}
 #SBATCH --output=${RUN}/slurm-%j.log
 set -euo pipefail
 source "$MM_ROOT/env.sh"
 cd "$RUN"
-# La partición no declara GPUs como GRES: tomamos una GPU libre con un candado
-# atómico (mkdir) en /tmp del nodo, liberado al terminar. Candados de trabajos
-# que ya no existen se consideran abandonados.
+# The partition does not declare GPUs as GRES: take a free GPU with an atomic
+# lock (mkdir) in the node's /tmp, released on exit. Locks of jobs that no
+# longer exist are treated as stale.
 GPU_ID=""
 for try in \$(seq 1 120); do
   for i in \$(nvidia-smi --query-gpu=index --format=csv,noheader); do
@@ -80,7 +80,7 @@ for try in \$(seq 1 120); do
   done
   sleep 30
 done
-[[ -n "\$GPU_ID" ]] || { echo "exit:         FAILED (sin GPU libre)" >> PROVENANCE; exit 1; }
+[[ -n "\$GPU_ID" ]] || { echo "exit:         FAILED (no free GPU)" >> PROVENANCE; exit 1; }
 trap 'rm -rf /tmp/mx3_gpu_\${GPU_ID}.lock' EXIT
 {
   echo "slurm_jobid:  \${SLURM_JOB_ID}"
@@ -114,7 +114,7 @@ EOF
 } > "$RUN/PROVENANCE"
 
 if [[ $DRY == 1 ]]; then
-  echo ">> (dry) preparado $RUN"
+  echo ">> (dry) prepared $RUN"
 else
   JID=$(sbatch --parsable "$RUN/job.slurm")
   echo ">> job $JID  ->  $RUN"

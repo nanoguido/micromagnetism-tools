@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Genera perfiles radiales R(z) para ext_ProfileTube / ext_NormalFromProfile.
+"""Generates radial profiles R(z) for ext_ProfileTube / ext_NormalFromProfile.
 
-Archivo de salida: dos columnas "z R" en metros, z creciente, con un encabezado
-que registra el comando y los parámetros (procedencia).
+Output file: two columns "z R" in metres, increasing z, with a header that
+records the command and its parameters (provenance).
 
-Ejemplos (longitudes en nm):
+Examples (lengths in nm):
   profile.py gaussian --R0 50 --A -25 --B 50 --zmin -300 --zmax 300 -o cn.txt
-  profile.py tanh --R0 50 --P 10 --a -1 --h0 -0.6 --E 250 --zmin -300 --zmax 300 -o jarron.txt
+  profile.py tanh --R0 50 --P 10 --a -1 --h0 -0.6 --E 250 --zmin -300 --zmax 300 -o vase.txt
   profile.py expr "50 + 10*np.cos(2*np.pi*z/200)" --zmin -300 --zmax 300 -o mod.txt
 
-Perfiles:
+Profiles:
   gaussian  R(z) = R0 + A exp(-(z/B)^2)                         (Costilla et al., arXiv 2612.27145)
   tanh      R(z) = R0 + amp [tanh(δz + a) - tanh(δz - a)]       (SIMU_P1.py / geometry.py)
             amp = sign(a) P / (2 tanh a),  δ = (2/E) acosh((2 sinh 2a - h0 cosh 2a)/h0)
-  expr      R(z) libre, expresión numpy en z (nm) que devuelve R (nm)
+  expr      free R(z): a numpy expression in z (nm) that returns R (nm)
 """
 import argparse
 import sys
@@ -40,7 +40,7 @@ def main():
     def common(sp):
         sp.add_argument("--zmin", type=float, required=True, help="nm")
         sp.add_argument("--zmax", type=float, required=True, help="nm")
-        sp.add_argument("--dz", type=float, default=0.25, help="paso de muestreo en nm (default 0.25)")
+        sp.add_argument("--dz", type=float, default=0.25, help="sampling step in nm (default 0.25)")
         sp.add_argument("-o", "--out", required=True)
 
     g = sub.add_parser("gaussian"); common(g)
@@ -52,7 +52,7 @@ def main():
         t.add_argument("--" + k, type=float, required=True)
 
     e = sub.add_parser("expr"); common(e)
-    e.add_argument("expr", help="R(z) en nm, z en nm, numpy disponible como np")
+    e.add_argument("expr", help="R(z) in nm, z in nm, numpy available as np")
 
     args = p.parse_args()
     z = np.arange(args.zmin, args.zmax + 0.5 * args.dz, args.dz)
@@ -64,7 +64,7 @@ def main():
         R = eval(args.expr, {"np": np, "z": z})
         R = np.broadcast_to(np.asarray(R, dtype=float), z.shape)
     if np.any(R <= 0) or not np.all(np.isfinite(R)):
-        sys.exit("ERROR: R(z) debe ser finito y positivo")
+        sys.exit("ERROR: R(z) must be finite and positive")
 
     with open(args.out, "w") as f:
         f.write("# radius profile for mumax3 ext_ProfileTube / ext_NormalFromProfile\n")
@@ -73,7 +73,7 @@ def main():
         f.write("# columns: z (m)  R (m)\n")
         for zi, Ri in zip(z, R):
             f.write(f"{zi * NM:.9e} {Ri * NM:.9e}\n")
-    print(f"{args.out}: {len(z)} puntos, z en [{z[0]}, {z[-1]}] nm, R en [{R.min():.3f}, {R.max():.3f}] nm")
+    print(f"{args.out}: {len(z)} points, z in [{z[0]}, {z[-1]}] nm, R in [{R.min():.3f}, {R.max():.3f}] nm")
 
 
 if __name__ == "__main__":

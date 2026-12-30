@@ -1,4 +1,4 @@
-"""Marco local del tubo y descomposición azimutal alrededor de un skyrmion sintético."""
+"""Local tube frame and azimuthal decomposition around a synthetic skyrmion."""
 import numpy as np
 
 try:
@@ -34,14 +34,14 @@ def test_frame_orthonormal_profile():
     F = np.stack([es, ephi, nn], -2)[mask]          # (N, 3, 3)
     G = np.einsum("nik,njk->nij", F, F)
     assert np.allclose(G, np.eye(3), atol=1e-10)
-    # dextrógiro (e_φ, e_s, n), e_s hacia +z, n analítica
+    # right-handed (e_φ, e_s, n), e_s towards +z, analytic n
     assert np.allclose(np.cross(ephi[mask], es[mask]), nn[mask], atol=1e-10)
     assert np.all(es[mask][:, 2] > 0)
     phi = np.arctan2(Y, X)[mask]
     dR = np.interp(Z[mask], zp, np.gradient(Rp, zp))
     ref = np.stack([np.cos(phi), np.sin(phi), -dR], -1) / np.sqrt(1 + dR ** 2)[:, None]
     assert np.allclose(nn[mask], ref, atol=1e-10)
-    # proyección: un vector = n da (0, 0, 1)
+    # projection: a vector = n gives (0, 0, 1)
     loc = project_local(nn, (es, ephi, nn))[mask]
     assert np.allclose(loc, [0, 0, 1], atol=1e-10)
 
@@ -73,12 +73,12 @@ def test_harmonic_decomposition_recovers_n():
         res = harmonic_decomposition(loc[..., 2], r, th, mask, rmax=30 * NM, nmax=4, dr=2 * NM)
         assert res.dominant == nh, (nh, res.dominant, res.weights)
         assert res.purity > 0.8, (nh, res.purity)
-        # en el plano no hay nada -> pesos válidos pero potencia ~0 no rompe
+        # nothing in plane -> valid weights; ~0 power must not break
         assert np.isclose(res.weights.sum(), 1)
 
 
 def test_harmonic_seam_crossing():
-    # skyrmion sobre la costura φ = ±π
+    # skyrmion on the seam φ = ±π
     X, Y, Z, mask, n, mn, dm = _synthetic(2, phic=np.radians(179))
     c = skyrmion_center(mn, X, Y, Z, mask)
     _, _, r, th = surface_coords(X, Y, Z, c, mask)

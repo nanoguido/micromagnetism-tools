@@ -1,24 +1,24 @@
-"""Análisis espacial de modos en nanotubos (superficie de revolución, eje z).
+"""Spatial mode analysis on nanotubes (surface of revolution, axis z).
 
-Marco local (por celda)
------------------------
-    n    : normal exterior, para un perfil R(z): (cosφ, sinφ, −R')/√(1+R'²)
-    e_φ  : azimutal, ẑ×r̂ ortogonalizado respecto de n
-    e_s  : tangente al meridiano (apunta hacia +z), e_s = n × e_φ
-El triedro (e_φ, e_s, n) es dextrógiro.
+Local frame (per cell)
+----------------------
+    n    : outward normal; for a profile R(z): (cosφ, sinφ, −R')/√(1+R'²)
+    e_φ  : azimuthal, ẑ×r̂ orthogonalized with respect to n
+    e_s  : tangent to the meridian (points towards +z), e_s = n × e_φ
+The triad (e_φ, e_s, n) is right-handed.
 
-Coordenadas sobre la superficie alrededor de un skyrmion en (z_c, φ_c)
-----------------------------------------------------------------------
-    s = longitud de arco a lo largo del meridiano desde z_c (= z − z_c en un cilindro)
-    u = R(z)·Δφ  (longitud de arco azimutal, Δφ envuelto a (−π, π])
+Coordinates on the surface around a skyrmion at (z_c, φ_c)
+----------------------------------------------------------
+    s = arc length along the meridian from z_c (= z − z_c on a cylinder)
+    u = R(z)·Δφ  (azimuthal arc length, Δφ wrapped to (−π, π])
     r = √(s² + u²),  θ = atan2(s, u)
-θ se mide desde e_φ hacia e_s, es decir positivo en sentido antihorario visto
-desde fuera del tubo (a lo largo de −n).
+θ is measured from e_φ towards e_s, i.e. positive counter-clockwise seen
+from outside the tube (along −n).
 
-Signo de n en los armónicos: con la convención de numpy (e^{-iωt} en la DFT
-directa) un mapa complejo A ∝ e^{inθ} a f > 0 corresponde a
-δm ∝ cos(nθ + ωt): el patrón gira con dθ/dt = −ω/n, i.e. n > 0 gira en sentido
-horario visto desde fuera. Si la DFT de origen usa e^{+iωt}, use conj=True.
+Sign of n in the harmonics: with numpy's convention (e^{-iωt} in the forward
+DFT) a complex map A ∝ e^{inθ} at f > 0 corresponds to
+δm ∝ cos(nθ + ωt): the pattern rotates with dθ/dt = −ω/n, i.e. n > 0 rotates
+clockwise seen from outside. If the source DFT uses e^{+iωt}, use conj=True.
 """
 from __future__ import annotations
 
@@ -39,9 +39,9 @@ def _normalize(v, eps=1e-30):
     return np.where(nrm > eps, v / np.maximum(nrm, eps), 0.0)
 
 
-# --------------------------------------------------------------------------- normales y marco
+# --------------------------------------------------------------------------- normals and frame
 def cylinder_normal(X, Y):
-    """Normal radial de un cilindro (R' = 0)."""
+    """Radial normal of a cylinder (R' = 0)."""
     phi = np.arctan2(Y, X)
     return np.stack([np.cos(phi), np.sin(phi), np.zeros_like(phi)], axis=-1)
 
@@ -52,7 +52,7 @@ def _profile_derivs(zp, Rp):
 
 
 def normal_from_profile(X, Y, Z, zp, Rp):
-    """n = (cosφ, sinφ, −R'(z))/√(1+R'²) evaluada en cada celda a partir del perfil (zp, Rp)."""
+    """n = (cosφ, sinφ, −R'(z))/√(1+R'²) evaluated in every cell from the profile (zp, Rp)."""
     phi = np.arctan2(Y, X)
     dR = np.interp(Z, zp, _profile_derivs(zp, Rp))
     nrm = np.sqrt(1 + dR ** 2)
@@ -60,9 +60,9 @@ def normal_from_profile(X, Y, Z, zp, Rp):
 
 
 def tube_frame(X, Y, normal):
-    """Construye (e_s, e_φ, n) ortonormales por celda a partir de un campo de normales.
+    """Builds orthonormal (e_s, e_φ, n) per cell from a normal field.
 
-    Celdas con |normal| = 0 (fuera del imán) devuelven vectores nulos.
+    Cells with |normal| = 0 (outside the magnet) return null vectors.
     """
     n = _normalize(np.asarray(normal, float))
     phi = np.arctan2(Y, X)
@@ -75,13 +75,13 @@ def tube_frame(X, Y, normal):
 
 
 def project_local(dm, frame):
-    """Proyecta un campo (real o complejo, (..., 3)) sobre (e_s, e_φ, n) -> (..., 3)."""
+    """Projects a field (real or complex, (..., 3)) onto (e_s, e_φ, n) -> (..., 3)."""
     es, ephi, n = frame
     return np.stack([np.sum(dm * es, -1), np.sum(dm * ephi, -1), np.sum(dm * n, -1)], axis=-1)
 
 
 def magnetic_mask(*fields, tol=1e-6):
-    """Celdas magnéticas: donde algún campo dado tiene norma > tol (mumax pone m=0 fuera)."""
+    """Magnetic cells: where any of the given fields has norm > tol (mumax sets m=0 outside)."""
     mask = None
     for f in fields:
         if f is None:
@@ -107,7 +107,7 @@ class SkyrmionCenter:
 
     @property
     def radius_estimate(self):
-        """Radio aproximado: para un disco uniforme σ = R/2 por eje."""
+        """Approximate radius: for a uniform disk σ = R/2 per axis."""
         return 2.0 * np.sqrt(self.sigma_s * self.sigma_u)
 
     def to_dict(self):
@@ -118,10 +118,10 @@ class SkyrmionCenter:
 
 
 def skyrmion_center(mn, X, Y, Z, mask=None, core_sign="auto"):
-    """Centro del skyrmion a partir de m·n (como skyrmion_info.py).
+    """Skyrmion centre from m·n (as in skyrmion_info.py).
 
-    Núcleo = celdas con signo minoritario de m·n (core_sign='auto') o el signo dado (±1).
-    Pesos |m·n| en el núcleo; φ_c por media circular. Devuelve None si no hay núcleo.
+    Core = cells with the minority sign of m·n (core_sign='auto') or the given sign (±1).
+    Weights |m·n| in the core; φ_c from a circular mean. Returns None if there is no core.
     """
     mn = np.asarray(mn, float)
     if mn.ndim == 4:
@@ -155,15 +155,15 @@ def _slice_mean_rho(X, Y, mask):
     if good.any() and not good.all():
         idx = np.arange(len(out))
         out = np.interp(idx, idx[good], out[good])
-    return out  # por índice z
+    return out  # indexed by z
 
 
 def surface_coords(X, Y, Z, center, mask, profile=None):
-    """(s, u, r, θ) de cada celda respecto del centro (ver docstring del módulo).
+    """(s, u, r, θ) of every cell relative to the centre (see the module docstring).
 
-    profile : (zp, Rp) opcional. Con perfil, s es longitud de arco del meridiano y
-    R(z) el radio del perfil; sin perfil, s = z − z_c y R(z) = ρ medio de las
-    celdas magnéticas de cada capa z.
+    profile : optional (zp, Rp). With a profile, s is the arc length along the meridian and
+    R(z) the profile radius; without it, s = z − z_c and R(z) = mean ρ of the
+    magnetic cells of each z layer.
     """
     zc, phic = center.z, center.phi
     if profile is not None:
@@ -181,12 +181,12 @@ def surface_coords(X, Y, Z, center, mask, profile=None):
     return s, u, np.hypot(s, u), np.arctan2(s, u)
 
 
-# --------------------------------------------------------------------------- armónicos
+# --------------------------------------------------------------------------- harmonics
 _LABELS = {0: "breathing", 1: "gyrotropic", 2: "elliptical", 3: "triangular", 4: "quadrupolar"}
 
 
 def mode_label(n):
-    """Etiqueta del modo según el armónico azimutal dominante."""
+    """Mode label from the dominant azimuthal harmonic."""
     base = _LABELS.get(abs(n), f"|n|={abs(n)}")
     if n == 0:
         return base
@@ -195,12 +195,12 @@ def mode_label(n):
 
 @dataclass
 class HarmonicResult:
-    ns: np.ndarray            # armónicos n = −nmax..nmax
-    weights: np.ndarray       # |c_n|² normalizados (suma 1)
-    ring_r: np.ndarray        # radios de los anillos usados
+    ns: np.ndarray            # harmonics n = −nmax..nmax
+    weights: np.ndarray       # normalized |c_n|² (sum 1)
+    ring_r: np.ndarray        # radii of the rings used
     ring_coeffs: np.ndarray   # a_n(r), forma (n_rings, len(ns)[, ncomp])
     dominant: int
-    purity: float             # peso del armónico dominante
+    purity: float             # weight of the dominant harmonic
     label: str
     rmax: float
     extra: dict = field(default_factory=dict)
@@ -213,12 +213,12 @@ class HarmonicResult:
 
 
 def harmonic_decomposition(A, r, theta, mask, rmax, nmax=4, dr=None, conj=False):
-    """Descompone un mapa complejo A en armónicos e^{inθ} alrededor del centro.
+    """Decomposes a complex map A into harmonics e^{inθ} around the centre.
 
-    Para cada anillo [r, r+dr) dentro de rmax: a_n(r) = ⟨A e^{-inθ}⟩_anillo.
-    Peso P_n = Σ_anillos |a_n(r)|² r dr (robusto frente a nodos radiales), normalizado.
-    A puede ser (...) o (..., k) (p. ej. las 3 componentes locales): las potencias se suman.
-    Anillos con menos de 2·nmax+1 celdas se descartan (no resuelven los armónicos).
+    For each ring [r, r+dr) inside rmax: a_n(r) = ⟨A e^{-inθ}⟩_ring.
+    Weight P_n = Σ_rings |a_n(r)|² r dr (robust against radial nodes), normalized.
+    A can be (...) or (..., k) (e.g. the 3 local components): the powers are summed.
+    Rings with fewer than 2·nmax+1 cells are dropped (they cannot resolve the harmonics).
     """
     A = np.asarray(A)
     if conj:
@@ -226,7 +226,7 @@ def harmonic_decomposition(A, r, theta, mask, rmax, nmax=4, dr=None, conj=False)
     if A.ndim == r.ndim:
         A = A[..., None]
     if dr is None:
-        dr = rmax / 8  # mejor pasar dr ≈ tamaño de celda
+        dr = rmax / 8  # better pass dr ≈ cell size
     sel = mask & (r < rmax)
     rv, tv, Av = r[sel], theta[sel], A[sel]  # Av: (Ncell, k)
     ns = np.arange(-nmax, nmax + 1)
@@ -250,10 +250,10 @@ def harmonic_decomposition(A, r, theta, mask, rmax, nmax=4, dr=None, conj=False)
                           mode_label(dom), float(rmax))
 
 
-# --------------------------------------------------------------------------- amplitud / fase
+# --------------------------------------------------------------------------- amplitude / phase
 def amplitude_phase(A, mask=None, ref="max"):
-    """|A| normalizada a 1 y fase (rad) relativa a la celda de mayor amplitud (ref='max'),
-    a un ángulo fijo (ref=float) o absoluta (ref=None)."""
+    """|A| normalized to 1 and phase (rad) relative to the cell of largest amplitude (ref='max'),
+    to a fixed angle (ref=float) or absolute (ref=None)."""
     A = np.asarray(A)
     amp = np.abs(A)
     if mask is not None:
@@ -271,11 +271,11 @@ def amplitude_phase(A, mask=None, ref="max"):
 
 
 def unroll_tube(values, X, Y, Z, mask, nphi=None):
-    """Desenrolla un campo escalar (complejo o real) sobre la capa media del tubo.
+    """Unrolls a scalar field (complex or real) on the middle layer of the tube.
 
-    En cada capa z se toman las celdas con ρ cerca de ρ_mid = (ρmin+ρmax)/2 y se
-    promedian por bin de φ. Devuelve (z_axis, phi_centers, mapa (nz, nphi)) con
-    NaN donde no hay data.
+    In each z layer, the cells with ρ near ρ_mid = (ρmin+ρmax)/2 are taken and
+    averaged per φ bin. Returns (z_axis, phi_centers, map (nz, nphi)) with
+    NaN where there is no data.
     """
     values = np.asarray(values)
     nz = Z.shape[0]

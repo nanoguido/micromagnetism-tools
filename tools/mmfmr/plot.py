@@ -1,4 +1,4 @@
-"""Figuras (matplotlib) listas para publicación: tamaños de columna, fuentes 8–9 pt."""
+"""Publication-ready figures (matplotlib): column widths, 8–9 pt fonts."""
 from __future__ import annotations
 
 import numpy as np
@@ -15,7 +15,7 @@ _STYLE = {
 
 
 def style():
-    """Contexto de estilo: ``with style(): ...``"""
+    """Style context: ``with style(): ...``"""
     import matplotlib.pyplot as plt
     return plt.rc_context(_STYLE)
 
@@ -36,7 +36,7 @@ def _has_display():
 
 def plot_spectrum(f, y, peaks=(), ylabel=r"Im $\chi$ (arb. u.)", fmax=None, ax=None,
                   label_fmt="{:.2f}", color="C0", fit_curves=True, logy=False):
-    """Espectro con picos marcados y etiquetados en GHz."""
+    """Spectrum with peaks marked and labelled in GHz."""
     plt = _plt()
     from .spectrum import lorentzian
     with style():
@@ -73,11 +73,11 @@ def plot_spectrum(f, y, peaks=(), ylabel=r"Im $\chi$ (arb. u.)", fmax=None, ax=N
 
 def plot_unrolled_mode(z, phi, amp, phase, center=None, title=None, axes=None, unit=1e-9,
                        radius=None, amp_cut=0.05):
-    """Mapas desenrollados (z horizontal, φ vertical) de amplitud y fase.
+    """Unrolled maps (z horizontal, φ vertical) of amplitude and phase.
 
-    radius : si se da (m), el eje vertical es la longitud de arco R̄φ en nm (aspecto 1:1,
-    el skyrmion se ve sin deformar); si no, φ en grados.
-    amp_cut : la fase se oculta donde la amplitud normalizada < amp_cut.
+    radius : if given (m), the vertical axis is the arc length R̄φ in nm (aspect 1:1,
+    so the skyrmion is not distorted); otherwise φ in degrees.
+    amp_cut : the phase is hidden where the normalized amplitude < amp_cut.
     """
     plt = _plt()
     import matplotlib as mpl
@@ -118,7 +118,7 @@ def plot_unrolled_mode(z, phi, amp, phase, center=None, title=None, axes=None, u
 
 
 def plot_harmonics(res, ax=None, title=None):
-    """Barras de |c_n|² normalizados."""
+    """Bars of normalized |c_n|²."""
     plt = _plt()
     with style():
         if ax is None:
@@ -136,14 +136,14 @@ def plot_harmonics(res, ax=None, title=None):
 
 
 def plot_mode_summary(f, z, phi, amp, phase, res=None, center=None, radius=None):
-    """Figura combinada: amplitud, fase y (si hay) pesos armónicos.
+    """Combined figure: amplitude, phase and (if available) harmonic weights.
 
-    Con ``radius`` el mapa usa longitud de arco en nm con aspecto 1:1 y el ancho de
-    la figura se adapta a la razón largo/perímetro del tubo.
+    With ``radius`` the map uses arc length in nm with aspect 1:1 and the figure width
+    adapts to the length/perimeter ratio of the tube.
     """
     plt = _plt()
     with style():
-        h = 1.35  # alto de cada mapa (pulgadas)
+        h = 1.35  # height of each map (inches)
         if radius:
             ratio = (z[-1] - z[0]) / (2 * np.pi * radius)
             w = float(np.clip(h * ratio, 1.4, 5.5))
@@ -163,7 +163,7 @@ def plot_mode_summary(f, z, phi, amp, phase, res=None, center=None, radius=None)
 
 
 def save(fig, base, exts=("pdf", "png")):
-    """Guarda ``base.pdf`` y ``base.png`` (300 dpi, bbox ajustado) y cierra la figura."""
+    """Saves ``base.pdf`` and ``base.png`` (300 dpi, tight bbox) and closes the figure."""
     import matplotlib.pyplot as plt
     for ext in exts:
         fig.savefig(f"{base}.{ext}", dpi=300, bbox_inches="tight")

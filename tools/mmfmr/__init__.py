@@ -1,7 +1,7 @@
-"""mmfmr: análisis FMR / modos de onda de espín para salidas de mumax3.
+"""mmfmr: FMR / spin-wave mode analysis for mumax3 output.
 
-Módulos: io (tablas, OVF, mallas), spectrum (χ(f), PSD, picos, DFT de snapshots),
-modes (marco local del tubo, descomposición azimutal), plot (figuras).
+Modules: io (tables, OVF, meshes), spectrum (χ(f), PSD, peaks, snapshot DFT),
+modes (local tube frame, azimuthal decomposition), plot (figures).
 """
 from . import io, spectrum, modes  # noqa: F401
 from .io import read_table, read_ovf, write_ovf, Mesh, find_mode_pairs  # noqa: F401
