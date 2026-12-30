@@ -1,0 +1,69 @@
+/*
+	Benchmark C1: spin-orbit-torque driven Néel skyrmion in a flat film, compared with the Thiele equation.
+
+	Material: Pt/Co(0.4 nm) of Sampaio et al., Nat. Nanotechnol. 8, 839 (2013) (also used by Tomasello et al.,
+	Sci. Rep. 4, 6784 (2014)): Ms = 580 kA/m, A = 15 pJ/m, Ku = 0.8 MJ/m³, D = 3 mJ/m², α = 0.3.
+	Spin Hall angle θ_SH = 0.1 (our choice; the velocity is linear in θ_SH·j).
+	Periodic 128 x 128 nm film (no edges: the Thiele equation of an isolated skyrmion applies directly);
+	ext_centerBubble keeps the skyrmion in the window, ext_bubblepos gives its position.
+
+	For every current density j (along x, in the heavy metal) the relaxed skyrmion is driven for 1 ns twice:
+	  case 2k   : ext_Jhm = vector(j, 0, 0), ext_ThetaSH = θ_SH  (curvilinear SOT of the fork, n = z)
+	  case 2k+1 : J = vector(0, 0, j), FixedLayer = vector(0, 1, 0), Pol = θ_SH  (standard mumax3 recipe)
+	The two must give the same trajectory. Runs in a few minutes on one GPU.
+*/
+SetGridSize(128, 128, 1)
+SetCellSize(1e-9, 1e-9, 0.4e-9)
+SetPBC(2, 2, 0)
+
+Msat  = 580e3
+Aex   = 15e-12
+Ku1   = 0.8e6
+anisU = vector(0, 0, 1)
+Dind  = 3e-3
+alpha = 0.3
+theta := 0.1
+
+// relaxed skyrmion (core down)
+m = Uniform(0, 0, 1)
+m.SetInShape(Circle(15e-9), Uniform(0, 0, -1))
+relax()
+SaveAs(m, "m_relaxed")
+Flush()                                  // output is asynchronous: m_relaxed.ovf is read back below
+
+ext_BubbleMz = -1
+ext_centerBubble()
+caseid := -1.0
+jval := 0.0
+TableAdd(ext_bubblepos)
+TableAddVar(caseid, "case", "")
+TableAddVar(jval, "j", "A/m2")
+TableAutoSave(10e-12)
+
+// j = 0.5, 1, 2, 3 x 1e11 A/m²
+for k := 0.0; k < 3.5; k = k + 1.0 {
+	jval = 1e11 * k
+	if k == 0.0 {
+		jval = 0.5e11
+	}
+
+	// fork: heavy-metal current, polarization n × j with n = z
+	m.LoadFile("input.out/m_relaxed.ovf")  // output folder of input.mx3
+	caseid = 2.0 * k
+	ext_ThetaSH = theta
+	ext_Jhm = vector(jval, 0, 0)
+	TableSave()                          // row at the switch-on time
+	run(1e-9)
+	ext_Jhm = vector(0, 0, 0)
+
+	// standard recipe
+	m.LoadFile("input.out/m_relaxed.ovf")  // output folder of input.mx3
+	caseid = 2.0*k + 1.0
+	Pol = theta
+	FixedLayer = vector(0, 1, 0)
+	J = vector(0, 0, jval)
+	TableSave()                          // row at the switch-on time
+	run(1e-9)
+	J = vector(0, 0, 0)
+	Pol = 1
+}

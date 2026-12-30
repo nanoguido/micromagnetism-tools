@@ -106,6 +106,13 @@ around a guess curve), `ridge_k` (k for each f, one sign), `compare_curves`, `pl
 for curved geometries, unroll the maps first (e.g. `modes.unroll_tube`) and pass the unrolled lines as (nf, n) arrays
 with `d=` the arc-length step. Benchmarks A1–A3 (`benchmarks/`) use it.
 
+## Current-driven skyrmions (Thiele)
+
+`mmfmr.current` computes the Thiele tensors (gyrovector G and dissipation tensor 𝒟) from a relaxed magnetization,
+the spin–orbit-torque force, and the steady-state velocity for SOT (`thiele_sot`) and Zhang–Li STT (`thiele_stt`,
+with `stt_u` for the drift velocity u = P g μB j / (2 e Ms)); `fit_velocity` fits a trajectory. Benchmarks C1, C2 and
+C4 (`benchmarks/`) use it, with the tangential-current functions of the fork branch `tangent-current`.
+
 ## From Python
 
 ```python

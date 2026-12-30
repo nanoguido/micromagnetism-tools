@@ -39,6 +39,9 @@ Each benchmark reproduces a published curve and states its tolerance in `check.p
 | [A1](benchmarks/A1_venkat_waveguide) | Spin-wave dispersion standard problem (Venkat et al. 2013): mode maps vs 2D FFT, k → 0 Kittel limit | PASS |
 | [A2](benchmarks/A2_thin_film_dispersion) | Thin-film Damon–Eshbach and backward-volume dispersion vs Kalinikos–Slavin | PASS |
 | [A3](benchmarks/A3_dmi_nonreciprocity) | Interfacial-DMI nonreciprocity Δf ∝ D k (Moon et al. 2013) | PASS |
+| [C1](benchmarks/C1_sot_skyrmion_thiele) | SOT-driven skyrmion in a flat film vs Thiele (velocity, Hall angle) | PASS |
+| [C2](benchmarks/C2_skyrmion_nanotube_current) | Current-driven skyrmion on a nanotube (Wang et al. 2019); tangential, conserved current on a neck | PASS |
+| [C4](benchmarks/C4_spinwave_doppler_shift) | Current-induced spin-wave Doppler shift (Vlaminck & Bailleul 2008) | PASS |
 
 ## Fork extensions (branch `curvilinear-fmr`)
 

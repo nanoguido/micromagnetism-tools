@@ -1,0 +1,61 @@
+/*
+	Benchmark C2b (demonstration): a current-driven skyrmion crossing a neck of a modulated nanotube.
+
+	Same FeGe tube as cylinder.mx3 (outer radius 50 nm, thickness 20 nm measured radially, periodic along z), with a
+	neck R(z) = 50 nm - 15 nm exp(-z²/(40 nm)²) (profiles/neck_R50_A15_B40.txt).
+	The current follows the surface and is conserved: ext_TubeCurrent(I) gives j = I/(2πρd)(z + R'(z)ρ̂), so the
+	density in the neck (mid radius 25 nm) is 1.6 times the density far from it (mid radius 40 nm).
+	I = 5.03 mA, i.e. 1e12 A/m² far from the neck, as case 4 of cylinder.mx3.
+	ext_ZhangLiOneSided avoids spurious gradients where the current crosses the staircase of the curved surface.
+	Saves the current density J, its Oersted field (ext_TubeOerstedMask, not applied during the run) and
+	m·n every 20 ps for 1.2 ns. Runs in about 30 minutes on an RTX 2080 Ti.
+*/
+profile := "profiles/neck_R50_A15_B40.txt"
+R   := 50e-9
+thk := 20e-9
+
+SetGridSize(52, 52, 150)                 // 104 x 104 x 300 nm
+SetCellSize(2e-9, 2e-9, 2e-9)
+SetPBC(0, 0, 2)
+SetGeom(ext_ProfileTube(profile, thk))
+EnableDemag = true
+
+Msat  = 1.1e5
+Aex   = 8.78e-12
+Dbulk = 1.2e-3
+Ku1   = 2e5
+anisU = vector(0, 0, 1)
+alpha = 0.1
+Pol   = 0.5
+xi    = 0.5
+
+ext_NormalFromProfile(profile)
+ext_AnisUAlongNormal = true
+ext_ZhangLiOneSided = true
+
+// skyrmion seeded at phi = 0, z = -100 nm (far from the neck)
+m = ext_NormalConfig()
+m.SetInShape(Circle(20e-9).RotY(pi/2).Transl(0, 0, -100e-9).Intersect(XRange(0, inf)), Uniform(-1, 0, 0))
+relax()
+mn := Dot(m, ext_normal)
+SaveAs(m, "m_relaxed")
+SaveAs(mn, "mn_relaxed")
+SaveAs(ext_normal, "normal")
+
+Itot := 1e12 * pi * (R*R - (R-thk)*(R-thk))
+print("C2b: total current (A):", Itot)
+B_ext.Add(ext_TubeOerstedMask(), Itot)
+SaveAs(B_ext, "B_oersted")               // Oersted field of the tube current (saved only, not applied)
+B_ext.RemoveExtraTerms()
+
+ext_TubeCurrent(Itot)
+SaveAs(J, "J_tube")
+
+TableAdd(mn)
+TableAutoSave(10e-12)
+for i := 0; i <= 60; i++ {
+	SaveAs(mn, sprintf("mn_run_%03d", i))
+	if i < 60 {
+		run(20e-12)
+	}
+}
