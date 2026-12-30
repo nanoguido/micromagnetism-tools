@@ -9,10 +9,10 @@ Short, self-contained tutorials for the mumax3 fork and the mag-tools analysis p
 
 | # | tutorial | what you learn | needs a GPU |
 |---|---|---|---|
-| [00](00_install) | Install | build the fork, run its tests, set up the Python tools | yes |
+| [00](00_install) | Install | one command (`bash install.sh`) clones, builds and tests the fork | yes, ~1 min |
 | [01](01_fmr_standard_problem) | FMR standard problem (Baker *et al.* 2017) | a spectrum and the spatial profile of every mode from one run, with no snapshots | yes, ~6 min |
 | [02](02_curved_to_flat) | From a curved shell to a flat film | the full derivation (LaTeX + PDF) of the curvature-induced DMI and anisotropy for any surface, checked with sympy | no |
-| [03](03_curvilinear_anisotropy_dmi) | Anisotropy and DMI along the surface normal | how to give mumax3 a normal (profile, geometry, file), skyrmions on tubes, and the staircase test | yes, ~30 min |
+| [03](03_curvilinear_anisotropy_dmi) | Anisotropy and DMI along the surface normal | `hello_normal.mx3` (seconds), how to give mumax3 a normal, skyrmions on cylinders vs the flat model, the staircase test | yes, seconds to ~40 min |
 
 In preparation:
 

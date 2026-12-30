@@ -19,10 +19,10 @@ holds everything around it.
 
 | # | tutorial |
 |---|---|
-| [00](tutorials/00_install) | Install the fork and the tools |
+| [00](tutorials/00_install) | Install the fork in one command (`install.sh`) and the tools |
 | [01](tutorials/01_fmr_standard_problem) | FMR standard problem: spectrum and mode profiles from one run, no snapshots |
 | [02](tutorials/02_curved_to_flat) | From a curved shell to an equivalent flat film: full derivation (LaTeX/PDF) checked with sympy |
-| [03](tutorials/03_curvilinear_anisotropy_dmi) | Anisotropy and DMI along the surface normal: tubes, bulges, necks and the staircase test |
+| [03](tutorials/03_curvilinear_anisotropy_dmi) | Anisotropy and DMI along the surface normal: a 5-second first example, skyrmions on cylinders, and the staircase test |
 
 ## Fork extensions (branch `curvilinear-fmr`)
 

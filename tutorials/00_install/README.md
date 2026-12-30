@@ -30,7 +30,24 @@ You need an NVIDIA GPU with its driver, the CUDA toolkit (≤ 12.9), Go 1.22 and
 precompiled (PTX) in the repository, so `nvcc` is only needed if you change a `.cu` file. For the analysis you need
 Python ≥ 3.9 with numpy, scipy and matplotlib; tutorial 02 also needs sympy.
 
-## Build
+## Install in one command
+
+```bash
+curl -O https://raw.githubusercontent.com/nanoguido/micromagnetism-tools/main/tutorials/00_install/install.sh
+bash install.sh                      # clones, builds and tests; about 30 s plus the tests
+export PATH="$PWD/mumax3-curvilinear/bin:$PATH"
+mumax3 hello_normal.mx3              # tutorials/03_curvilinear_anisotropy_dmi: runs in a few seconds
+```
+
+`install.sh` finds CUDA by itself (or takes `CUDA_HOME=...`), clones the branch `curvilinear-fmr`, builds `mumax3`
+and runs the four tests of the extensions, printing `PASS` or `FAIL` for each. On a login node without GPU use
+`NO_TEST=1 bash install.sh`. On our cluster it builds in 28 s and all four tests pass.
+
+Running a simulation is then the same as with plain mumax3: `mumax3 file.mx3` writes `file.out/`.
+
+## Build by hand
+
+The script does the following:
 
 ```bash
 git clone https://github.com/nanoguido/3.git mumax3
@@ -46,7 +63,7 @@ export LD_LIBRARY_PATH=$CUDA_HOME/lib64:$LD_LIBRARY_PATH
 export GOTOOLCHAIN=local
 
 GOBIN=$PWD/bin go install ./cmd/mumax3
-./bin/mumax3 -version
+./bin/mumax3 -h 2>&1 | head -3   # prints the usage if the build worked
 ```
 
 ## Check the extensions
