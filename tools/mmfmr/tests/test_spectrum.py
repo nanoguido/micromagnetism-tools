@@ -119,3 +119,15 @@ def test_pulse_field_matches_mumax_sinc():
     t = np.array([t0, t0 + 1 / (2 * fc), t0 + 0.3e-12])
     x = 2 * np.pi * fc * (t[2] - t0)
     np.testing.assert_allclose(pulse_field(f"sinc:fc={fc},t0={t0},b={b}", t), [b, 0, b * np.sin(x) / x], atol=1e-15)
+
+
+def test_uniform_time_given_dt_and_callable():
+    """A given dt defines the grid; a callable signal is evaluated on it, not interpolated."""
+    from mmfmr.spectrum import uniform_time
+    rng = np.random.default_rng(0)
+    t = 5e-12 * np.arange(200) + rng.uniform(0, 5e-13, 200)      # TableAutoSave-like jitter
+    f = lambda tt: np.sin(2 * np.pi * 40e9 * tt)
+    tu, dt, (a, b), res = uniform_time(t, np.cos(1e9 * t), f, dt=5e-12)
+    assert res and dt == 5e-12
+    np.testing.assert_allclose(np.diff(tu), 5e-12, rtol=1e-9)
+    np.testing.assert_allclose(b, f(tu))

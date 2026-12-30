@@ -1,7 +1,7 @@
 """Dynamic susceptibility on a flat 10 nm film: Pt/Co/Ta multilayer (Néel) against its Bloch twin (bulk D).
 
 χ(f) = m̃(f)/B̃(f), with B(t) the analytic sinc pulse of the run (fc = 40 GHz, t0 = 75 ps, 2 mT), computed with
-  python -m mmfmr spectrum RUN --m mz --pulse sinc:fc=40e9,t0=75e-12,b=2e-3 --subtract linear
+  python -m mmfmr spectrum RUN --m mz --pulse sinc:fc=40e9,t0=75e-12,b=2e-3 --dt 5 --subtract linear
 The Bloch twin with the same |D| (1.3 mJ/m²) is left out: its skyrmion (r ≈ 48 nm) is not stable during the
 ringdown, and its spectrum is a comb of drift artefacts.
 """
@@ -31,7 +31,7 @@ for k, (comp, title, fmax, ylab) in enumerate([
     ax[k].set_title(title, fontsize=11, loc="left"); ax[k].set_ylabel(ylab)
     ax[k].set_xlabel("frequency (GHz)"); ax[k].grid(alpha=.3)
 ax[0].legend(fontsize=8.5, loc="upper left")
-ax[0].text(0.99, 0.03, r"$\alpha$ = 0.02, 8 ns ringdown, $\Delta f$ = 0.125 GHz", transform=ax[0].transAxes,
+ax[0].text(0.99, 0.03, r"$\alpha$ = 0.02, 8 ns ringdown, $dt$ = 5 ps, $\Delta f$ = 0.125 GHz", transform=ax[0].transAxes,
            ha="right", fontsize=8, color="0.4")
 fig.tight_layout(); fig.savefig("spectra_neel_bloch.pdf"); fig.savefig("spectra_neel_bloch.png", dpi=150)
 print("ok")

@@ -53,15 +53,16 @@ def cmd_spectrum(a):
     fmin = a.fmin * 1e9 if a.fmin is not None else None
     fmax = a.fmax * 1e9 if a.fmax is not None else None
     tmin = a.tmin * 1e-9 if a.tmin is not None else None
+    dt = a.dt * 1e-12 if a.dt is not None else None
     bname = a.b
     if a.pulse:
-        b_t = pulse_field(a.pulse, t)
+        b_t = lambda tt: pulse_field(a.pulse, tt)   # evaluated on the final time grid
         bname = "pulse"
     elif a.b:
         b_t = tab[a.b]
     if a.b or a.pulse:
         sp = susceptibility(t, m, b_t, window=a.window, pad=a.pad, rel_tol=a.rel_tol,
-                            subtract=a.subtract, t_min=tmin)
+                            subtract=a.subtract, t_min=tmin, dt=dt)
         y = sp.quantity(a.quantity)
         if a.quantity == "abs":   # the fit uses |χ|², which is Lorentzian
             y = sp.quantity("abs2")
@@ -75,7 +76,7 @@ def cmd_spectrum(a):
             if fmax is None:
                 fmax = ok.max()
     else:
-        sp = psd(t, m, window=a.window, pad=a.pad, t_min=tmin)
+        sp = psd(t, m, window=a.window, pad=a.pad, t_min=tmin, dt=dt)
         y = sp.quantity()
         ylabel = f"PSD of δ{a.m} (arb. u.)"
         tag = f"psd_{a.m}"
@@ -101,7 +102,7 @@ def cmd_spectrum(a):
     rows = [p.to_dict() for p in peaks]
     with open(os.path.join(out, f"peaks_{tag}.json"), "w") as fh:
         json.dump({"table": os.path.abspath(tpath), "m": a.m, "b": a.b, "pulse": a.pulse, "quantity": a.quantity,
-                   "window": a.window, "pad": a.pad, "dt": sp.dt, "n_samples": sp.n_samples,
+                   "window": a.window, "pad": a.pad, "subtract": a.subtract, "dt": sp.dt, "n_samples": sp.n_samples,
                    "peaks": rows}, fh, indent=2)
     with open(os.path.join(out, f"peaks_{tag}.csv"), "w", newline="") as fh:
         w = csv.writer(fh)
@@ -307,6 +308,8 @@ def main(argv=None):
                    help="quantity for peaks (abs → |χ|² is used)")
     s.add_argument("--fmin", type=float, help="GHz"); s.add_argument("--fmax", type=float, help="GHz")
     s.add_argument("--tmin", type=float, help="discard t < tmin (ns)")
+    s.add_argument("--dt", type=float, help="uniform time step for the FFT in ps, e.g. the TableAutoSave "
+                                            "interval (default: median step of the table)")
     s.add_argument("--prominence", type=float, default=0.05, help="prominence relative to the maximum")
     s.add_argument("--no-fit", action="store_true", help="do not fit Lorentzians")
     s.add_argument("-o", "--out", help="output folder (default run_dir/analysis)")

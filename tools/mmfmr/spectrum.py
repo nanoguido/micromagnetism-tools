@@ -21,25 +21,28 @@ __all__ = [
 
 
 # --------------------------------------------------------------------------- muestreo
-def uniform_time(t, *signals, rel_tol=1e-3):
+def uniform_time(t, *signals, rel_tol=1e-3, dt=None):
     """Ensures uniform sampling.
 
     Removes repeated / non-increasing times. If max|Δt - median| > rel_tol·median,
-    interpolates linearly onto a uniform grid with dt = median(Δt).
-    Returns (t_uniform, dt, [signals...], resampled: bool).
+    interpolates linearly onto a uniform grid with dt = median(Δt), or with the given dt
+    (e.g. the nominal TableAutoSave interval). A given dt always defines the grid.
+    A signal may be a callable f(t) (an analytic pulse): it is evaluated on the final grid
+    instead of being interpolated. Returns (t_uniform, dt, [signals...], resampled: bool).
     """
+    dt_req = dt
     t = np.asarray(t, float)
     tmax = np.maximum.accumulate(t)
     keep = np.concatenate([[True], t[1:] > tmax[:-1]])  # estrictamente creciente
     t = t[keep]
-    sig = [np.asarray(s)[keep] for s in signals]
+    sig = [s if callable(s) else np.asarray(s)[keep] for s in signals]
     d = np.diff(t)
-    dt = float(np.median(d))
+    dt = float(np.median(d)) if dt_req is None else float(dt_req)
     if np.max(np.abs(d - dt)) <= rel_tol * dt:
-        return t, dt, sig, False
-    n = int(np.floor((t[-1] - t[0]) / dt)) + 1
+        return t, dt, [s(t) if callable(s) else s for s in sig], False
+    n = int(np.floor((t[-1] - t[0]) / dt + 1e-9)) + 1
     tu = t[0] + dt * np.arange(n)
-    sig = [np.interp(tu, t, s) for s in sig]
+    sig = [s(tu) if callable(s) else np.interp(tu, t, s) for s in sig]
     warnings.warn(f"non-uniform sampling (Δt from {d.min():.3e} to {d.max():.3e} s): "
                   f"interpolated to dt = {dt:.3e} s")
     return tu, dt, sig, True
@@ -96,12 +99,13 @@ class Spectrum:
 
 
 def susceptibility(t, m, b, window="none", pad=1, rel_tol=1e-3, subtract="first",
-                   t_min=None, t_max=None, subtract_b=None, convention="physics"):
+                   t_min=None, t_max=None, subtract_b=None, convention="physics", dt=None):
     """χ(f) = FFT(δm)/FFT(B) using the real time axis.
 
     Parameters
     ----------
-    t, m, b : 1D arrays (time in s, response, excitation field).
+    t, m, b : 1D arrays (time in s, response, excitation field); b may be a callable b(t).
+    dt : resample onto this uniform step (s); default: median step, only if needed.
     window : 'none' | 'hann' | 'half-hann' (applied equally to δm and B).
     pad : zero-padding factor (nfft = power of 2 ≥ pad·N).
     rel_tol : masked (NaN) where |B̃| < rel_tol·max|B̃|.
@@ -116,7 +120,8 @@ def susceptibility(t, m, b, window="none", pad=1, rel_tol=1e-3, subtract="first"
         sel &= t >= t_min
     if t_max is not None:
         sel &= t <= t_max
-    t, dt, (m, b), res = uniform_time(t[sel], np.asarray(m)[sel], np.asarray(b)[sel])
+    b = b if callable(b) else np.asarray(b)[sel]
+    t, dt, (m, b), res = uniform_time(t[sel], np.asarray(m)[sel], b, dt=dt)
     w = make_window(len(t), window)
     dm = _baseline(m, subtract) * w
     db = _baseline(b, subtract_b) * w
@@ -135,7 +140,7 @@ def susceptibility(t, m, b, window="none", pad=1, rel_tol=1e-3, subtract="first"
     return Spectrum(f, chi, "chi", dt, len(t), window, res)
 
 
-def psd(t, m, window="hann", pad=1, subtract="mean", t_min=None, t_max=None):
+def psd(t, m, window="hann", pad=1, subtract="mean", t_min=None, t_max=None, dt=None):
     """One-sided power spectral density of δm (units of m²/Hz)."""
     t = np.asarray(t, float)
     sel = np.ones(len(t), bool)
@@ -143,7 +148,7 @@ def psd(t, m, window="hann", pad=1, subtract="mean", t_min=None, t_max=None):
         sel &= t >= t_min
     if t_max is not None:
         sel &= t <= t_max
-    t, dt, (m,), res = uniform_time(t[sel], np.asarray(m)[sel])
+    t, dt, (m,), res = uniform_time(t[sel], np.asarray(m)[sel], dt=dt)
     w = make_window(len(t), window)
     x = _baseline(m, subtract) * w
     nf = _nfft(len(t), pad)
