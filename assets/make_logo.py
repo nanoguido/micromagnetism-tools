@@ -51,8 +51,19 @@ ax.set_aspect("equal"); ax.axis("off"); icono(ax); guardar(fig, "logo_icon"); pl
 # logo horizontal con texto
 fig = plt.figure(figsize=(7.5, 2.0)); ax = fig.add_axes([0, 0, 0.267, 1]); ax.set_xlim(0, 1); ax.set_ylim(0, 1)
 ax.set_aspect("equal"); ax.axis("off"); icono(ax)
-tx = fig.add_axes([0.28, 0, 0.72, 1]); tx.axis("off")
-tx.text(0.0, 0.58, "micromagnetism", fontsize=30, fontweight="bold", color=AZUL, va="center", family="DejaVu Sans")
-tx.text(0.0, 0.27, "tools  ·  mumax3 · FMR · curvilinear", fontsize=15, color=CIAN, va="center", family="DejaVu Sans")
+tx = fig.add_axes([0.28, 0, 0.72, 1]); tx.axis("off"); tx.set_xlim(0, 1); tx.set_ylim(0, 1)
+from matplotlib.font_manager import FontProperties
+F_LIGHT = FontProperties(fname="/System/Library/Fonts/Avenir.ttc")            # Avenir Book
+F_BOLD = FontProperties(fname="/System/Library/Fonts/Avenir Next.ttc")        # Avenir Next Bold
+F_MONO = FontProperties(fname="/System/Library/Fonts/Menlo.ttc")
+fig.canvas.draw(); rend = fig.canvas.get_renderer()
+def ancho(t):  # ancho de un texto en coordenadas del eje
+    bb = t.get_window_extent(rend).transformed(tx.transData.inverted()); return bb.x1 - bb.x0
+t1 = tx.text(0.0, 0.60, "micro", fontproperties=F_LIGHT, fontsize=34, color=CIAN, va="center")
+tx.text(ancho(t1) - 0.012, 0.60, "magnetism", fontproperties=F_BOLD, fontsize=34, color=AZUL, va="center")
+# etiqueta "tools" en una píldora y palabras clave en monoespaciada
+pill = tx.text(0.008, 0.25, " tools ", fontproperties=F_MONO, fontsize=15, color=TINTA, va="center", fontweight="bold",
+               bbox=dict(boxstyle="round,pad=0.35,rounding_size=0.6", fc=CIAN, ec="none"))
+tx.text(ancho(pill) + 0.05, 0.25, "mumax3 · FMR · curvilinear", fontproperties=F_MONO, fontsize=14, color="#7f8ea3", va="center")
 guardar(fig, "logo"); plt.close(fig)
 print("ok")
