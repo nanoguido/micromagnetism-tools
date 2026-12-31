@@ -20,7 +20,7 @@ reproduces the simplest curve of a published theory, simulation or experiment an
 | [C4](C4_spinwave_doppler_shift) | Current-induced spin-wave Doppler shift δω = u k | Vlaminck & Bailleul, Science 322, 410 (2008); Haidar et al., arXiv:1311.0676 | PASS |
 | [E1](E1_magnetoelastic_kittel) | Magnetoelastic coupling: Kittel shift under strain, tensor shear convention, per-cell strain OVFs from `mmfmr.strain` on a modulated tube | Vanderveken et al., Open Res. Europe 1, 35 (2021) | PASS |
 
-C benchmarks need the fork branch `tangent-current` (tangential currents, conserved tube current, Oersted field,
+C benchmarks need the current functions of the fork (branch `tangent-current`, merged into `curvilinear-fmr` at 1d52d27f) (tangential currents, conserved tube current, Oersted field,
 curvilinear spin–orbit torque `ext_Jhm`); the build and commit used are recorded in each README.
 
 Run a benchmark on a SLURM cluster with `submit.sh <input.mx3> <label>`, then `python check.py <run>/input.out`.

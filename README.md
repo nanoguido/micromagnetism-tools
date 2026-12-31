@@ -105,8 +105,8 @@ An incremental path, from the FMR standard problem to skyrmion modes on curved n
 
 ## 🧩 Fork extensions
 
-Branch `curvilinear-fmr` of [nanoguido/3](https://github.com/nanoguido/3); currents on curved films are on branch
-`tangent-current`.
+Branch `curvilinear-fmr` of [nanoguido/3](https://github.com/nanoguido/3), which also includes the currents on curved
+films (`ext_TangentCurrent`, `ext_TubeCurrent`, `ext_Jhm`) and a fix of the magnetoelastic shear energy.
 
 ```go
 SetGeom(ext_ProfileTube("profile.txt", 10e-9))   // tube with outer radius R(z) read from a file
@@ -117,6 +117,8 @@ ext_DindAlongNormal  = true                     // interfacial DMI with respect 
 m = ext_NormalConfig()                          // m along the normal
 ext_ModeMaps(m, 0.5e9, 20e9, 0.05e9)            // per-cell Fourier transform on the GPU during run()
 ext_SaveModeMaps()                              // modemap_f<GHz>_re/_im.ovf
+ext_TubeCurrent(I)                              // conserved current along a tube, tangent to the surface
+ext_Jhm = vector(0, 0, j); ext_ThetaSH = 0.1    // curvilinear spin–orbit torque, σ = n × ĵ
 ```
 
 ## 🗺️ Where things are
