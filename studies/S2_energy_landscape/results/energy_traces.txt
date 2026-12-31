@@ -1,0 +1,14 @@
+blo_D11_R100_A0                          t_end=0.431 ns  E_min=-2.08139120e-17 at 0.150 ns  E_end=-2.08137250e-17  rise after min = 1.87e-22 J = 0.0140 At
+blo_D11_R100_A0_B400_seed6               t_end=0.352 ns  E_min=-2.08137320e-17 at 0.352 ns  E_end=-2.08137320e-17  rise after min = 0.00e+00 J = 0.0000 At
+blo_D11_R100_A0_B400_seed20              t_end=0.532 ns  E_min=-2.08138580e-17 at 0.340 ns  E_end=-2.08137150e-17  rise after min = 1.43e-22 J = 0.0107 At
+blo_D11_R100_Ap5_B400_seed12             t_end=0.426 ns  E_min=-2.19007610e-17 at 0.140 ns  E_end=-2.19003800e-17  rise after min = 3.81e-22 J = 0.0286 At
+blo_D11_R100_Ap10_B400                   t_end=0.410 ns  E_min=-2.30117050e-17 at 0.140 ns  E_end=-2.30113340e-17  rise after min = 3.71e-22 J = 0.0278 At
+blo_D11_R100_Ap10_B400_seed6             t_end=0.450 ns  E_min=-2.30113920e-17 at 0.270 ns  E_end=-2.30113390e-17  rise after min = 5.30e-23 J = 0.0040 At
+blo_D11_R100_Ap10_B400_seed20            t_end=0.510 ns  E_min=-2.30117500e-17 at 0.300 ns  E_end=-2.30113200e-17  rise after min = 4.30e-22 J = 0.0322 At
+blo_D11_R100_Ap20_B400                   t_end=0.424 ns  E_min=-2.52093600e-17 at 0.140 ns  E_end=-2.52090920e-17  rise after min = 2.68e-22 J = 0.0201 At
+S2free_Ap20_r12.2                        t_end=0.372 ns  E_min=-2.52097750e-17 at 0.040 ns  E_end=-2.52090890e-17  rise after min = 6.86e-22 J = 0.0514 At
+blo_D11_R102_A0_cyl                      t_end=0.437 ns  E_min=-2.12953610e-17 at 0.140 ns  E_end=-2.12950550e-17  rise after min = 3.06e-22 J = 0.0229 At
+blo_D11_R104_A0_cyl                      t_end=0.436 ns  E_min=-2.17280600e-17 at 0.140 ns  E_end=-2.17277150e-17  rise after min = 3.45e-22 J = 0.0259 At
+blo_D11_R106_A0_cyl                      t_end=0.437 ns  E_min=-2.21478450e-17 at 0.140 ns  E_end=-2.21475080e-17  rise after min = 3.37e-22 J = 0.0253 At
+blo_D11_R100_A0_B400_phi45               t_end=0.368 ns  E_min=-2.08139300e-17 at 0.130 ns  E_end=-2.08136280e-17  rise after min = 3.02e-22 J = 0.0226 At
+blo_D11_R100_Ap5_B400_phi45              t_end=0.360 ns  E_min=-2.19008600e-17 at 0.140 ns  E_end=-2.19006030e-17  rise after min = 2.57e-22 J = 0.0193 At

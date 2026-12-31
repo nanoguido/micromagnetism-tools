@@ -1,0 +1,13 @@
+== A0: E_relaxed (phi=0 relaxed state, loaded in both jobs): -2.0813721707e-17 / -2.0813722997e-17
+   ansatz at the relaxed (r, w): phi=0 +0.0718 At, phi=45 +0.0815 At
+   w=7: min r phi=0 11.48 nm (+0.1987 At), phi=45 10.84 nm (+0.1672 At); E45-E0 over r: [-0.1161, -0.0754, -0.0376, -0.002, 0.0311, 0.0613, 0.0891]
+   w=8: min r phi=0 12.60 nm (+0.0655 At), phi=45 11.79 nm (+0.0972 At); E45-E0 over r: [-0.0973, -0.0541, -0.0135, 0.0246, 0.06, 0.0931, 0.124]
+   w=9: min r phi=0 12.56 nm (+0.3279 At), phi=45 11.61 nm (+0.3727 At); E45-E0 over r: [-0.0848, -0.0401, 0.0016, 0.0415, 0.0784, 0.1131, 0.1449]
+== Ap10: E_relaxed (phi=0 relaxed state, loaded in both jobs): -2.3011335680e-17 / -2.3011335221e-17
+   ansatz at the relaxed (r, w): phi=0 +0.0523 At, phi=45 +0.1442 At
+   w=7: min r phi=0 11.38 nm (+0.1378 At), phi=45 11.17 nm (+0.2091 At); E45-E0 over r: [0.0543, 0.0586, 0.0681, 0.0811, 0.0965, 0.1142, 0.1317]
+   w=8: min r phi=0 12.50 nm (+0.0116 At), phi=45 12.12 nm (+0.1342 At); E45-E0 over r: [0.0818, 0.0896, 0.1019, 0.1174, 0.1351, 0.1538, 0.1732]
+   w=9: min r phi=0 12.44 nm (+0.2747 At), phi=45 12.00 nm (+0.4222 At); E45-E0 over r: [0.1018, 0.1122, 0.1263, 0.1434, 0.1625, 0.1825, 0.2032]
+   control A0 phi=0 via rotated path (np.float64(11.0), np.float64(8.0)): dE = -1.92e-25 J
+   control A0 phi=0 via rotated path (np.float64(12.0), np.float64(8.0)): dE = +2.02e-24 J
+   control A0 phi=0 via rotated path (np.float64(13.0), np.float64(8.0)): dE = -2.11e-24 J
