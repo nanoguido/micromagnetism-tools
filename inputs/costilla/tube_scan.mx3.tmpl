@@ -35,7 +35,7 @@ SaveAs(m, "m_initial"); SaveAs(ext_normal, "normal")
 // Short dynamic stage (alpha = 0.5) with snapshots: does the skyrmion drift or collapse in place?
 alpha = 0.5
 TableAutoSave(10e-12)
-AutoSave(mn, 50e-12)
+// AutoSave(mn, 50e-12): disabled, every snapshot of this unnamed quantity is a full-size OVF ("unnamed.*engine.dotProduct*.ovf"); mn is saved at the end
 run(1e-9)
 TableAutoSave(0)
 AutoSave(mn, 0)

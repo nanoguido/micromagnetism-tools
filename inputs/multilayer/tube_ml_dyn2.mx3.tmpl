@@ -36,7 +36,7 @@ m.SetInShape(Circle(2*rsk).RotY(pi/2).Intersect(XRange(0, inf)), Uniform(-1, 0, 
 mn := Dot(m, ext_normal)
 TableAdd(E_total); TableAdd(E_demag); TableAdd(MaxTorque)
 TableAutoSave(10e-12)
-AutoSave(mn, 100e-12)
+// AutoSave(mn, 100e-12): disabled, every snapshot of this unnamed quantity is a full-size OVF ("unnamed.*engine.dotProduct*.ovf"); mn is saved at the end
 run(@TDYN@e-12)
 TableSave()
 SaveAs(m, "m_final")

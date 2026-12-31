@@ -23,7 +23,7 @@ solve_code() {
     minimize) echo "minimize()" ;;
     run)      echo "run(5e-9)" ;;
     runrelax) echo "run(2e-9); relax()" ;;
-    llg)      echo "TableAutoSave(10e-12); AutoSave(mn, 50e-12); RunWhile((MaxTorque.Get() > 1e-4) \&\& (t < 0.2e-9)); TableAutoSave(0); AutoSave(mn, 0)" ;;
+    llg)      echo "TableAutoSave(10e-12); RunWhile((MaxTorque.Get() > 1e-4) \&\& (t < 0.2e-9)); TableAutoSave(0)" ;;
     *) echo "unknown solver $1" >&2; exit 2 ;;
   esac
 }

@@ -34,7 +34,7 @@ m.LoadFile("m_start.ovf")   // continuation of 20261230-093652_ml_R100_Am20_B400
 mn := Dot(m, ext_normal)
 TableAdd(E_total); TableAdd(E_demag); TableAdd(MaxTorque)
 TableAutoSave(10e-12)
-AutoSave(mn, 100e-12)
+// AutoSave(mn, 100e-12): disabled, every snapshot of this unnamed quantity is a full-size OVF ("unnamed.*engine.dotProduct*.ovf"); mn is saved at the end
 tend := 0.0
 for i := 0; i < 9; i++ {
 	tend = tend + 0.5e-9

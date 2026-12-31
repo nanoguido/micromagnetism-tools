@@ -29,7 +29,7 @@ mn := Dot(m, ext_normal)
 TableAdd(E_total); TableAdd(E_exch); TableAdd(E_demag); TableAdd(MaxTorque)
 SaveAs(m, "m_initial")
 TableAutoSave(10e-12)
-AutoSave(mn, 100e-12)
+// AutoSave(mn, 100e-12): disabled, every snapshot of this unnamed quantity is a full-size OVF ("unnamed.*engine.dotProduct*.ovf"); mn is saved at the end
 run(@TDYN@e-12)
 TableSave()
 SaveAs(m, "m_final")
