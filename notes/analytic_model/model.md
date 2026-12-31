@@ -71,6 +71,13 @@ Towards R_mid ≈ 9.8 nm (κ_eff = D_c/D_crit(K_c) → 1) confinement is lost: t
 the opposite of a collapse. The continuous barrier to Belavin–Polyakov collapse (8πAd − E_min) rises from ≈ 116 kT
 (flat) to 124 kT (R = 50) and 159 kT (R = 25). Figures: `E_rho.png` and `cylinder.png`.
 
+**OOMMF profile parameters (from the OOMMF script SIMU_P1.py).** R(z) = R0 + amp [tanh(δz + a) − tanh(δz − a)],
+with a = −1 and h0 = −0.6. `P` (`Amp` in the script) is the depth of the modulation in nm: amp = −P/(2 tanh a), so
+R(0) = R0 − P. `Esp` is its axial length in nm: δ = (2/Esp)·acosh[(2 sinh 2a − h0 cosh 2a)/h0], i.e. the bracket equals
+h0 at z = ±Esp/4 (39 % of the central deviation) and has decayed to 3.4 % at z = ±Esp/2, so Esp is the full length
+of the modulation. For Esp = 400 nm the half width at half depth is 87 nm (a Gaussian with the same HWHM has
+B = 104 nm ≈ Esp/3.85).
+
 **OOMMF boundary (tanh profile).** At all points of the boundary, the model predicts at z = 0:
 
 * bulge (P < 0 with the formula): ρ(0) = 6.77–7.01 nm and U(0) between −0.4 and +4.5 kT;
