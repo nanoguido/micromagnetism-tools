@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Skyrmion en nanotubo modulado</title>
-<meta name="claude:search" content="Esquema interactivo de un nanotubo con una modulación gaussiana de radio, con un skyrmion en el centro. Se mueven la amplitud A, el ancho B y el radio R, y la página dibuja el perfil, la curvatura media a lo largo del eje, el mapa de regímenes en el plano A-B y cómo se corren y separan los modos del skyrmion de Néel y de Bloch. Es un explicador de física de magnetismo curvilíneo.">
+<title>Skyrmion in a modulated nanotube</title>
+<meta name="claude:search" content="Interactive schematic of a nanotube with a Gaussian radius modulation, with a skyrmion at the centre. You move the amplitude A, the width B and the radius R, and the page draws the profile, the mean curvature along the axis, the regime map in the A-B plane and how the modes of the Néel and Bloch skyrmion shift and split. It is an explainer of curvilinear magnetism physics.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -43,26 +43,26 @@ button:focus-visible{outline:2px solid var(--cob)}
 </head>
 <body>
 <header class="strip">
-<h1>Skyrmion en un nanotubo modulado</h1>
-<p>Perfil R(z) = R + A·exp(−z²/B²). Con A &gt; 0 el tubo se abulta (R_mod &gt; R), con A &lt; 0 se estrecha (cuello). El skyrmion está en el centro, z = 0. Mueve A, B y R y mira qué cambia.</p>
+<h1>Skyrmion in a modulated nanotube</h1>
+<p>Profile R(z) = R + A·exp(−z²/B²). With A &gt; 0 the tube bulges (R_mod &gt; R), with A &lt; 0 it narrows (neck). The skyrmion is at the centre, z = 0. Move A, B and R and see what changes.</p>
 </header>
 
 <section class="band top">
 <div class="panel">
-<svg id="tube" viewBox="0 0 800 420" role="img" aria-label="Perfil del tubo con el skyrmion en el centro y la curvatura media H(z) a lo largo del eje"></svg>
+<svg id="tube" viewBox="0 0 800 420" role="img" aria-label="Tube profile with the skyrmion at the centre and the mean curvature H(z) along the axis"></svg>
 </div>
 <div class="panel">
-<label for="A">Amplitud A <span id="Av"></span></label>
+<label for="A">Amplitude A <span id="Av"></span></label>
 <input id="A" type="range" min="-30" max="30" step="1" value="-15">
-<label for="B">Ancho B <span id="Bv"></span></label>
+<label for="B">Width B <span id="Bv"></span></label>
 <input id="B" type="range" min="20" max="200" step="2" value="40">
-<label for="R">Radio del tubo R <span id="Rv"></span></label>
+<label for="R">Tube radius R <span id="Rv"></span></label>
 <input id="R" type="range" min="30" max="120" step="2" value="50">
 <div class="pre">
-<button data-a="-15" data-b="40">Cuello angosto</button>
-<button data-a="15" data-b="40">Abultamiento angosto</button>
-<button data-a="15" data-b="140">Abultamiento ancho</button>
-<button data-a="0" data-b="100">Cilindro</button>
+<button data-a="-15" data-b="40">Narrow neck</button>
+<button data-a="15" data-b="40">Narrow bulge</button>
+<button data-a="15" data-b="140">Wide bulge</button>
+<button data-a="0" data-b="100">Cylinder</button>
 </div>
 <div class="read" id="read"></div>
 <div id="regime"></div>
@@ -70,23 +70,23 @@ button:focus-visible{outline:2px solid var(--cob)}
 </section>
 
 <section class="band">
-<h2>El signo del efecto lo decide B, no solo A</h2>
-<p class="lead">Respecto del cilindro, la curvatura media en el centro cambia en δH ≈ A(2/B² − 1/R²)/2. Bajo la línea B = √2·R (modulación angosta) δH tiene el signo de A; sobre ella (ancha) domina el cambio de radio y el signo se invierte. La anisotropía de curvatura Δ, en cambio, siempre baja con A &gt; 0 y sube con A &lt; 0. Otra línea, B = √6·R (Costilla et al., arXiv:2612.27145), decide si el centro es un máximo o un mínimo local de H, es decir, la estabilidad posicional. Entre √2·R y √6·R el skyrmion sigue anclado en el centro, pero el corrimiento de frecuencia ya invirtió su signo.</p>
-<div class="panel"><svg id="map" viewBox="0 0 800 360" role="img" aria-label="Mapa en el plano A-B del signo de delta H, separado por la recta B igual a raíz de dos por R"></svg></div>
+<h2>The sign of the effect is decided by B, not only A</h2>
+<p class="lead">Relative to the cylinder, the mean curvature at the centre changes by δH ≈ A(2/B² − 1/R²)/2. Below the line B = √2·R (narrow modulation) δH has the sign of A; above it (wide) the change of radius dominates and the sign flips. The curvature anisotropy Δ, in contrast, always decreases with A &gt; 0 and increases with A &lt; 0. Another line, B = √6·R (Costilla et al., arXiv:2612.27145), decides whether the centre is a local maximum or minimum of H, i.e. the positional stability. Between √2·R and √6·R the skyrmion remains pinned at the centre, but the frequency shift has already reversed its sign.</p>
+<div class="panel"><svg id="map" viewBox="0 0 800 360" role="img" aria-label="Map in the A-B plane of the sign of delta H, separated by the line B equal to the square root of two times R"></svg></div>
 </section>
 
 <section class="band">
-<h2>Qué hace cada modo</h2>
-<p class="lead">Esquemático: las direcciones salen de la teoría a primer orden; las magnitudes no están a escala. El punto marca tu geometría.</p>
+<h2>What each mode does</h2>
+<p class="lead">Schematic: the directions come from first-order theory; the magnitudes are not to scale. The dot marks your geometry.</p>
 <div class="grid3">
-<div class="panel"><svg id="breath" viewBox="0 0 380 260" role="img" aria-label="Corrimiento del modo respiratorio en función de A: lineal e impar para Néel, cuadrático y par para Bloch"></svg>
-<p><b>Respiratorio (m = 0), sensible a H.</b> Néel: corrimiento lineal, impar en A (para D &gt; 0, más H agranda el skyrmion y baja la frecuencia). Bloch: cuadrático, par en A; el signo está por confirmar con el sweep.</p></div>
-<div class="panel"><svg id="ellip" viewBox="0 0 380 260" role="img" aria-label="Separación del doblete elíptico m igual a 2, proporcional a Delta"></svg>
-<p><b>Elíptico (m = ±2), sensible a Δ.</b> Las dos orientaciones de la elipse se separan ∝ Δ y el modo se vuelve visible en absorción ∝ Δ². El cuello lo enciende; el abultamiento lo apaga.</p></div>
-<div class="panel"><svg id="trans" viewBox="0 0 380 260" role="img" aria-label="Estabilidad axial del centro del skyrmion: estable si el centro es un máximo de H"></svg>
-<p><b>Traslacional (m = −1), sensible al perfil H(z).</b> Un Néel con D &gt; 0 baja su energía donde H es mayor: el centro es estable si es un máximo de H (oscilación axial lenta, MHz) e inestable si es un mínimo.</p></div>
+<div class="panel"><svg id="breath" viewBox="0 0 380 260" role="img" aria-label="Shift of the breathing mode as a function of A: linear and odd for Néel, quadratic and even for Bloch"></svg>
+<p><b>Breathing (m = 0), sensitive to H.</b> Néel: linear shift, odd in A (for D &gt; 0, more H enlarges the skyrmion and lowers the frequency). Bloch: quadratic, even in A; the sign is yet to be confirmed with the sweep.</p></div>
+<div class="panel"><svg id="ellip" viewBox="0 0 380 260" role="img" aria-label="Splitting of the elliptical doublet m equal to 2, proportional to Delta"></svg>
+<p><b>Elliptical (m = ±2), sensitive to Δ.</b> The two orientations of the ellipse split ∝ Δ and the mode becomes visible in absorption ∝ Δ². The neck turns it on; the bulge turns it off.</p></div>
+<div class="panel"><svg id="trans" viewBox="0 0 380 260" role="img" aria-label="Axial stability of the skyrmion centre: stable if the centre is a maximum of H"></svg>
+<p><b>Translational (m = −1), sensitive to the H(z) profile.</b> A Néel skyrmion with D &gt; 0 lowers its energy where H is larger: the centre is stable if it is a maximum of H (slow axial oscillation, MHz) and unstable if it is a minimum.</p></div>
 </div>
-<p class="note">Base: teoría de capa delgada con DMI curvilínea (D_eff ≈ D + 2A_ex·H; Δ acopla m ↔ m±2), solver de modos y Thiele del reporte v0. La regla del máximo local de H coincide con Thiele en A = ±10 nm, B = 40 nm, R = 50 nm (centro estable en el abultamiento, inestable en el cuello) y con el criterio B_c ≈ √6·R de Costilla et al. Si B es comparable al tamaño del skyrmion, la curvatura varía dentro de él y las cifras locales cambian bastante. Con D &lt; 0 se invierten el sentido del respiratorio Néel y la regla de stability. La dipolar de la multicapa puede mover todo cuantitativamente.</p>
+<p class="note">Basis: thin-layer theory with curvilinear DMI (D_eff ≈ D + 2A_ex·H; Δ couples m ↔ m±2), mode solver and Thiele of the v0 report. The local-maximum-of-H rule agrees with Thiele at A = ±10 nm, B = 40 nm, R = 50 nm (stable centre in the bulge, unstable in the neck) and with the criterion B_c ≈ √6·R of Costilla et al. If B is comparable to the skyrmion size, the curvature varies inside it and the local numbers change considerably. With D &lt; 0 the direction of the Néel breathing shift and the stability rule are reversed. The dipolar field of the multilayer can shift everything quantitatively.</p>
 </section>
 
 <script>
@@ -110,20 +110,20 @@ function tube(A,B,R){
   s+=`<path d="${top}" fill="none" stroke="${col}" stroke-width="3"/><path d="${bot}" fill="none" stroke="${col}" stroke-width="3"/>`;
   s+=S('line',{x1:30,y1:cy,x2:W-30,y2:cy,stroke:ln,'stroke-dasharray':'4 4'});
   s+=S('line',{x1:30,y1:y(R),x2:W-30,y2:y(R),stroke:mu,'stroke-dasharray':'2 5'});
-  s+=T(W-32,y(R)-6,'R del cylinder','end',mu);
+  s+=T(W-32,y(R)-6,'cylinder R','end',mu);
   const rs=Math.min(12*sx,40);
   s+=`<ellipse cx="${x(0)}" cy="${y(g0.r)}" rx="${rs}" ry="${Math.max(rs*.32,4)}" fill="${sk}"/>`;
   s+=T(x(0),y(g0.r)-14,'skyrmion','middle',sk,600);
   s+=`<line x1="${x(0)}" y1="${cy}" x2="${x(0)}" y2="${y(g0.r)}" stroke="currentColor" stroke-width="1.2"/>`+T(x(0)+6,(cy+y(g0.r))/2+4,'R_mod = '+g0.r.toFixed(0)+' nm');
-  s+=T(x(-zmax)+2,cy-4,'eje z','start',mu);
+  s+=T(x(-zmax)+2,cy-4,'z axis','start',mu);
   // H(z)
   const top2=275,h2=110,Hc=1/(2*R),hv=Hs.map(p=>p[1]),lo=Math.min(...hv,Hc),hi=Math.max(...hv,Hc),pad=(hi-lo)*.15||Hc*.2,yH=v=>top2+h2-(v-lo+pad)/(hi-lo+2*pad)*h2;
-  s+=T(30,top2-12,'Curvatura media H(z) a lo largo del eje','start','currentColor',600);
-  s+=S('line',{x1:30,y1:yH(Hc),x2:W-30,y2:yH(Hc),stroke:mu,'stroke-dasharray':'2 5'})+T(W-32,yH(Hc)-6,'cilindro 1/2R','end',mu);
+  s+=T(30,top2-12,'Mean curvature H(z) along the axis','start','currentColor',600);
+  s+=S('line',{x1:30,y1:yH(Hc),x2:W-30,y2:yH(Hc),stroke:mu,'stroke-dasharray':'2 5'})+T(W-32,yH(Hc)-6,'cylinder 1/2R','end',mu);
   s+=`<path d="${Hs.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+','+yH(p[1]).toFixed(1)).join('')}" fill="none" stroke="currentColor" stroke-width="2"/>`;
   const c2=curv(A,B,R),st=c2<0;
   s+=`<circle cx="${x(0)}" cy="${yH(g0.H)}" r="6" fill="${sk}"/>`;
-  s+=T(x(0)+12,yH(g0.H)+(st?-10:20),A===0?'cilindro: sin fuerza axial':st?'máximo local de H: centro estable (Néel, D > 0)':'mínimo local de H: centro inestable (Néel, D > 0)','start',sk,600);
+  s+=T(x(0)+12,yH(g0.H)+(st?-10:20),A===0?'cylinder: no axial force':st?'local maximum of H: stable centre (Néel, D > 0)':'local minimum of H: unstable centre (Néel, D > 0)','start',sk,600);
   $('tube').innerHTML=s;
   return g0;
 }
@@ -139,13 +139,13 @@ function map(A,B,R){
   s+=`<rect x="${xA(0)}" y="${t}" width="${xA(30)-xA(0)}" height="${yc-t}" fill="${nc}" fill-opacity=".14"/>`;
   s+=S('line',{x1:l,y1:yc,x2:W-r,y2:yc,stroke:'currentColor','stroke-width':2,'stroke-dasharray':'6 4'});
   s+=T(W-r-4,yc-8,'B = √2·R = '+bc2.toFixed(0)+' nm','end','currentColor',600);
-  const y6=yB(Math.min(Math.sqrt(6)*R,200));if(Math.sqrt(6)*R<=200){s+=S('line',{x1:l,y1:y6,x2:W-r,y2:y6,stroke:css('--sk'),'stroke-width':2,'stroke-dasharray':'2 4'});s+=T(l+6,y6-8,'B = √6·R: el centro deja de ser extremo estable (Costilla et al.)','start',css('--sk'),600)}
+  const y6=yB(Math.min(Math.sqrt(6)*R,200));if(Math.sqrt(6)*R<=200){s+=S('line',{x1:l,y1:y6,x2:W-r,y2:y6,stroke:css('--sk'),'stroke-width':2,'stroke-dasharray':'2 4'});s+=T(l+6,y6-8,'B = √6·R: the centre stops being a stable extremum (Costilla et al.)','start',css('--sk'),600)}
   s+=S('line',{x1:xA(0),y1:t,x2:xA(0),y2:yB(20),stroke:mu});
-  s+=T((xA(-30)+xA(0))/2,yB(20)-14,'cuello angosto: H baja','middle',nc,600)+T((xA(0)+xA(30))/2,yB(20)-14,'abultamiento angosto: H sube','middle',bc,600);
-  s+=T((xA(-30)+xA(0))/2,t+20,'cuello ancho: H sube','middle',bc,600)+T((xA(0)+xA(30))/2,t+20,'abultamiento ancho: H baja','middle',nc,600);
+  s+=T((xA(-30)+xA(0))/2,yB(20)-14,'narrow neck: H decreases','middle',nc,600)+T((xA(0)+xA(30))/2,yB(20)-14,'narrow bulge: H increases','middle',bc,600);
+  s+=T((xA(-30)+xA(0))/2,t+20,'wide neck: H increases','middle',bc,600)+T((xA(0)+xA(30))/2,t+20,'wide bulge: H decreases','middle',nc,600);
   for(const a of[-30,-15,0,15,30])s+=T(xA(a),H-28,a,'middle',mu);
   for(const v of[20,60,100,140,180])s+=T(l-8,yB(v)+4,v,'end',mu);
-  s+=T((l+W-r)/2,H-8,'amplitud A (nm)','middle')+`<text transform="translate(16 ${(t+H-b)/2}) rotate(-90)" fill="currentColor" font-size="13" text-anchor="middle" font-family="Inter,sans-serif">ancho B (nm)</text>`;
+  s+=T((l+W-r)/2,H-8,'amplitude A (nm)','middle')+`<text transform="translate(16 ${(t+H-b)/2}) rotate(-90)" fill="currentColor" font-size="13" text-anchor="middle" font-family="Inter,sans-serif">width B (nm)</text>`;
   s+=`<circle cx="${xA(A)}" cy="${yB(B)}" r="8" fill="${css('--sk')}" stroke="currentColor" stroke-width="2"/>`;
   $('map').innerHTML=s;
 }
@@ -160,34 +160,34 @@ function modes(A,B,R){
   s+=`<path d="${as.map((a,i)=>(i?'L':'M')+X(a)+','+Y(-.8*(dH(a)/m)**2)).join('')}" fill="none" stroke="${nc}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
   s+=T(X(-30)+2,Y(-dH(-30)/m)+(dH(-30)>0?18:-8),'Néel','start',bc,600)+T(X(30)-2,Y(-.8*(dH(30)/m)**2)-8,'Bloch','end',nc,600);
   s+=`<circle cx="${X(A)}" cy="${Y(-dH(A)/m)}" r="6" fill="${sk}"/><circle cx="${X(A)}" cy="${Y(-.8*(dH(A)/m)**2)}" r="6" fill="${sk}"/>`;
-  s+=T(x0,y0+h+30,'respiratorio, D > 0','start',mu);
+  s+=T(x0,y0+h+30,'breathing, D > 0','start',mu);
   $('breath').innerHTML=s;
   // m=2 doublet
-  const Dl=a=>geo(a,B,R,0).D,Dmax=Math.max(...as.map(a=>Math.abs(Dl(a)))),cols=[[-20,'cuello'],[0,'cylinder'],[20,'abultamiento'],[A,'tu A']];
+  const Dl=a=>geo(a,B,R,0).D,Dmax=Math.max(...as.map(a=>Math.abs(Dl(a)))),cols=[[-20,'neck'],[0,'cylinder'],[20,'bulge'],[A,'your A']];
   let e='';const yc=120;
   cols.forEach(([a,n],i)=>{const cx=40+i*95,sp=Dl(a)/Dmax*70,c=i==3?sk:a<0?nc:a>0?bc:'currentColor';
     e+=S('line',{x1:cx-30,y1:yc-sp/2,x2:cx+30,y2:yc-sp/2,stroke:c,'stroke-width':4})+S('line',{x1:cx-30,y1:yc+sp/2,x2:cx+30,y2:yc+sp/2,stroke:c,'stroke-width':4});
     e+=T(cx,yc+70,n,'middle',c,600)+T(cx,yc+88,a==A&&i==3?(a>0?'+':'')+a+' nm':'','middle',mu)});
-  e+=T(10,30,'m = ±2: separación ∝ Δ','start','currentColor',600);
+  e+=T(10,30,'m = ±2: splitting ∝ Δ','start','currentColor',600);
   $('ellip').innerHTML=e;
   // translation: energy landscape ~ -H(z)
   const zs=[];for(let z=-3*B;z<=3*B;z+=B/30)zs.push(z);
   const E=zs.map(z=>-(geo(A,B,R,z).H-1/(2*R))),lo=Math.min(...E),hi=Math.max(...E),rg=(hi-lo)||1;
   const Xz=z=>30+(z+3*B)/(6*B)*320,Ye=v=>60+(v-lo)/rg*130;
-  let t=T(10,30,'energía del Néel ∝ −H(z)','start','currentColor',600);
+  let t=T(10,30,'Néel energy ∝ −H(z)','start','currentColor',600);
   t+=`<path d="${zs.map((z,i)=>(i?'L':'M')+Xz(z).toFixed(1)+','+Ye(E[i]).toFixed(1)).join('')}" fill="none" stroke="currentColor" stroke-width="2.5"/>`;
   const e0=-(geo(A,B,R,0).H-1/(2*R)),stab=curv(A,B,R)<0&&A!==0;
   t+=`<circle cx="${Xz(0)}" cy="${Ye(e0)-9}" r="9" fill="${sk}"/>`;
-  t+=T(190,235,A===0?'cilindro: sin fuerza axial':stab?'valle local: centro estable':'cima local: el skyrmion se escapa','middle',stab?sk:nc,600);
+  t+=T(190,235,A===0?'cylinder: no axial force':stab?'local valley: stable centre':'local peak: the skyrmion escapes','middle',stab?sk:nc,600);
   $('trans').innerHTML=t;
 }
 function upd(){
   const A=+$('A').value,B=+$('B').value,R=+$('R').value;
   $('Av').textContent=(A>0?'+':'')+A+' nm';$('Bv').textContent=B+' nm';$('Rv').textContent=R+' nm';
   const g=tube(A,B,R),Hc=1/(2*R);
-  $('read').innerHTML=[['κ_φ = 1/R_mod',f(g.kp)],['κ_s = 2A/B²',f(g.ks)],['H (cilindro '+f(Hc)+')',f(g.H)],['Δ (cilindro '+f(Hc)+')',f(g.D)]].map(([a,b])=>`<b>${a}</b><span>${b} µm⁻¹</span>`).join('');
+  $('read').innerHTML=[['κ_φ = 1/R_mod',f(g.kp)],['κ_s = 2A/B²',f(g.ks)],['H (cylinder '+f(Hc)+')',f(g.H)],['Δ (cylinder '+f(Hc)+')',f(g.D)]].map(([a,b])=>`<b>${a}</b><span>${b} µm⁻¹</span>`).join('');
   const nar=B<Math.SQRT2*R,dH=g.H-Hc;
-  $('regime').innerHTML=A===0?'':`<span class="tag" style="background:${dH>0?css('--bulge'):css('--neck')}">${nar?'Angosta':'Ancha'} (B ${nar?'<':'>'} √2·R): H ${dH>0?'sube':'baja'}, Δ ${A>0?'baja':'sube'}</span>`;
+  $('regime').innerHTML=A===0?'':`<span class="tag" style="background:${dH>0?css('--bulge'):css('--neck')}">${nar?'Narrow':'Wide'} (B ${nar?'<':'>'} √2·R): H ${dH>0?'increases':'decreases'}, Δ ${A>0?'decreases':'increases'}</span>`;
   map(A,B,R);modes(A,B,R);
 }
 for(const i of['A','B','R'])$(i).addEventListener('input',upd);

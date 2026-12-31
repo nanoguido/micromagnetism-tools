@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
 """
-Derivacion simbolica (sympy) de la energia micromagnetica de capa delgada sobre una
-superficie de revolucion r(z,phi) = (R(z) cos phi, R(z) sin phi, z), y su reduccion
-para un skyrmion de Bloch (coordenadas colectivas).
+Symbolic derivation (sympy) of the thin-layer micromagnetic energy on a
+surface of revolution r(z,phi) = (R(z) cos phi, R(z) sin phi, z), and its reduction
+for a Bloch skyrmion (collective coordinates).
 
-Convenciones
-------------
-* Marco ortonormal derecho (e_u, e_v, n) = (e_phi, e_s, n), con n = e_phi x e_s la
-  normal EXTERIOR: n = (cos phi, sin phi, -R')/g,  g = sqrt(1+R'^2).
-* Derivadas en longitud de arco: D_u = (1/R) d/dphi,  D_v = d/ds = (1/g) d/dz.
-* Curvaturas principales (positivas para superficie convexa vista desde afuera):
-      kappa_s   = -R''/g^3     (meridional; > 0 en una panza/bulge, < 0 en un cuello)
-      kappa_phi = 1/(R g)      (azimutal)
-  y la "conexion" (curvatura geodesica de los paralelos)  Omega = R'/(R g).
+Conventions
+-----------
+* Right-handed orthonormal frame (e_u, e_v, n) = (e_phi, e_s, n), with n = e_phi x e_s the
+  OUTWARD normal: n = (cos phi, sin phi, -R')/g,  g = sqrt(1+R'^2).
+* Arc-length derivatives: D_u = (1/R) d/dphi,  D_v = d/ds = (1/g) d/dz.
+* Principal curvatures (positive for a surface that is convex seen from outside):
+      kappa_s   = -R''/g^3     (meridional; > 0 in a bulge, < 0 in a neck)
+      kappa_phi = 1/(R g)      (azimuthal)
+  and the "connection" (geodesic curvature of the parallels)  Omega = R'/(R g).
 * m = m_u e_phi + m_v e_s + m_n n.
-* Energia (por unidad de volumen, capa delgada de espesor d, m independiente de la normal):
+* Energy (per unit volume, thin layer of thickness d, m independent of the normal):
       e = A (|D_u m|^2 + |D_v m|^2) + D m.(curl m) + K_eff (1 - m_n^2)
-  (DMI de volumen tipo mumax3 "Dbulk": D m.(nabla x m); demag local -> K_eff = K - mu0 Ms^2/2).
+  (mumax3-style bulk DMI "Dbulk": D m.(nabla x m); local demag -> K_eff = K - mu0 Ms^2/2).
 
-Ejecutar:  python3 derivation.py      (imprime resultados y LaTeX)
+Run:  python3 derivation.py      (prints results and LaTeX)
 """
 import sympy as sp
 
@@ -33,7 +33,7 @@ def show(name, expr):
 
 
 # ---------------------------------------------------------------------------
-# 1. Geometria de la superficie de revolucion y relaciones de marco
+# 1. Geometry of the surface of revolution and frame relations
 # ---------------------------------------------------------------------------
 z, ph = sp.symbols('z phi', real=True)
 R = sp.Function('R', positive=True)(z)
@@ -42,8 +42,8 @@ g = sp.sqrt(1 + Rp**2)
 c, s = sp.cos(ph), sp.sin(ph)
 X = sp.Matrix([R*c, R*s, z])
 e_v = X.diff(z) / g          # e_s (meridional)
-e_u = X.diff(ph) / R         # e_phi (azimutal)
-n = e_u.cross(e_v)           # normal exterior
+e_u = X.diff(ph) / R         # e_phi (azimuthal)
+n = e_u.cross(e_v)           # outward normal
 
 Dv = lambda V: V.diff(z) / g
 Du = lambda V: V.diff(ph) / R
@@ -66,20 +66,20 @@ checks = {
     "D_u e_s = Omega e_phi": zero(Du(e_v) - Om * e_u),
     "D_u n = kappa_phi e_phi": zero(Du(n) - kp * e_u),
 }
-print("Relaciones de marco (Frenet/Darboux) verificadas:")
+print("Frame relations (Frenet/Darboux) verified:")
 for k_, v_ in checks.items():
     print(f"  {k_:40s} {v_}")
 assert all(checks.values())
 
 # ---------------------------------------------------------------------------
-# 2. Derivadas covariantes de m en el marco local y verificacion contra cartesianas
+# 2. Covariant derivatives of m in the local frame and check against Cartesian ones
 # ---------------------------------------------------------------------------
 mu = sp.Function('m_u')(z, ph)
 mv = sp.Function('m_v')(z, ph)
 mn = sp.Function('m_n')(z, ph)
 M = mu * e_u + mv * e_v + mn * n
 
-# formula en componentes locales (u, v, n)
+# formula in local components (u, v, n)
 DuM_loc = sp.Matrix([Du(mu) + Om * mv + kp * mn,
                      Du(mv) - Om * mu,
                      Du(mn) - kp * mu])
@@ -88,28 +88,28 @@ DvM_loc = sp.Matrix([Dv(mu),
                      Dv(mn) - ks * mv])
 F = sp.Matrix.hstack(e_u, e_v, n)
 ok = zero(Du(M) - F * DuM_loc) and zero(Dv(M) - F * DvM_loc)
-print("\nD_u m y D_v m en el marco local == derivada cartesiana :", ok)
+print("\nD_u m and D_v m in the local frame == Cartesian derivative :", ok)
 assert ok
 
 # ---------------------------------------------------------------------------
-# 3. Densidad de energia en forma curvilinea con simbolos (curvaturas locales)
+# 3. Energy density in curvilinear form with symbols (local curvatures)
 # ---------------------------------------------------------------------------
 A, D, K = sp.symbols('A D K_eff', positive=True)
 ku, kv, W = sp.symbols('kappa_phi kappa_s Omega', real=True)
-# componentes y derivadas como simbolos
+# components and derivatives as symbols
 Mu, Mv, Mn = sp.symbols('m_u m_v m_n', real=True)
-dU = sp.symbols('mu_u mv_u mn_u', real=True)   # D_u de (m_u, m_v, m_n)
-dV = sp.symbols('mu_v mv_v mn_v', real=True)   # D_v de (m_u, m_v, m_n)
+dU = sp.symbols('mu_u mv_u mn_u', real=True)   # D_u of (m_u, m_v, m_n)
+dV = sp.symbols('mu_v mv_v mn_v', real=True)   # D_v of (m_u, m_v, m_n)
 DuMs = sp.Matrix([dU[0] + W * Mv + ku * Mn, dU[1] - W * Mu, dU[2] - ku * Mu])
 DvMs = sp.Matrix([dV[0], dV[1] + kv * Mn, dV[2] - kv * Mv])
 mvec = sp.Matrix([Mu, Mv, Mn])
 eu, ev, en = sp.Matrix([1, 0, 0]), sp.Matrix([0, 1, 0]), sp.Matrix([0, 0, 1])
 
 e_ex = A * (DuMs.dot(DuMs) + DvMs.dot(DvMs))
-curl = eu.cross(DuMs) + ev.cross(DvMs)    # nabla x m restringido a la superficie
+curl = eu.cross(DuMs) + ev.cross(DvMs)    # nabla x m restricted to the surface
 e_dm = D * mvec.dot(curl)
 
-# separar por orden en curvatura (Omega se trata como conexion, ver notas)
+# separate by order in curvature (Omega is treated as a connection, see notes)
 eps = sp.Symbol('epsilon')
 sub = {ku: eps * ku, kv: eps * kv}
 e_ex_e = sp.expand(e_ex.subs(sub))
@@ -117,35 +117,35 @@ e_dm_e = sp.expand(e_dm.subs(sub))
 ex0, ex1, ex2 = [e_ex_e.coeff(eps, i) for i in range(3)]
 dm0, dm1 = e_dm_e.coeff(eps, 0), e_dm_e.coeff(eps, 1)
 norm = {Mn**2: 1 - Mu**2 - Mv**2}
-show("Intercambio, orden 0 (isotropo + conexion Omega)", sp.factor_terms(ex0))
-show("Intercambio, orden 1: DMI efectiva tipo Neel inducida por curvatura", sp.factor_terms(ex1))
+show("Exchange, order 0 (isotropic + connection Omega)", sp.factor_terms(ex0))
+show("Exchange, order 1: effective Neel-type DMI induced by curvature", sp.factor_terms(ex1))
 ex2s = sp.simplify(ex2)
-show("Intercambio, orden 2: anisotropia efectiva inducida por curvatura", ex2s)
-show("DMI de volumen, orden 0 (plana en el marco local)", sp.factor_terms(dm0))
-show("DMI de volumen, orden 1: anisotropia (fuera de la diagonal) inducida", sp.factor(dm1))
+show("Exchange, order 2: effective anisotropy induced by curvature", ex2s)
+show("Bulk DMI, order 0 (flat in the local frame)", sp.factor_terms(dm0))
+show("Bulk DMI, order 1: induced (off-diagonal) anisotropy", sp.factor(dm1))
 assert sp.simplify(ex2 - A * (ku**2 * (Mu**2 + Mn**2) + kv**2 * (Mv**2 + Mn**2))) == 0
 assert sp.simplify(dm1 - D * (ku - kv) * Mu * Mv) == 0
 print("\n=> e_ex^(2) = A[kappa_phi^2 (m_u^2+m_n^2) + kappa_s^2 (m_v^2+m_n^2)]")
 print("=> e_DM^(1) = D (kappa_phi - kappa_s) m_u m_v     (m_u = m_phi, m_v = m_s)")
 
 # ---------------------------------------------------------------------------
-# 4. Chequeo: cilindro de radio R (kappa_s = 0, kappa_phi = 1/R, Omega = 0)
+# 4. Check: cylinder of radius R (kappa_s = 0, kappa_phi = 1/R, Omega = 0)
 # ---------------------------------------------------------------------------
 Rc = sp.Symbol('R', positive=True)
 cyl_ex = sp.expand((ex1 + ex2).subs({ku: 1 / Rc, kv: 0, W: 0}))
 cyl_dm = sp.expand(dm1.subs({ku: 1 / Rc, kv: 0}))
-show("Cilindro: terminos de curvatura del intercambio", cyl_ex)
-show("Cilindro: termino de curvatura de la DMI de volumen", cyl_dm)
+show("Cylinder: exchange curvature terms", cyl_ex)
+show("Cylinder: bulk-DMI curvature term", cyl_dm)
 known = A / Rc**2 * (Mu**2 + Mn**2) + 2 * A / Rc * (Mn * dU[0] - Mu * dU[2])
-print("Coincide con Sheka et al. (intercambio en cilindro: A/R^2 (m_phi^2+m_rho^2)"
+print("Matches Sheka et al. (exchange in a cylinder: A/R^2 (m_phi^2+m_rho^2)"
       " + (2A/R)(m_rho d_phi m_phi - m_phi d_phi m_rho)) :",
       sp.simplify(cyl_ex - known) == 0)
-print("DMI de volumen en cilindro: +(D/R) m_phi m_z  (anisotropia helicoidal; m_z = m_s)")
+print("Bulk DMI in a cylinder: +(D/R) m_phi m_z  (helical anisotropy; m_z = m_s)")
 
 # ---------------------------------------------------------------------------
-# 5. Reduccion para un skyrmion: m = (sin th cos(chi+psi), sin th sin(chi+psi), cos th)
-#    en coordenadas polares del plano tangente (u = r cos chi, v = r sin chi),
-#    curvaturas constantes, Omega = 0 (gauge de transporte paralelo, ver model.md).
+# 5. Reduction for a skyrmion: m = (sin th cos(chi+psi), sin th sin(chi+psi), cos th)
+#    in polar coordinates of the tangent plane (u = r cos chi, v = r sin chi),
+#    constant curvatures, Omega = 0 (parallel-transport gauge, see model.md).
 # ---------------------------------------------------------------------------
 r, chi, psi = sp.symbols('r chi psi', real=True)
 th = sp.Function('theta')(r)
@@ -169,9 +169,9 @@ th_p = th.diff(r)
 avg = {}
 for name, ex in [("ex0", ex0), ("ex1", ex1), ("ex2", ex2), ("dm0", dm0), ("dm1", dm1)]:
     avg[name] = chi_avg(ex)
-    show(f"<{name}>_chi para el skyrmion", avg[name])
+    show(f"<{name}>_chi for the skyrmion", avg[name])
 
-# identificacion
+# identification
 w_dm = th_p + sp.sin(th) * sp.cos(th) / r
 assert sp.simplify(avg["ex0"] - A * (th_p**2 + sp.sin(th)**2 / r**2)) == 0
 assert sp.simplify(avg["dm0"] - D * sp.sin(psi) * w_dm) == 0
@@ -179,26 +179,26 @@ assert sp.simplify(avg["ex1"] - A * (ku + kv) * sp.cos(psi) * w_dm) == 0
 assert sp.simplify(avg["ex2"] - (A * (ku**2 + kv**2) * (1 - sp.sin(th)**2 / 2))) == 0
 assert avg["dm1"] == 0
 print("""
-Resultado (promedio azimutal, skyrmion redondo):
+Result (azimuthal average, round skyrmion):
   <e> = A(th'^2 + sin^2 th / r^2) + [D sin(psi) + A(kappa_s+kappa_phi) cos(psi)] (th' + sin th cos th / r)
-        + [K_eff - A(kappa_s^2+kappa_phi^2)/2] sin^2 th  + A(kappa_s^2+kappa_phi^2)   (const. de fondo)
-  * El funcional del usuario (D>0, +D(th'+...)) corresponde a psi = +pi/2 (Bloch); como
-    int (th' + sin th cos th/r) r dr < 0, la energia se minimiza maximizando D sin psi + 2AH cos psi.
-  * Con curvatura la helicidad se inclina: tan(psi - pi/2) = -A(kappa_s+kappa_phi)/D = -2AH/D,
-    y la DMI efectiva es D_eff = sqrt(D^2 + 4 A^2 H^2)  (H = (kappa_s+kappa_phi)/2).
-  * Anisotropia efectiva: K_curv = K_eff - A(kappa_s^2+kappa_phi^2)/2.
-  * D(kappa_phi-kappa_s) m_u m_v y la parte anisotropa del intercambio (prop. a cos 2chi, sin 2chi)
-    no contribuyen al skyrmion redondo: acoplan al modo eliptico (m=2) -> 2o orden.
+        + [K_eff - A(kappa_s^2+kappa_phi^2)/2] sin^2 th  + A(kappa_s^2+kappa_phi^2)   (background constant)
+  * The user's functional (D>0, +D(th'+...)) corresponds to psi = +pi/2 (Bloch); since
+    int (th' + sin th cos th/r) r dr < 0, the energy is minimized by maximizing D sin psi + 2AH cos psi.
+  * With curvature the helicity tilts: tan(psi - pi/2) = -A(kappa_s+kappa_phi)/D = -2AH/D,
+    and the effective DMI is D_eff = sqrt(D^2 + 4 A^2 H^2)  (H = (kappa_s+kappa_phi)/2).
+  * Effective anisotropy: K_curv = K_eff - A(kappa_s^2+kappa_phi^2)/2.
+  * D(kappa_phi-kappa_s) m_u m_v and the anisotropic part of the exchange (prop. to cos 2chi, sin 2chi)
+    do not contribute to the round skyrmion: they couple to the elliptical mode (m=2) -> 2nd order.
 """)
 
-# termino de 2o orden por inclinacion de helicidad: minimo en psi
+# 2nd-order term from helicity tilt: minimum in psi
 ps = sp.Symbol('psi')
-Ieff = sp.Symbol('I_D', real=True)   # I_D = int (th' + sin cos / r) r dr  (< 0 para el skyrmion)
+Ieff = sp.Symbol('I_D', real=True)   # I_D = int (th' + sin cos / r) r dr  (< 0 for the skyrmion)
 Epsi = (D * sp.sin(ps) + 2 * A * sp.Symbol('H') * sp.cos(ps)) * Ieff
-print("E(psi) = ", Epsi, " (I_D<0) -> optimo tan(psi) = D/(2AH); E_min = -sqrt(D^2+4A^2H^2)|I_D|")
+print("E(psi) = ", Epsi, " (I_D<0) -> optimal tan(psi) = D/(2AH); E_min = -sqrt(D^2+4A^2H^2)|I_D|")
 
 # ---------------------------------------------------------------------------
-# 6. Curvaturas del perfil gaussiano R = R0(1 + a exp(-(z/B)^2)) (forma cerrada)
+# 6. Curvatures of the Gaussian profile R = R0(1 + a exp(-(z/B)^2)) (closed form)
 # ---------------------------------------------------------------------------
 R0, a, b, x = sp.symbols('R_0 a b x', real=True)   # x = z/B, b = B/R0
 Rg = R0 * (1 + a * sp.exp(-x**2))
@@ -206,9 +206,9 @@ dz = lambda f: f.diff(x) / (b * R0)
 gg = sp.sqrt(1 + dz(Rg)**2)
 ks_g = sp.simplify(-dz(dz(Rg)) / gg**3)
 kp_g = sp.simplify(1 / (Rg * gg))
-show("Gaussiana: kappa_s(x)", ks_g)
-show("Gaussiana: kappa_phi(x)", kp_g)
-# desarrollo a primer orden en a
+show("Gaussian: kappa_s(x)", ks_g)
+show("Gaussian: kappa_phi(x)", kp_g)
+# first-order expansion in a
 ks1 = sp.series(ks_g, a, 0, 2).removeO()
 kp1 = sp.series(kp_g, a, 0, 2).removeO()
 show("kappa_s, O(a)", sp.simplify(ks1))
@@ -218,14 +218,14 @@ show("kappa_s^2 + kappa_phi^2, O(a)", sp.simplify(Q))
 dQ = sp.simplify(dz(Q))
 show("d/dz (kappa_s^2+kappa_phi^2), O(a)", dQ)
 xs = sp.sqrt(sp.Rational(1, 2))
-print("max |d/dz kappa_phi^2| a O(a): en x = 1/sqrt2 ->",
+print("max |d/dz kappa_phi^2| at O(a): at x = 1/sqrt2 ->",
       sp.simplify(sp.Abs(dz(kp1**2).subs(x, xs))).series(a, 0, 2))
-# segunda derivada en 0 (estabilidad de la posicion z0 = 0)
+# second derivative at 0 (stability of the position z0 = 0)
 Q2 = sp.series(ks_g**2 + kp_g**2, a, 0, 3).removeO()
 d2Q0 = sp.simplify(dz(dz(Q2)).subs(x, 0))
-show("d^2/dz^2 (kappa_s^2+kappa_phi^2) en z=0, O(a^2)", sp.expand(d2Q0))
+show("d^2/dz^2 (kappa_s^2+kappa_phi^2) at z=0, O(a^2)", sp.expand(d2Q0))
 
 with open(__file__.replace('derivation.py', 'derivation_latex.txt'), 'w') as f:
     for k_, v_ in TEX:
         f.write(f"% {k_}\n{v_}\n\n")
-print("\nLaTeX escrito en derivation_latex.txt")
+print("\nLaTeX written to derivation_latex.txt")

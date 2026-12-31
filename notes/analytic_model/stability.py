@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
 """
-Modelo de estabilidad de un skyrmion de Bloch en un nanotubo modulado R(z).
+Stability model of a Bloch skyrmion in a modulated nanotube R(z).
 
-Usa los resultados de derivation.py:
+Uses the results of derivation.py:
   e = A(|D_u m|^2+|D_v m|^2) + D m.curl m + K_eff(1-m_n^2)
-  con  D_u m = (d_u m_u + k_phi m_n, d_u m_v, d_u m_n - k_phi m_u)
-       D_v m = (d_v m_u, d_v m_v + k_s m_n, d_v m_n - k_s m_v)       (Omega -> 0, gauge paralelo)
-  (u = coordenada azimutal, v = meridional, n = normal exterior)
+  with  D_u m = (d_u m_u + k_phi m_n, d_u m_v, d_u m_n - k_phi m_u)
+       D_v m = (d_v m_u, d_v m_v + k_s m_n, d_v m_n - k_s m_v)       (Omega -> 0, parallel gauge)
+  (u = azimuthal coordinate, v = meridional, n = outward normal)
 
-Secciones
-  1. Solver radial exacto (plano y con terminos de curvatura promediados en chi):
+Sections
+  1. Exact radial solver (flat and with curvature terms averaged over chi):
        e_rad = A(th'^2+sin^2/r^2) + D_c (th'+sin cos/r) + K_c sin^2,
        D_c = sqrt(D^2 + A^2 (k_s+k_phi)^2),  K_c = K_eff - A(k_s^2+k_phi^2)/2
-  2. Ansatz de pared 360 (rho, w) y E(rho).
-  3. Modelo variacional 2D (curvaturas constantes) con elipticidad y modulacion de helicidad:
-       E(k_phi,k_s) ~ E0 + c1 (k_s^2+k_phi^2) + c2 k_s k_phi   (sin termino lineal: Bloch)
-  4. Cilindro: radio del skyrmion vs R, inestabilidad eliptica / expansion.
-  5. Potencial U(z0) = c1(k_s^2+k_phi^2) + c2 k_s k_phi sobre perfiles tanh (OOMMF) y gaussiano;
-     fuerza F = -dU/ds, rigidez U''(0); comparacion con la frontera OOMMF.
-Unidades internas: longitudes en nm, densidades en J/m^3; energia * d(nm) en 1e-27 J -> aJ = 1e-18 J.
+  2. 360 wall ansatz (rho, w) and E(rho).
+  3. 2D variational model (constant curvatures) with ellipticity and helicity modulation:
+       E(k_phi,k_s) ~ E0 + c1 (k_s^2+k_phi^2) + c2 k_s k_phi   (no linear term: Bloch)
+  4. Cylinder: skyrmion radius vs R, elliptical instability / expansion.
+  5. Potencial U(z0) = c1(k_s^2+k_phi^2) + c2 k_s k_phi on tanh (OOMMF) and Gaussian profiles;
+     force F = -dU/ds, stiffness U''(0); comparison with the OOMMF boundary.
+Internal units: lengths in nm, densities in J/m^3; energy * d(nm) in 1e-27 J -> aJ = 1e-18 J.
 """
 import os
 import json
@@ -39,7 +39,7 @@ Keff = K_SI - mu0 * Ms**2 / 2
 A = A_SI * 1e18          # J/m^3 * nm^2
 D = D_SI * 1e9           # J/m^3 * nm
 dthk = 10.0              # nm
-R0 = 50.0                # nm (radio exterior de referencia)
+R0 = 50.0                # nm (reference outer radius)
 lw = np.sqrt(A / Keff)
 Dc = 4 * np.sqrt(A * Keff) / np.pi
 TO_AJ = dthk * 1e-27 / 1e-18        # (J/m^3 nm^2) * d -> aJ
@@ -48,9 +48,9 @@ OUT = {}
 
 # ============================================================================ 1. radial
 def radial_solver(Aa, Dd, Kk, Rmax=60., N=1200, fix=None, x0=None):
-    """Minimiza E[th] = 2pi int [A(th'^2+s^2/r^2) + D(th'+s c/r) + K s^2] r dr.
-    th(0)=pi, th(Rmax)=0.  fix=(j, value) fija th en el nodo j (para E(rho)).
-    Devuelve dict con r, th, E (J/m^3 nm^2), rho (m_n=0)."""
+    """Minimizes E[th] = 2pi int [A(th'^2+s^2/r^2) + D(th'+s c/r) + K s^2] r dr.
+    th(0)=pi, th(Rmax)=0.  fix=(j, value) fixes th at node j (for E(rho)).
+    Returns a dict with r, th, E (J/m^3 nm^2), rho (m_n=0)."""
     r = np.linspace(0, Rmax, N + 1)
     h = r[1] - r[0]
     rm = 0.5 * (r[1:] + r[:-1])
@@ -92,7 +92,7 @@ def radial_solver(Aa, Dd, Kk, Rmax=60., N=1200, fix=None, x0=None):
 
 
 def eff_params(ks, kp):
-    """D y K efectivos del modelo radial promediado (helicidad optima)."""
+    """Effective D and K of the averaged radial model (optimal helicity)."""
     Dc_ = np.sqrt(D**2 + (A * (ks + kp))**2)
     Kc_ = Keff - A * (ks**2 + kp**2) / 2
     return Dc_, Kc_
@@ -135,13 +135,13 @@ def dw_integrals(rho, w):
 # ============================================================================ 3. modelo 2D
 L2, h2 = 40., 0.25
 ug = np.arange(-L2, L2 + h2 / 2, h2)
-UU, VV = np.meshgrid(ug, ug, indexing='ij')     # axis0 = u (azimutal), axis1 = v (meridional)
+UU, VV = np.meshgrid(ug, ug, indexing='ij')     # axis0 = u (azimuthal), axis1 = v (meridional)
 
 
 def E2D(p, kp, ks, Kk=Keff, Dd=D, return_m=False):
-    """Energia (J/m^3 nm^2) relativa al estado uniforme m = n, curvaturas constantes.
-    p = (rho, w, psi, sp, sq, hc, hs): radio, ancho, helicidad, deformacion eliptica
-    (matriz exp(S), S=[[sp,sq],[sq,-sp]]), modulacion de helicidad m=2."""
+    """Energy (J/m^3 nm^2) relative to the uniform state m = n, constant curvatures.
+    p = (rho, w, psi, sp, sq, hc, hs): radius, width, helicity, elliptical deformation
+    (matrix exp(S), S=[[sp,sq],[sq,-sp]]), m=2 helicity modulation."""
     rho, w, psi, sp_, sq_, hc, hs = p
     lam = np.hypot(sp_, sq_) + 1e-300
     ch, sh = np.cosh(lam / 2), np.sinh(lam / 2) / lam
@@ -202,7 +202,7 @@ def gauss_profile(aa, bb):
 
 
 def curvatures(Rfun, z, mid=True):
-    """curvaturas principales de la superficie media (offset d/2 hacia adentro)."""
+    """principal curvatures of the mid surface (offset d/2 inwards)."""
     hz = z[1] - z[0]
     Rz = Rfun(z)
     R1 = np.gradient(Rz, hz)
@@ -221,41 +221,41 @@ def curvatures(Rfun, z, mid=True):
 if __name__ == '__main__':
     print(f"K_eff = {Keff:.4e} J/m^3, l_w = {lw:.3f} nm, Dc = {Dc*1e-9*1e3:.4f} mJ/m^2, "
           f"kappa = D/Dc = {D/Dc:.4f}")
-    # --- 1. plano: solver radial
+    # --- 1. flat: radial solver
     sol = radial_solver(A, D, Keff)
     sol2 = radial_solver(A, D, Keff, N=2400)
-    print(f"[radial plano] rho = {sol['rho']:.3f} nm (N=1200), {sol2['rho']:.3f} (N=2400); "
+    print(f"[radial flat] rho = {sol['rho']:.3f} nm (N=1200), {sol2['rho']:.3f} (N=2400); "
           f"E = {sol['E']*TO_AJ:.4f} aJ = {sol['E']/(A):.3f} A d  (8pi = {8*np.pi:.3f})")
     (rdw, wdw), Edw = dw_opt()
     th = th_dw(rq, rdw, wdw)
     print(f"[ansatz DW] rho = {rdw:.3f} nm, w = {wdw:.3f} nm, E = {Edw*TO_AJ:.4f} aJ "
-          f"(+{(Edw-sol['E'])/sol['E']*100:.2f}% sobre exacto)")
+          f"(+{(Edw-sol['E'])/sol['E']*100:.2f}% above exact)")
     Iex, ID, IK = dw_integrals(rdw, wdw)
     print(f"  integrales: I_ex = {Iex:.3f}, I_D = {ID:.3f} nm, I_K = S = {IK:.2f} nm^2")
-    # forma cerrada asintotica (rho >> w): w = l_w, rho = l_w / sqrt(2(1-kappa))
+    # asymptotic closed form (rho >> w): w = l_w, rho = l_w / sqrt(2(1-kappa))
     rho_cf = lw / np.sqrt(2 * (1 - D / Dc))
-    print(f"  forma cerrada asintotica rho = l_w/sqrt(2(1-kappa)) = {rho_cf:.2f} nm")
-    # integral exacta I_D y S para el perfil exacto
+    print(f"  asymptotic closed form rho = l_w/sqrt(2(1-kappa)) = {rho_cf:.2f} nm")
+    # exact integral I_D and S for the exact profile
     r, th = sol['r'], sol['th']
     dth = np.gradient(th, r)
     rr = np.maximum(r, 1e-9)
     S_ex = 2 * np.pi * np.trapezoid(np.sin(th)**2 * r, r)
     ID_ex = 2 * np.pi * np.trapezoid((dth * r + np.sin(th) * np.cos(th)), r)
-    print(f"  perfil exacto: S = int sin^2 dA = {S_ex:.2f} nm^2, I_D = {ID_ex:.3f} nm")
+    print(f"  exact profile: S = int sin^2 dA = {S_ex:.2f} nm^2, I_D = {ID_ex:.3f} nm")
     OUT.update(Keff=Keff, lw=lw, Dc_mJ=Dc * 1e-6, kappa=D / Dc, rho_exact=sol['rho'],
                E_exact_aJ=sol['E'] * TO_AJ, rho_dw=rdw, w_dw=wdw, E_dw_aJ=Edw * TO_AJ,
                S_exact=S_ex, ID_exact=ID_ex, rho_closed=rho_cf)
-    # coeficientes perturbativos del modelo radial promediado (perfil exacto, 1er orden)
+    # perturbative coefficients of the averaged radial model (exact profile, 1st order)
     c1_rad = -A / 2 * S_ex - A**2 * abs(ID_ex) / (2 * D)
     c2_rad = -A**2 * abs(ID_ex) / D
-    print(f"  perturbativo (radial, sin elipse): c1 = {c1_rad*TO_AJ:.4f} aJ nm^2, "
+    print(f"  perturbative (radial, no ellipse): c1 = {c1_rad*TO_AJ:.4f} aJ nm^2, "
           f"c2 = {c2_rad*TO_AJ:.4f} aJ nm^2")
 
-    # --- E(rho) curvas: plano y cilindros
+    # --- E(rho) curves: flat and cylinders
     rhos = np.linspace(0.6, 16, 25)
     curves = {}
-    for lab, (ks, kp) in {'plano': (0, 0), 'cilindro R=50': (0, 1 / 45.),
-                          'cilindro R=25': (0, 1 / 20.), 'panza R=80, R_s=300': (1/300., 1 / 75.)}.items():
+    for lab, (ks, kp) in {'flat': (0, 0), 'cylinder R=50': (0, 1 / 45.),
+                          'cylinder R=25': (0, 1 / 20.), 'bulge R=80, R_s=300': (1/300., 1 / 75.)}.items():
         Dc_, Kc_ = eff_params(ks, kp)
         Ec = []
         Er = []
@@ -269,13 +269,13 @@ if __name__ == '__main__':
         curves[lab] = (np.array(Ec), np.array(Er))
     fig, ax = plt.subplots(figsize=(6, 4.2))
     for lab, (Ec, Er) in curves.items():
-        l, = ax.plot(rhos, Er * TO_AJ, '-', label=lab + ' (radial exacto)')
+        l, = ax.plot(rhos, Er * TO_AJ, '-', label=lab + ' (exact radial)')
         ax.plot(rhos, Ec * TO_AJ, '--', color=l.get_color(), lw=1)
     ax.axhline(8 * np.pi * A * TO_AJ, color='k', lw=0.8, ls=':')
-    ax.text(10, 8 * np.pi * A * TO_AJ * 1.01, r'$8\pi A d$ (colapso BP)', fontsize=8)
+    ax.text(10, 8 * np.pi * A * TO_AJ * 1.01, r'$8\pi A d$ (BP collapse)', fontsize=8)
     ax.set_xlabel(r'$\rho$ (nm)  [$m\cdot n=0$]')
     ax.set_ylabel(r'$E_{sk}-E_{unif}$ (aJ)')
-    ax.set_title('E(ρ): línea = radial restringido, trazos = ansatz DW')
+    ax.set_title('E(ρ): line = constrained radial, dashes = DW ansatz')
     ax.legend(fontsize=7)
     fig.tight_layout()
     fig.savefig(os.path.join(FIG, 'E_rho.png'), dpi=160)
@@ -283,37 +283,37 @@ if __name__ == '__main__':
     for lab, (Ec, Er) in curves.items():
         i = np.argmin(Er)
         bar = (8 * np.pi * A - Er[i])
-        print(f"  E(rho) {lab:22s}: min en rho~{rhos[i]:.1f}, E_min={Er[i]*TO_AJ:.4f} aJ, "
-              f"barrera hasta BP (8piAd) ~ {bar*TO_AJ:.3f} aJ = {bar*TO_AJ/kT300:.0f} kT")
+        print(f"  E(rho) {lab:22s}: min at rho~{rhos[i]:.1f}, E_min={Er[i]*TO_AJ:.4f} aJ, "
+              f"barrier to BP (8piAd) ~ {bar*TO_AJ:.3f} aJ = {bar*TO_AJ/kT300:.0f} kT")
 
-    # --- 3. modelo 2D: calibracion plano y ajuste c1, c2
+    # --- 3. 2D model: flat calibration and c1, c2 fit
     p_flat, E_flat = opt2D(0, 0, free=[1, 1, 0, 0, 0, 0, 0])
-    print(f"[2D plano] rho={p_flat[0]:.3f} w={p_flat[1]:.3f}  E={E_flat*TO_AJ:.4f} aJ "
+    print(f"[2D flat] rho={p_flat[0]:.3f} w={p_flat[1]:.3f}  E={E_flat*TO_AJ:.4f} aJ "
           f"(1D DW: {Edw*TO_AJ:.4f})")
     ksl = []
     for (kp, ks) in [(0.02, 0), (0, 0.02), (0.02, 0.02), (0.02, -0.02), (0.04, 0), (0.03, 0.01),
                      (0.03, -0.01)]:
-        pr, Er_ = opt2D(kp, ks, p0=p_flat, free=[1, 1, 0, 0, 0, 0, 0])   # redondo, psi fija
-        ph, Eh_ = opt2D(kp, ks, p0=pr, free=[1, 1, 1, 0, 0, 0, 0])       # + helicidad
-        pf, Ef_ = opt2D(kp, ks, p0=ph, free=[1, 1, 1, 1, 1, 1, 1])       # + elipse + modul.
+        pr, Er_ = opt2D(kp, ks, p0=p_flat, free=[1, 1, 0, 0, 0, 0, 0])   # round, psi fixed
+        ph, Eh_ = opt2D(kp, ks, p0=pr, free=[1, 1, 1, 0, 0, 0, 0])       # + helicity
+        pf, Ef_ = opt2D(kp, ks, p0=ph, free=[1, 1, 1, 1, 1, 1, 1])       # + ellipse + modul.
         ksl.append((kp, ks, Er_ - E_flat, Eh_ - E_flat, Ef_ - E_flat, pf))
-        print(f"  kp={kp:+.3f} ks={ks:+.3f}: dE redondo={(Er_-E_flat)*TO_AJ:+.5f} "
-              f"+helic={(Eh_-E_flat)*TO_AJ:+.5f} +elipse={(Ef_-E_flat)*TO_AJ:+.5f} aJ | "
+        print(f"  kp={kp:+.3f} ks={ks:+.3f}: dE round={(Er_-E_flat)*TO_AJ:+.5f} "
+              f"+helic={(Eh_-E_flat)*TO_AJ:+.5f} +ellipse={(Ef_-E_flat)*TO_AJ:+.5f} aJ | "
               f"rho={pf[0]:.3f} w={pf[1]:.3f} dpsi={np.degrees(pf[2]-np.pi/2):+.2f} deg "
               f"sp={pf[3]:+.4f} sq={pf[4]:+.4f} hc={pf[5]:+.4f} hs={pf[6]:+.4f}")
     Mfit = np.array([[k[0]**2 + k[1]**2, k[0] * k[1]] for k in ksl])
     fits = {}
-    for j, nm in [(2, 'redondo'), (3, 'helicidad'), (4, 'completo')]:
+    for j, nm in [(2, 'round'), (3, 'helicity'), (4, 'full')]:
         y = np.array([k[j] for k in ksl])
         cc, resid, *_ = np.linalg.lstsq(Mfit, y, rcond=None)
         fits[nm] = cc
-        print(f"  ajuste {nm:10s}: c1 = {cc[0]*TO_AJ:+.4f}, c2 = {cc[1]*TO_AJ:+.4f} aJ nm^2;"
+        print(f"  fit {nm:10s}: c1 = {cc[0]*TO_AJ:+.4f}, c2 = {cc[1]*TO_AJ:+.4f} aJ nm^2;"
               f" resid rel = {np.sqrt(np.mean((Mfit@cc-y)**2))/np.std(y):.3f}")
-    c1, c2 = fits['completo']
+    c1, c2 = fits['full']
     OUT.update(c1_aJnm2=c1 * TO_AJ, c2_aJnm2=c2 * TO_AJ, c1_rad=c1_rad * TO_AJ,
                c2_rad=c2_rad * TO_AJ, fits={k: list(v * TO_AJ) for k, v in fits.items()})
 
-    # --- 4. cilindro: radio vs R (radial efectivo) y elipse
+    # --- 4. cylinder: radius vs R (effective radial) and ellipse
     Rs = np.array([12, 15, 20, 25, 30, 40, 50, 60, 75, 100, 150, 300, 1e4])
     rho_cyl, rho_2d, crit = [], [], []
     for Rm in Rs:
@@ -321,28 +321,28 @@ if __name__ == '__main__':
         Dc_, Kc_ = eff_params(ks, kp)
         rho_cyl.append(radial_solver(A, Dc_, Kc_, Rmax=80, N=1600)['rho'])
         crit.append(Dc_ / (4 * np.sqrt(A * Kc_) / np.pi))
-    print("[cilindro] R_mid, rho_radial, kappa_eff=D_c/Dc(K_c):")
+    print("[cylinder] R_mid, rho_radial, kappa_eff=D_c/Dc(K_c):")
     for Rm, rr_, cr in zip(Rs, rho_cyl, crit):
         print(f"   R={Rm:7.1f}  rho={rr_:6.3f}  kappa_eff={cr:.4f}")
-    # R donde kappa_eff = 1 (expansion a franja)
+    # R where kappa_eff = 1 (expansion into a stripe)
     fcr = lambda Rm: eff_params(0, 1 / Rm)[0] / (4 * np.sqrt(A * eff_params(0, 1 / Rm)[1]) / np.pi) - 1
     R_strip = brentq(fcr, 6.0, 100)
-    print(f"  kappa_eff=1 (expansion/elongacion) para R_mid = {R_strip:.2f} nm")
+    print(f"  kappa_eff=1 (expansion/elongation) for R_mid = {R_strip:.2f} nm")
     OUT.update(R_strip=R_strip)
-    # elipse en cilindro chico
+    # ellipse in a small cylinder
     for Rm in (45., 25., 15.):
         pf, Ef_ = opt2D(1 / Rm, 0, p0=p_flat)
-        print(f"  2D cilindro R_mid={Rm}: rho={pf[0]:.3f} w={pf[1]:.3f} "
+        print(f"  2D cylinder R_mid={Rm}: rho={pf[0]:.3f} w={pf[1]:.3f} "
               f"dpsi={np.degrees(pf[2]-np.pi/2):+.2f} sp={pf[3]:+.4f} sq={pf[4]:+.4f} "
               f"aspect={np.exp(np.hypot(pf[3],pf[4])):.3f} dE={(Ef_-E_flat)*TO_AJ:+.4f} aJ")
     fig, ax = plt.subplots(1, 2, figsize=(9, 3.6))
     ax[0].semilogx(Rs[:-1], rho_cyl[:-1], 'o-')
-    ax[0].axhline(sol['rho'], ls=':', c='k', label='plano')
+    ax[0].axhline(sol['rho'], ls=':', c='k', label='flat')
     ax[0].axvline(R_strip, ls='--', c='r', label=r'$\kappa_{eff}=1$')
     ax[0].set_xlabel(r'$R_{mid}$ (nm)')
     ax[0].set_ylabel(r'$\rho$ (nm)')
     ax[0].legend(fontsize=8)
-    ax[0].set_title('Cilindro: radio del skyrmion')
+    ax[0].set_title('Cylinder: skyrmion radius')
     ax[1].semilogx(Rs[:-1], crit[:-1], 's-')
     ax[1].axhline(1, c='r', ls='--')
     ax[1].set_xlabel(r'$R_{mid}$ (nm)')
@@ -351,7 +351,7 @@ if __name__ == '__main__':
     fig.savefig(os.path.join(FIG, 'cylinder.png'), dpi=160)
     plt.close(fig)
 
-    # --- 5. potencial sobre perfiles
+    # --- 5. potential on profiles
     def U_of(Rfun, zmax=1500., nz=30001):
         z = np.linspace(-zmax, zmax, nz)
         ks, kp, s, Rz, R1 = curvatures(Rfun, z)
@@ -371,15 +371,15 @@ if __name__ == '__main__':
 
     pts = np.array([(150, 2.5), (200, 4.5), (250, 8.5), (300, 11.5), (350, 14.5), (400, 16.5),
                     (450, 19.5), (500, 21.5), (550, 24.5)])
-    print("\n[frontera OOMMF] P<0 (panza). Unidades: F en fN, U en aJ y kT, U'' en aJ/nm^2")
+    print("\n[OOMMF boundary] P<0 (bulge). Units: F in fN, U in aJ and kT, U'' in aJ/nm^2")
     rows = []
     for Esp, Pc in pts:
-        for sgn, nm in ((-1, 'panza'), (+1, 'cuello')):
+        for sgn, nm in ((-1, 'bulge'), (+1, 'neck')):
             m = metrics(tanh_profile(Esp, sgn * Pc))
             Fn = m['Fmax'] * TO_AJ * 1e-18 / 1e-9 * 1e15   # aJ/nm -> fN
             rows.append((Esp, sgn * Pc, Fn, m['U0'] * TO_AJ, m['U2'] * TO_AJ, m['R1max'],
                          m['ksmax'] * R0, m['ks0'], m['kp0']))
-            if nm == 'panza':
+            if nm == 'bulge':
                 Dc_, Kc_ = eff_params(m['ks0'], m['kp0'])
                 rr0 = radial_solver(A, Dc_, Kc_, Rmax=60, N=1200)['rho']
                 print(f"  Esp={Esp:3.0f} P={sgn*Pc:+5.1f}: Fmax={Fn:6.2f} fN  U(0)={m['U0']*TO_AJ:+.4f} aJ"
@@ -388,7 +388,7 @@ if __name__ == '__main__':
     rows = np.array(rows)
     bul = rows[rows[:, 1] < 0]
     nec = rows[rows[:, 1] > 0]
-    print("  (mismos puntos interpretados como CUELLO, P>0 con la formula):")
+    print("  (same points interpreted as NECK, P>0 with the formula):")
     for rw in nec:
         Dc_, Kc_ = eff_params(rw[7], rw[8])
         rr0 = radial_solver(A, Dc_, Kc_, Rmax=60, N=1200)['rho']
@@ -396,9 +396,9 @@ if __name__ == '__main__':
               f" ({rw[3]/kT300:+.2f} kT)  U''(0)={rw[4]:+.2e}  rho(0)={rr0:.3f} nm  kappa_eff={Dc_/(4*np.sqrt(A*Kc_)/np.pi):.3f}")
     for j, nm in [(2, 'Fmax'), (3, 'U(0)'), (4, "U''(0)")]:
         v = np.abs(nec[:, j])
-        print(f"  [cuello] dispersion de {nm:8s}: media={v.mean():.3g}, CV={v.std()/v.mean()*100:.0f}%")
+        print(f"  [neck] spread of {nm:8s}: mean={v.mean():.3g}, CV={v.std()/v.mean()*100:.0f}%")
     OUT['boundary_neck'] = nec.tolist()
-    # Pc(Esp) que predice cada criterio de 1 parametro (umbral = mediana sobre los puntos)
+    # Pc(Esp) predicted by each 1-parameter criterion (threshold = median over the points)
     zz = np.linspace(-1500, 1500, 30001)
 
     def crit_vals(Esp, P):
@@ -407,8 +407,8 @@ if __name__ == '__main__':
         F = -np.gradient(U, s)
         return dict(F=np.max(np.abs(F)) * TO_AJ * 1e6, ks=np.max(np.abs(ks)) * R0,
                     Rp=np.max(np.abs(R1)))
-    OUT['criterios'] = {}
-    for sgn, lab in ((-1, 'panza'), (+1, 'cuello')):
+    OUT['criteria'] = {}
+    for sgn, lab in ((-1, 'bulge'), (+1, 'neck')):
         for key in ('F', 'ks', 'Rp'):
             vals = np.array([crit_vals(e_, sgn * p_)[key] for e_, p_ in pts])
             thr = np.median(vals)
@@ -420,16 +420,16 @@ if __name__ == '__main__':
                     pc.append(np.nan)
             pc = np.array(pc)
             rms = np.sqrt(np.nanmean((pc - pts[:, 1])**2))
-            print(f"  criterio {key:2s} ({lab}): umbral={thr:.3g}  Pc_modelo={np.round(pc, 1)}  rms={rms:.2f} nm")
-            OUT['criterios'][f'{lab}_{key}'] = dict(thr=thr, Pc=pc.tolist(), rms=rms)
+            print(f"  criterion {key:2s} ({lab}): threshold={thr:.3g}  Pc_model={np.round(pc, 1)}  rms={rms:.2f} nm")
+            OUT['criteria'][f'{lab}_{key}'] = dict(thr=thr, Pc=pc.tolist(), rms=rms)
 
     for j, nm in [(2, 'Fmax'), (3, 'U(0)'), (4, "U''(0)"), (5, "|R'|max"), (6, 'ks_max R0')]:
         v = np.abs(bul[:, j])
-        print(f"  dispersion a lo largo de la frontera de {nm:10s}: media={v.mean():.3g}, "
+        print(f"  spread along the boundary of {nm:10s}: mean={v.mean():.3g}, "
               f"CV={v.std()/v.mean()*100:.0f}%")
     OUT['boundary'] = bul.tolist()
 
-    # mapa en (Esp, P) del criterio Fmax y U(0); calibrar el umbral con los puntos
+    # map in (Esp, P) of the Fmax and U(0) criterion; calibrate the threshold with the points
     Esps = np.linspace(100, 600, 41)
     Ps = np.linspace(0.5, 30, 40)
     FM = np.zeros((len(Ps), len(Esps)))
@@ -448,19 +448,19 @@ if __name__ == '__main__':
     cs1 = ax.contour(Esps, Ps, FM, levels=[thrF], colors='C0')
     cs2 = ax.contour(Esps, Ps, UM, levels=[thrU], colors='C1', linestyles='--')
     cs3 = ax.contour(Esps, Ps, U2M, levels=[thrU2], colors='C2', linestyles=':')
-    ax.plot(pts[:, 0], pts[:, 1], 'ko', label='frontera OOMMF (P<0)')
+    ax.plot(pts[:, 0], pts[:, 1], 'ko', label='OOMMF boundary (P<0)')
     ax.plot([], [], 'C0-', label=f'|F|max = {thrF:.1f} fN')
     ax.plot([], [], 'C1--', label=f'ΔU(0) = {thrU*1e3:.2f} zJ')
     ax.plot([], [], 'C2:', label=f"-U''(0) = {thrU2:.1e} aJ/nm²")
     ax.set_xlabel('Esp (nm)')
-    ax.set_ylabel('|P| (nm)  [panza, P<0]')
-    ax.set_title('Criterios de 1 parámetro vs frontera OOMMF')
+    ax.set_ylabel('|P| (nm)  [bulge, P<0]')
+    ax.set_title('1-parameter criteria vs OOMMF boundary')
     ax.legend(fontsize=8, loc='upper left')
     fig.tight_layout()
     fig.savefig(os.path.join(FIG, 'boundary_tanh.png'), dpi=160)
     plt.close(fig)
 
-    # perfiles U(z), F(z) representativos
+    # representative U(z), F(z) profiles
     fig, ax = plt.subplots(2, 1, figsize=(6, 5.5), sharex=True)
     for Esp, P in [(300, -11.5), (300, 11.5), (550, -24.5), (150, -2.5)]:
         z, U, F, *_ = U_of(tanh_profile(Esp, P))
@@ -475,7 +475,7 @@ if __name__ == '__main__':
     fig.savefig(os.path.join(FIG, 'potential_tanh.png'), dpi=160)
     plt.close(fig)
 
-    # --- Gaussiana (a, b)
+    # --- Gaussian (a, b)
     aa = np.linspace(-0.6, 0.6, 61)
     bb = np.linspace(0.5, 12, 47)
     GF = np.zeros((len(aa), len(bb)))
@@ -493,35 +493,35 @@ if __name__ == '__main__':
     ax[0].contour(bb, aa, GU2, levels=[0], colors='k')
     ax[0].set_xlabel('b = B/R0')
     ax[0].set_ylabel('a = A/R0')
-    ax[0].set_title("sign·log10|U''(0)|: rojo = máximo (repulsivo)")
+    ax[0].set_title("sign·log10|U''(0)|: red = maximum (repulsive)")
     fig.colorbar(im, ax=ax[0])
     cs = ax[1].contour(bb, aa, GF, levels=[thrF / 2, thrF, 2 * thrF], colors=['C1', 'C0', 'C2'])
     ax[1].clabel(cs, fmt='%.1f fN', fontsize=7)
-    # forma cerrada lineal (a pequeño): F_max = |c1| (4/sqrt(2e)) |a| /(b R0^4) ... ver model.md
+    # linear closed form (small a): F_max = |c1| (4/sqrt(2e)) |a| /(b R0^4) ... see model.md
     Rm0 = R0 - dthk / 2
     bl = np.linspace(0.5, 12, 100)
-    # pendiente pequeña: dk_phi^2/ds max = (4 a / sqrt(2e)) R0/(b R0 * Rm0^3) aprox
+    # small slope: dk_phi^2/ds max = (4 a / sqrt(2e)) R0/(b R0 * Rm0^3) approx.
     a_lin = thrF / (TO_AJ * 1e6) / (abs(c1) * 4 / np.sqrt(2 * np.e) * R0 / (bl * R0 * Rm0**3))
-    ax[1].plot(bl, a_lin, 'k--', lw=1, label='forma cerrada O(a): a_c ∝ b')
+    ax[1].plot(bl, a_lin, 'k--', lw=1, label='closed form O(a): a_c ∝ b')
     ax[1].plot(bl, -a_lin, 'k--', lw=1)
     ax[1].set_ylim(-0.6, 0.6)
     ax[1].set_xlabel('b = B/R0')
     ax[1].set_ylabel('a = A/R0')
-    ax[1].set_title('|F|max: umbral calibrado con OOMMF (azul)')
+    ax[1].set_title('|F|max: threshold calibrated with OOMMF (blue)')
     ax[1].legend(fontsize=7)
     fig.tight_layout()
     fig.savefig(os.path.join(FIG, 'gauss_ab.png'), dpi=160)
     plt.close(fig)
-    # casos del paper (Costilla escalado): R0=50, B=50, A=+-25 ; y b_c donde U''(0)=0
+    # paper cases (rescaled Costilla): R0=50, B=50, A=+-25 ; and b_c where U''(0)=0
     gam = c2 / c1
-    print(f"\n[gaussiana] gamma = c2/c1 = {gam:.3f}; forma cerrada O(a): U(0) ~ (2a|c1|/R0^2)(1-gamma/b^2),"
-          f" U''(0)=0 en b_c = sqrt(3 gamma) = {np.sqrt(3*gam):.3f}")
+    print(f"\n[gaussiana] gamma = c2/c1 = {gam:.3f}; closed form O(a): U(0) ~ (2a|c1|/R0^2)(1-gamma/b^2),"
+          f" U''(0)=0 at b_c = sqrt(3 gamma) = {np.sqrt(3*gam):.3f}")
     for a_, b_ in [(0.5, 1.0), (-0.5, 1.0), (0.1, 1.0), (-0.1, 1.0), (0.5, 3.0), (-0.5, 3.0)]:
         z, U, F, ks, kp, Rz, R1 = U_of(gauss_profile(a_, b_))
         i0 = len(z) // 2
         im = np.argmin(U); iM = np.argmax(U)
         print(f"  a={a_:+.2f} b={b_:.1f}: U(0)={U[i0]*TO_AJ*1e3:+.2f} zJ ({U[i0]*TO_AJ/kT300:+.2f} kT); "
-              f"min U={U[im]*TO_AJ*1e3:+.2f} zJ en z={z[im]:+.0f} nm; max U={U[iM]*TO_AJ*1e3:+.2f} zJ en z={z[iM]:+.0f};"
+              f"min U={U[im]*TO_AJ*1e3:+.2f} zJ at z={z[im]:+.0f} nm; max U={U[iM]*TO_AJ*1e3:+.2f} zJ at z={z[iM]:+.0f};"
               f" |F|max={np.max(np.abs(F))*TO_AJ*1e6:.1f} fN")
     bscan = np.linspace(0.5, 8, 151)
     for a_ in (0.05, 0.1, 0.3, 0.5, -0.05, -0.1, -0.3, -0.5):
@@ -532,9 +532,9 @@ if __name__ == '__main__':
             u2.append(U[i0 + 5] - 2 * U[i0] + U[i0 - 5])
         u2 = np.array(u2)
         ch = bscan[1:][np.sign(u2[1:]) != np.sign(u2[:-1])]
-        print(f"  a={a_:+.2f}: U''(0) cambia de signo en b = {np.round(ch, 2)}  "
-              f"(signo en b=0.5: {'min' if u2[0] > 0 else 'max'}, en b=8: {'min' if u2[-1] > 0 else 'max'})")
-    print(f"  forma cerrada O(a): B_c = sqrt(3 gamma) R_mid = {np.sqrt(3*gam)*(R0-dthk/2):.1f} nm "
+        print(f"  a={a_:+.2f}: U''(0) changes sign at b = {np.round(ch, 2)}  "
+              f"(sign at b=0.5: {'min' if u2[0] > 0 else 'max'}, at b=8: {'min' if u2[-1] > 0 else 'max'})")
+    print(f"  closed form O(a): B_c = sqrt(3 gamma) R_mid = {np.sqrt(3*gam)*(R0-dthk/2):.1f} nm "
           f"(b_c = {np.sqrt(3*gam)*(R0-dthk/2)/R0:.2f})")
     OUT['gamma'] = gam
     OUT['thrF_fN'] = thrF
@@ -542,4 +542,4 @@ if __name__ == '__main__':
     OUT['thrU2'] = thrU2
     with open(os.path.join(HERE, 'results.json'), 'w') as f:
         json.dump(OUT, f, indent=1, default=float)
-    print("\nlisto; results.json y figures/ escritos")
+    print("\ndone; results.json and figures/ written")

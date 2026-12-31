@@ -1,5 +1,5 @@
-import glob, re, sys, numpy as np
-sys.path.insert(0, "/Users/saez/micromagnetism/tools")
+import glob, os, re, sys, numpy as np
+sys.path.insert(0, os.environ.get("MM_TOOLS", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools")))
 from skyrmion_info import read_ovf
 for arg in sys.argv[1:]:
     run, fl = arg.split(":"); run = glob.glob(run)[0]

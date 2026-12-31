@@ -8,7 +8,7 @@ validation.py -- checks of the mode solver:
  (c) cylinder: orientation of the ellipse (Bichs, Yershov, Kravchuk, LTP 51, 550 (2025)).
  (d) position-dependent curvature of the Gaussian within the skyrmion footprint (kap_fn) vs constant
      curvatures of the centre (quantifies the gradient terms left out of the local model).
-Uso: python3 validation.py --out DIR [--nproc N]
+Usage: python3 validation.py --out DIR [--nproc N]
 """
 import os
 import sys

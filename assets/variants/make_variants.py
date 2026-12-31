@@ -1,7 +1,7 @@
-"""Variantes del logo de micromagnetism-tools (pulso sinc + skyrmion + espín en precesión).
+"""micromagnetism-tools logo variants (sinc pulse + skyrmion + precessing spin).
 
-Genera vNN_<nombre>.png/.svg en esta carpeta y una hoja de contactos todas_las_variantes.png.
-Uso: python3 make_variants.py
+Generates vNN_<name>.png/.svg in this folder and a contact sheet all_variants.png.
+Usage: python3 make_variants.py
 """
 import numpy as np, matplotlib
 matplotlib.use("Agg")
@@ -22,7 +22,7 @@ F = {
     "optima": FontProperties(fname=FONTS + "Optima.ttc"),
 }
 
-PAL = {  # fondo del ícono, onda, piel del skyrmion (centro→afuera), espín, texto principal, acento, texto suave
+PAL = {  # icon background, wave, skyrmion skin (centre→outside), spin, main text, accent, soft text
     "oceano": dict(bg="#17202e", onda="#22b5d8", sk=["#ffffff", "#22b5d8", "#2f6fdc", "#2a3a58"], espin="white",
                    txt="#2f6fdc", acc="#22b5d8", suave="#7f8ea3"),
     "magenta": dict(bg="#1c1530", onda="#ff4fa3", sk=["#ffffff", "#ff4fa3", "#7b3fe4", "#2d2450"], espin="white",
@@ -39,7 +39,7 @@ PAL = {  # fondo del ícono, onda, piel del skyrmion (centro→afuera), espín, 
 
 
 def icono(ax, p, fondo=True, x0=0, y0=0, s=1.0, redondo=False):
-    """Dibuja el ícono en el cuadrado [x0, x0+s] × [y0, y0+s] del eje."""
+    """Draw the icon in the square [x0, x0+s] × [y0, y0+s] of the axis."""
     X_ = lambda u: x0 + s*u
     Y_ = lambda v: y0 + s*v
     if fondo:
@@ -85,7 +85,7 @@ def lienzo(w, h, bg=None):
 
 
 def escribir(ax, x, y, partes, size, gap=0.0):
-    """Escribe una secuencia [(texto, fuente, color), ...] seguida; devuelve la x final."""
+    """Write a sequence [(text, font, colour), ...] consecutively; return the final x."""
     rend = ax.figure.canvas.get_renderer()
     for t, f, c in partes:
         h = ax.text(x, y, t, fontproperties=F[f], fontsize=size, color=c, va="center", zorder=7)
@@ -95,7 +95,7 @@ def escribir(ax, x, y, partes, size, gap=0.0):
 
 
 def degradado(ax, x, y, texto, fuente, size, c1, c2):
-    """Texto con degradado letra a letra de c1 a c2."""
+    """Text with a letter-by-letter gradient from c1 to c2."""
     a, b = np.array(to_rgb(c1)), np.array(to_rgb(c2))
     n = max(len(texto) - 1, 1)
     return escribir(ax, x, y, [(ch, fuente, tuple(a + (b - a)*i/n)) for i, ch in enumerate(texto)], size)
@@ -207,7 +207,7 @@ def v10_claro():
 def v11_skyrmion_en_la_o():
     p = PAL["oceano"]; fig, ax = lienzo(8.0, 2.0); icono(ax, p, s=2.0)
     x = escribir(ax, 2.15, 1.15, [("micr", "futura", p["txt"])], 36)
-    # la "o" es un skyrmion visto de frente
+    # the "o" is a skyrmion seen head-on
     r0, cx, cy = 0.2, x + 0.22, 1.1
     n = 200; XX, YY = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, n)); r = np.hypot(XX, YY)
     mz = np.cos(2*np.arctan(np.exp((0.55 - r)/0.12)))
@@ -258,7 +258,7 @@ def hoja_de_contactos():
         img = mpimg.imread(f"{nom}.png")
         a.imshow(img); a.axis("off")
         a.set_title(nom.replace("_", " "), loc="left", fontsize=10, color="#555")
-    fig.tight_layout(); fig.savefig("todas_las_variantes.png", dpi=110, facecolor="white"); plt.close(fig)
+    fig.tight_layout(); fig.savefig("all_variants.png", dpi=110, facecolor="white"); plt.close(fig)
 
 
 if __name__ == "__main__":

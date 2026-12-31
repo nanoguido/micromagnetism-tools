@@ -5,7 +5,7 @@ materials, with continuation in kappa_s from 0 towards both sides.  Parallelized
 (material, kappa_phi) with multiprocessing.  Writes one JSON per line in <out>/lines/ and the
 absorption spectra as .npz.
 
-Uso:  python3 sweep.py --out DIR [--nproc 16] [--quick]
+Usage:  python3 sweep.py --out DIR [--nproc 16] [--quick]
 """
 import os
 import sys

@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Mapas espaciales de los modos (ext_ModeMaps) en film plano, alrededor del skyrmion.
+"""Spatial maps of the modes (ext_ModeMaps) on a flat film, around the skyrmion.
 
-Uso (en el cluster, desde ~/micromagnetism/run):
-  python3 fig_mode_maps.py <salida.png> <run_dir>:<f1,f2,...>:<etiqueta> [...]
-Por modo: |δm_z|, Re(δm_z) con la fase global alineada, |δm_plano| y los armónicos
-azimutales |c_m| de δm_z sobre el anillo r = r_sk (m = −3..3).
+Usage (on the cluster, from ~/micromagnetism/run):
+  python3 fig_mode_maps.py <output.png> <run_dir>:<f1,f2,...>:<label> [...]
+Per mode: |δm_z|, Re(δm_z) with the global phase aligned, |δm_in-plane| and the azimuthal
+harmonics |c_m| of δm_z on the ring r = r_sk (m = −3..3).
 """
-import glob, re, sys
+import glob, os, re, sys
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-sys.path.insert(0, "/Users/saez/micromagnetism/tools")
+sys.path.insert(0, os.environ.get("MM_TOOLS", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools")))
 from skyrmion_info import read_ovf
 
 def nearest(run, f):
@@ -31,10 +31,10 @@ for arg in sys.argv[2:]:
     for f in map(float, fl.split(",")):
         fk, pre = nearest(run, f)
         re_, _, _ = read_ovf(pre); im_, _, _ = read_ovf(pre.replace("_re.ovf", "_im.ovf"))
-        dm = re_[kz] + 1j * im_[kz]                    # (y, x, 3) complejo
+        dm = re_[kz] + 1j * im_[kz]                    # (y, x, 3) complex
         rows.append((lab, fk, dm, mz0, (i, j), rsk, c))
 
-L = max(3.0 * r[5] for r in rows)  # semiancho de la ventana (m)
+L = max(3.0 * r[5] for r in rows)  # half-width of the window (m)
 fig, axs = plt.subplots(len(rows), 4, figsize=(13, 3.0 * len(rows)),
                         gridspec_kw={"width_ratios": [1, 1, 1, 0.9]})
 axs = np.atleast_2d(axs)
@@ -52,8 +52,8 @@ for r, (lab, fk, dm, mz0, (i0, j0), rsk, c) in enumerate(rows):
     dip = np.sqrt(np.abs(d[..., 0])**2 + np.abs(d[..., 1])**2)
     ext = [x[0], x[-1], y[0], y[-1]]
     for k, (img, cm, tt) in enumerate([(np.abs(dz), "magma", "|δm_z|"),
-                                       (dzr, "RdBu_r", "Re δm_z (fase alineada)"),
-                                       (dip, "viridis", "|δm en el plano|")]):
+                                       (dzr, "RdBu_r", "Re δm_z (phase aligned)"),
+                                       (dip, "viridis", "|in-plane δm|")]):
         a = axs[r, k]
         v = np.abs(img).max() or 1
         a.imshow(img, origin="lower", extent=ext, cmap=cm, vmin=-v if k == 1 else 0, vmax=v)
@@ -62,7 +62,7 @@ for r, (lab, fk, dm, mz0, (i0, j0), rsk, c) in enumerate(rows):
         a.set_xticks([]); a.set_yticks([])
         if k == 0:
             a.set_ylabel(f"{lab}\n{fk:.2f} GHz", fontsize=10)
-    # armónicos azimutales en el anillo r = r_sk
+    # azimuthal harmonics on the ring r = r_sk
     th = np.linspace(0, 2 * np.pi, 256, endpoint=False)
     xs = rsk * 1e9 * np.cos(th); ys = rsk * 1e9 * np.sin(th)
     ix = np.clip(np.round((xs - x[0]) / (c[0] * 1e9)).astype(int), 0, nx - 1)
@@ -73,9 +73,9 @@ for r, (lab, fk, dm, mz0, (i0, j0), rsk, c) in enumerate(rows):
     a = axs[r, 3]
     a.bar(ms, cm_ / (cm_.max() or 1), color=["#1240e0" if m == ms[np.argmax(cm_)] else "#9aa1b5" for m in ms])
     a.set_xticks(ms); a.set_ylim(0, 1.1)
-    a.set_title("armónicos |c_m| de δm_z en r = r_sk" if r == 0 else "", fontsize=10)
-    a.text(0.02, 0.92, f"dominante m = {ms[np.argmax(cm_)]:+d}", transform=a.transAxes, fontsize=9)
-fig.suptitle(f"Mapas de modos (capa central; ventana ±{L*1e9:.0f} nm; contorno: m_z = 0 del estado relajado)", fontsize=11)
+    a.set_title("harmonics |c_m| of δm_z at r = r_sk" if r == 0 else "", fontsize=10)
+    a.text(0.02, 0.92, f"dominant m = {ms[np.argmax(cm_)]:+d}", transform=a.transAxes, fontsize=9)
+fig.suptitle(f"Mode maps (central layer; window ±{L*1e9:.0f} nm; contour: m_z = 0 of the relaxed state)", fontsize=11)
 fig.tight_layout()
 fig.savefig(sys.argv[1], dpi=130)
 fig.savefig(sys.argv[1].replace(".png", ".pdf"))

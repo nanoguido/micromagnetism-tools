@@ -43,12 +43,12 @@ def icon(ax, p, x0=0.0, y0=0.0, s=2.0):
     # inner face: skyrmion texture; the core sits at the bottom of the dish (lower in perspective)
     n = 400
     XX, YY = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, n))
-    dentro = XX**2 + YY**2 <= 1
+    inside = XX**2 + YY**2 <= 1
     ny = -0.42                                           # centre of the core in ellipse coordinates
     rr = np.hypot(XX, (YY - ny)/np.where(YY > ny, 1 - ny, 1 + ny))   # normalized distance to the core
     mz = np.cos(2*np.arctan(np.exp((0.62 - rr)/0.13)))
     rgba = LinearSegmentedColormap.from_list("sk", p["sk"])((mz + 1)/2)
-    rgba[..., 3] = dentro
+    rgba[..., 3] = inside
     ax.imshow(rgba, extent=(X(xc - rx), X(xc + rx), Y(yc - ry), Y(yc + ry)), origin="lower", zorder=3,
               interpolation="bilinear")
     ax.add_patch(Ellipse((X(xc), Y(yc)), 2*rx*s, 2*ry*s, fc="none", ec=p["wave"], lw=0.9*s, alpha=.5, zorder=3))

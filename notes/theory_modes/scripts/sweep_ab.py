@@ -6,7 +6,7 @@ skyrmion footprint (exact kappa_phi(z), kappa_s(z) along v ~ z; metric with K(0)
 For each point: equilibrium, modes (linearized LLG), absorption spectrum (alpha), Thiele data
 (G, D_vv) and rigid potential U(dz) obtained by shifting the geometry (stiffness k_z).
 
-Uso: python3 sweep_ab.py --out DIR [--nproc 16]
+Usage: python3 sweep_ab.py --out DIR [--nproc 16]
 """
 import os
 import sys
