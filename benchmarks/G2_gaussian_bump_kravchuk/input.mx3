@@ -1,0 +1,72 @@
+/*
+	G2 · Skyrmion multiplet on a Gaussian bump (Kravchuk et al., PRB 97, 064403 (2018), arXiv:1706.05653).
+
+	Thin film following z = A exp(-r²/(2 r0²)), A = 2 l, r0 = 1 l, l = sqrt(Aex/Ku1) = 20 nm,
+	thickness 3 nm (0.15 l), 1 nm cells, easy-normal anisotropy and interfacial DMI with respect to
+	the local normal, no magnetostatics (as in the paper). Reduced DMI d = D/sqrt(Aex Ku1):
+	d = 0 (point "c" of the paper's Fig. 3) and d = -0.368 (point "b").
+
+	Every state is seeded from the 1D solution Θ(s) of the paper's Eq. (4) (seeds/*.ovf, written
+	by make_seeds.py) and relaxed with Minimize(). Off-centre seeds (0.5 l) test the pinning of the
+	skyrmion at the bump centre. Energies go to results.txt, m·n maps to OVF.
+	E_paper = (E_total + Ku1 V)/E_BP, E_BP = 8 pi Aex thickness.
+*/
+
+l     := 20e-9
+A     := 1e-11
+K     := A / (l * l)                      // 2.5e4 J/m³
+Aex    = A
+Ku1    = K
+Msat   = 1e5                              // only sets the time scale (no demag)
+alpha  = 0.5
+EnableDemag = false
+ext_AnisUAlongNormal = true
+ext_DindAlongNormal  = true
+thick := 3e-9
+MinimizerStop = 1e-7
+
+SetGridSize(256, 256, 48)
+SetCellSize(1e-9, 1e-9, 1e-9)
+
+// bump from z = -19.75 nm (flat part) to z = +20.25 nm (top), centred in the box; the 0.25 nm shift keeps
+// cell centres off the film faces (no rounding ties in the flat part: exactly 3 cells there)
+h := ext_HeightGaussian(2*l, 1*l, 0, 0).Add(ext_HeightPlane(-l+0.25e-9, 0, 0))
+SetGeom(ext_ProfileHeight(h, thick))
+ext_NormalFromHeight(h)
+V := geom.Average() * 256e-9 * 256e-9 * 48e-9
+Ebp := 8 * pi * A * thick
+fprintln("results.txt", "# d state stage E_total(J) E_exch(J) E_anis(J) V(m3) E_BP(J) Ku1(J/m3)")
+
+// m = n exactly (no relaxation): exchange of the normal field, compare with (1/4) ∫ (k1²+k2²) r ds
+m = ext_NormalConfig()
+fprintln("results.txt", 0, "normal", "seed", E_total.Get(), E_exch.Get(), E_anis.Get(), V, Ebp, K)
+
+for i := 0; i < 2; i++ {
+	d := 0.0
+	nstates := 3
+	if i == 1 {
+		d = -0.368
+		nstates = 5
+	}
+	Dind = d * sqrt(A*K)
+	for j := 0; j < nstates; j++ {
+		st := "IIp"
+		if j == 1 {
+			st = "II"
+		}
+		if j == 2 {
+			st = "II_off"
+		}
+		if j == 3 {
+			st = "I"
+		}
+		if j == 4 {
+			st = "I_off"
+		}
+		m.LoadFile(sprintf("seeds/seed_d%d_%s.ovf", i, st))
+		fprintln("results.txt", d, st, "seed", E_total.Get(), E_exch.Get(), E_anis.Get(), V, Ebp, K)
+		Minimize()
+		fprintln("results.txt", d, st, "relaxed", E_total.Get(), E_exch.Get(), E_anis.Get(), V, Ebp, K)
+		SaveAs(Dot(m, ext_normal), sprintf("mn_d%d_%s", i, st))
+	}
+}

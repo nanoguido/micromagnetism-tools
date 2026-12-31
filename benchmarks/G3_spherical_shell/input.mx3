@@ -1,0 +1,82 @@
+/*
+	G3 · Curvature-stabilized states of a thin spherical shell (Kravchuk et al., PRB 94, 144402 (2016),
+	arXiv:1606.02598): easy-normal anisotropy, no DMI, no magnetostatics, l = sqrt(Aex/Ku1) = 10 nm.
+
+	Shell Ellipsoid(2(R+t/2)).Sub(Ellipsoid(2(R-t/2))), t = 2 nm, normal from ext_NormalFromSphere,
+	R/l = 1.6 ... 3.0. For every R, relaxed with Minimize():
+	  hedgehog  m = n         exact continuum energy E_BP = 8 pi Aex t for any R and t
+	  onion     m = z         E_onion(R) crosses E_BP at R0 = 1.842 l
+	  skyrmion  m = z with a reversed cap at the south pole: for R > R1 = 2.458 l the onion turns
+	            into a curvature-stabilized skyrmion (no DMI).
+	Plus the hedgehog energy of the same sphere built with ext_ProfileTube(R(z) = sqrt(Rs²-z²)).
+	Cell size c (0.5 nm here; input_fine.mx3: 1/3 nm). results.txt + m·n maps.
+*/
+
+l := 10e-9
+A := 1e-11
+K := A / (l * l)
+Aex = A
+Ku1 = K
+Msat = 1e5
+alpha = 0.5
+EnableDemag = false
+ext_AnisUAlongNormal = true
+thick := 2e-9
+MinimizerStop = 1e-7
+
+SetGridSize(132, 132, 132)
+SetCellSize(0.5e-9, 0.5e-9, 0.5e-9)
+Vbox := 66e-9 * 66e-9 * 66e-9
+Ebp := 8 * pi * A * thick
+fprintln("results.txt", "# R_l state E_total(J) E_exch(J) E_anis(J) V(m3) E_BP(J) Ku1")
+
+for i := 0; i < 8; i++ {
+	Rl := 1.6
+	if i == 1 {
+		Rl = 1.8
+	}
+	if i == 2 {
+		Rl = 2.0
+	}
+	if i == 3 {
+		Rl = 2.2
+	}
+	if i == 4 {
+		Rl = 2.4
+	}
+	if i == 5 {
+		Rl = 2.6
+	}
+	if i == 6 {
+		Rl = 2.8
+	}
+	if i == 7 {
+		Rl = 3.0
+	}
+	R := Rl * l
+	SetGeom(Ellipsoid(2*R+thick, 2*R+thick, 2*R+thick).Sub(Ellipsoid(2*R-thick, 2*R-thick, 2*R-thick)))
+	ext_NormalFromSphere(0, 0, 0)
+	V := geom.Average() * Vbox
+
+	m = ext_NormalConfig()
+	fprintln("results.txt", Rl, "hedgehog_seed", E_total.Get(), E_exch.Get(), E_anis.Get(), V, Ebp, K)
+	Minimize()
+	fprintln("results.txt", Rl, "hedgehog", E_total.Get(), E_exch.Get(), E_anis.Get(), V, Ebp, K)
+
+	m = uniform(0, 0, 1)
+	Minimize()
+	fprintln("results.txt", Rl, "onion", E_total.Get(), E_exch.Get(), E_anis.Get(), V, Ebp, K)
+	SaveAs(Dot(m, ext_normal), sprintf("mn_onion_%d", i))
+
+	m = uniform(0, 0, 1)
+	m.SetInShape(ZRange(-inf, -0.8*R), uniform(0, 0, -1))
+	Minimize()
+	fprintln("results.txt", Rl, "skyrmion", E_total.Get(), E_exch.Get(), E_anis.Get(), V, Ebp, K)
+	SaveAs(Dot(m, ext_normal), sprintf("mn_skyrmion_%d", i))
+}
+
+// the same sphere (R = 2 l) as a surface of revolution: radial thickness, so thinner near the poles
+SetGeom(ext_ProfileTube("sphere_R20nm.txt", thick))
+ext_NormalFromProfile("sphere_R20nm.txt")
+m = ext_NormalConfig()
+fprintln("results.txt", 2.0, "hedgehog_profiletube_seed", E_total.Get(), E_exch.Get(), E_anis.Get(), geom.Average()*Vbox, Ebp, K)

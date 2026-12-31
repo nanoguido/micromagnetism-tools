@@ -1,0 +1,79 @@
+/*
+	G1 (fine grid) · Flat limit of the height-field films (ext_ProfileHeight, ext_NormalFromHeight).
+
+	A Néel skyrmion in a 3 nm film (0.5 nm cells here, 1 nm in input.mx3) with interfacial DMI and perpendicular anisotropy
+	(local interactions only, EnableDemag = false) is relaxed with Relax() in
+	  case 0: the plain mumax3 flat film (ZRange, anisU = z, standard Dind kernel),
+	  case 1: the same film as ext_ProfileHeight(h = const), normal from the height field,
+	  case 2-5: a tilted plane h = tan(theta) x, theta = 10, 20, 30, 40 degrees.
+	All cases describe the same physics; differences measure the staircase discretization.
+	For every case the uniform state (m = n) is relaxed too, so that the skyrmion energy
+	E_sk - E_uniform does not contain the edge energy. results.txt + m·n maps (OVF).
+*/
+
+Msat  = 580e3
+Aex   = 15e-12
+Ku1   = 0.3e6
+Dind  = 2.1213e-3       // d = D/sqrt(A K) = 1.0, l = sqrt(A/K) = 7.07 nm
+alpha = 0.5
+EnableDemag = false
+thick := 3e-9
+c := 0.5e-9
+fprintln("results.txt", "# case theta_deg state E_total(J) E_exch(J) E_anis(J) Nmag OpenBC")
+
+// both boundary treatments of the DMI kernels: ghost cells from the DMI boundary condition (default) and OpenBC
+for bc := 0; bc < 2; bc++ {
+OpenBC = (bc == 1)
+for i := 0; i < 6; i++ {
+	theta := 0.0  // tilt angle and number of cells along z (box covers the tilted film)
+	nz := 14 // even: 6 cells inside |z| <= 1.5 nm
+	if i == 2 {
+		theta = 10 * pi / 180
+		nz = 48
+	}
+	if i == 3 {
+		theta = 20 * pi / 180
+		nz = 86
+	}
+	if i == 4 {
+		theta = 30 * pi / 180
+		nz = 126
+	}
+	if i == 5 {
+		theta = 40 * pi / 180
+		nz = 178
+	}
+	SetGridSize(192, 192, nz)
+	SetCellSize(c, c, c)
+
+	if i == 0 {
+		ext_AnisUAlongNormal = false
+		ext_DindAlongNormal = false
+		anisU = vector(0, 0, 1)
+		SetGeom(ZRange(-thick/2, thick/2))
+		ext_NormalFromHeight(ext_HeightPlane(0, 0, 0)) // only to save m·n
+	} else {
+		ext_AnisUAlongNormal = true
+		ext_DindAlongNormal = true
+		anisU = vector(1, 0, 0) // must be ignored
+		h := ext_HeightPlane(0, tan(theta), 0)
+		if i == 1 {
+			h = ext_HeightPlane(0.3e-9, 0, 0) // h = const, off the cell centres
+		}
+		SetGeom(ext_ProfileHeight(h, thick))
+		ext_NormalFromHeight(h)
+	}
+	Nmag := geom.Average() * 192 * 192 * nz
+	n := ext_NormalConfig()
+
+	m = n
+	Relax()
+	fprintln("results.txt", i, theta*180/pi, "uniform", E_total.Get(), E_exch.Get(), E_anis.Get(), Nmag, bc)
+
+	m = n
+	m.SetInShape(Ellipsoid(20e-9, 20e-9, 20e-9), n.Add(-2, n)) // core of radius 10 nm ~ R
+	Relax()
+	fprintln("results.txt", i, theta*180/pi, "skyrmion", E_total.Get(), E_exch.Get(), E_anis.Get(), Nmag, bc)
+	SaveAs(Dot(m, ext_normal), sprintf("mn_case%d_bc%d", i, bc))
+}
+}

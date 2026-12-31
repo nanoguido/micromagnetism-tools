@@ -19,6 +19,14 @@ reproduces the simplest curve of a published theory, simulation or experiment an
 | [C2](C2_skyrmion_nanotube_current) | Current-driven skyrmion on a nanotube: helical motion, v ∝ j; `ext_TangentCurrent` and `ext_TubeCurrent`; demo on a neck | Wang et al., arXiv:1812.11767 (2019) | PASS |
 | [C4](C4_spinwave_doppler_shift) | Current-induced spin-wave Doppler shift δω = u k | Vlaminck & Bailleul, Science 322, 410 (2008); Haidar et al., arXiv:1311.0676 | PASS |
 | [E1](E1_magnetoelastic_kittel) | Magnetoelastic coupling: Kittel shift under strain, tensor shear convention, per-cell strain OVFs from `mmfmr.strain` on a modulated tube | Vanderveken et al., Open Res. Europe 1, 35 (2021) | PASS |
+| [G1](G1_flat_limit) | Height-field films `ext_ProfileHeight` / `ext_NormalFromHeight`: h = const equals plain mumax3; Néel skyrmion on tilted planes 10–40° (energy); staircase DMI boundary artefact and `OpenBC` | flat-film limit (internal) | PARTIAL: energies PASS, radius on tilted films FAIL (open) |
+| [G2](G2_gaussian_bump_kravchuk) | Skyrmions on a Gaussian bump: curvature-stabilized skyrmion without DMI (d = 0), degenerate doublet at d = −0.368, pinning at the bump | Kravchuk et al., PRB 97, 064403 (2018) | PASS |
+| [G3](G3_spherical_shell) | Spherical shell without DMI: hedgehog energy = E_BP, onion state, critical radius R₀; curvature-stabilized skyrmion | Kravchuk et al., PRB 94, 144402 (2016) | PARTIAL: hedgehog, onion, R₀ PASS; skyrmion not grid-converged |
+
+G benchmarks need the fork branch `curved-surfaces` (commit 0e995571, height-field films), not yet merged into
+`curvilinear-fmr`. Two lessons for curved films: on voxelized oblique films gradient energies are low by about
+0.32/N_t (N_t cells through the thickness; use ≥ 6 or extrapolate in cell size), and with DMI the default boundary
+condition adds a spurious DMI on every staircase step (`OpenBC = true` removes it).
 
 C benchmarks need the current functions of the fork (branch `tangent-current`, merged into `curvilinear-fmr` at 1d52d27f) (tangential currents, conserved tube current, Oersted field,
 curvilinear spin–orbit torque `ext_Jhm`); the build and commit used are recorded in each README.

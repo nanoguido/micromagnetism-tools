@@ -1,0 +1,78 @@
+/*
+	G3, second part · curvature-stabilized skyrmion on the spherical shell of input.mx3 (D = 0).
+
+	On the sphere the skyrmion lies in the same topological sector as the onion (Q = 0): it is what the
+	onion turns into when its symmetric profile becomes unstable (R > R1 = 2.458 l). Seed: the onion
+	with an up/down-asymmetric tilt, m = z + 0.5 n (tilted more in the southern hemisphere), relaxed with
+	Minimize(). [A reversed polar cap, as tried first in input.mx3, is in the hedgehog sector.]
+	R/l = 2.4 (below R1: must relax back to the onion), 2.6, 2.8, 3.0, on the 0.5 nm grid; then the
+	relaxed states are resampled to the 1/3 nm grid and relaxed again (also the onion at R = 3.0 and
+	the ext_ProfileTube hedgehog, which input_fine.mx3 did not reach in its time limit).
+*/
+
+l := 10e-9
+A := 1e-11
+K := A / (l * l)
+Aex = A
+Ku1 = K
+Msat = 1e5
+alpha = 0.5
+EnableDemag = false
+ext_AnisUAlongNormal = true
+thick := 2e-9
+MinimizerStop = 1e-7
+Vbox := 66e-9 * 66e-9 * 66e-9
+Ebp := 8 * pi * A * thick
+fprintln("results.txt", "# R_l state E_total(J) E_exch(J) E_anis(J) V(m3) E_BP(J) Ku1 grid")
+
+for g := 0; g < 2; g++ {
+	if g == 0 {
+		SetGridSize(132, 132, 132)
+		SetCellSize(0.5e-9, 0.5e-9, 0.5e-9)
+	} else {
+		SetGridSize(198, 198, 198)
+		SetCellSize(1e-9/3, 1e-9/3, 1e-9/3)
+	}
+	for i := 4; i < 8; i++ {
+		Rl := 2.4
+		if i == 5 {
+			Rl = 2.6
+		}
+		if i == 6 {
+			Rl = 2.8
+		}
+		if i == 7 {
+			Rl = 3.0
+		}
+		R := Rl * l
+		SetGeom(Ellipsoid(2*R+thick, 2*R+thick, 2*R+thick).Sub(Ellipsoid(2*R-thick, 2*R-thick, 2*R-thick)))
+		ext_NormalFromSphere(0, 0, 0)
+		V := geom.Average() * Vbox
+		if g == 0 {
+			m = uniform(0, 0, 1).Add(0.5, ext_NormalConfig())
+		} else {
+			m.LoadFile(sprintf("input.out/m_skyrmion_%d.ovf", i)) // saved by the g = 0 pass (output dir of input_skyrmion.mx3 run as input.mx3 by submit.sh)
+		}
+		Minimize()
+		fprintln("results.txt", Rl, "skyrmion", E_total.Get(), E_exch.Get(), E_anis.Get(), V, Ebp, K, g)
+		SaveAs(Dot(m, ext_normal), sprintf("mn_skyrmion_%d_g%d", i, g))
+		if g == 0 {
+			SaveAs(m, sprintf("m_skyrmion_%d", i))
+		}
+		if g == 1 && i == 7 {
+			m = uniform(0, 0, 1)
+			Minimize()
+			fprintln("results.txt", Rl, "onion", E_total.Get(), E_exch.Get(), E_anis.Get(), V, Ebp, K, g)
+			m = ext_NormalConfig()
+			fprintln("results.txt", Rl, "hedgehog_seed", E_total.Get(), E_exch.Get(), E_anis.Get(), V, Ebp, K, g)
+			Minimize()
+			fprintln("results.txt", Rl, "hedgehog", E_total.Get(), E_exch.Get(), E_anis.Get(), V, Ebp, K, g)
+		}
+	}
+	if g == 1 {
+		SetGeom(ext_ProfileTube("sphere_R20nm.txt", thick))
+		ext_NormalFromProfile("sphere_R20nm.txt")
+		m = ext_NormalConfig()
+		fprintln("results.txt", 2.0, "hedgehog_profiletube_seed", E_total.Get(), E_exch.Get(), E_anis.Get(), geom.Average()*Vbox, Ebp, K, g)
+	}
+}
