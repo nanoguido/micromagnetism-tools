@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="tutorials/README.md"><img src="https://img.shields.io/badge/tutorials-7-2F6FDC" alt="tutorials"></a>
-  <a href="benchmarks/README.md"><img src="https://img.shields.io/badge/benchmarks-8%20PASS-2CA25F" alt="benchmarks"></a>
+  <a href="benchmarks/README.md"><img src="https://img.shields.io/badge/benchmarks-9%20PASS-2CA25F" alt="benchmarks"></a>
   <a href="https://github.com/nanoguido/3"><img src="https://img.shields.io/badge/mumax3-fork-22B5D8" alt="mumax3 fork"></a>
   <img src="https://img.shields.io/badge/python-%E2%89%A53.9-2A3A58" alt="Python 3.9+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-7F8EA3" alt="MIT license"></a>
@@ -67,6 +67,7 @@ PYTHONPATH=tools python3 -m mmfmr vtk        <run>/input.out            # ParaVi
 | 📡 **Resonance** | dynamic susceptibility χ(f), peak fits, per-cell mode maps accumulated on the GPU |
 | 🌊 **Spin waves** | ω(k) from mode maps or snapshots, antennas (stripline, CPW), tube modes ω(k, n) |
 | ⚡ **Currents** | tangential and conserved currents on curved films, curvilinear spin–orbit torque, Thiele analysis |
+| 🧱 **Strain** | applied force → membrane stress → strain OVFs and deformed profile for tubes; magnetoelastic coupling |
 | 🎨 **Visualisation** | ParaView export of amplitude and phase, animations of each mode |
 | 🧾 **Provenance** | immutable builds, every run traced to its binary, commit and node |
 
@@ -84,6 +85,7 @@ Each benchmark reproduces a published curve and states its tolerance in `check.p
 | ⚡ | [C1](benchmarks/C1_sot_skyrmion_thiele) | SOT-driven skyrmion in a flat film vs Thiele (velocity, Hall angle) | ✅ PASS |
 | ⚡ | [C2](benchmarks/C2_skyrmion_nanotube_current) | Current-driven skyrmion on a nanotube (Wang et al. 2019); tangential, conserved current on a neck | ✅ PASS |
 | ⚡ | [C4](benchmarks/C4_spinwave_doppler_shift) | Current-induced spin-wave Doppler shift (Vlaminck & Bailleul 2008) | ✅ PASS |
+| 🧱 | [E1](benchmarks/E1_magnetoelastic_kittel) | Magnetoelastic coupling: Kittel shift under strain, shear convention, per-cell strain from applied force (`mmfmr.strain`) | ✅ PASS |
 
 ## 🎓 Tutorials
 

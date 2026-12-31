@@ -115,6 +115,17 @@ shell of a tube and returns ω(k, n) by FFT along z and φ, with ridge extractio
 (`python -m mmfmr.tube_dispersion --help`); k > 0 means propagation towards +z, as in `mmfmr.dispersion`. Benchmarks A4
 and B1 use them.
 
+## Strain on tubes (magnetoelastic coupling)
+
+`mmfmr.strain` turns a mechanical load into the inputs of mumax3's magnetoelastic module: an axial force F (or end
+stress, or the strain of the reference cylinder) on a thin shell of revolution R(z) gives the membrane stresses
+N_s = F/(2πR cosθ) and N_φ, Hooke's law (plane stress, E, ν) gives the strain in the local (s, φ, n) frame, which is
+rotated to Cartesian and written as six OVF files (`exx.ovf` … `eyz.ovf`, tensor shear strain, masked to the shell) for
+`exx.Add(LoadFile("exx.ovf"), 1)`; also the displacements and the deformed profile R(z) + u_ρ, a bending mode and the
+classical buckling stress (`python -m mmfmr.strain axial | bending | profile | film`). Note: before the fix on fork
+branch `fix-mel-energy`, mumax3 reported twice the shear part of `E_mel` (field and dynamics were correct). Benchmark E1
+uses it.
+
 ## Current-driven skyrmions (Thiele)
 
 `mmfmr.current` computes the Thiele tensors (gyrovector G and dissipation tensor 𝒟) from a relaxed magnetization,

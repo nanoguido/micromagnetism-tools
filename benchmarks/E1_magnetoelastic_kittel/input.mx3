@@ -1,0 +1,116 @@
+/*
+	Benchmark E1: magnetoelastic coupling of mumax3 (B1, B2, exx ... eyz) in a perpendicular film.
+	Reference: F. Vanderveken et al., "Finite difference magnetoelastic simulator", Open Res. Europe 1, 35 (2021);
+	Kittel formula of a macrospin with biaxial anisotropy.
+
+	Macrospin (one cell, no exchange, no demag: the film shape anisotropy is folded into Ku1 = K_eff) of the
+	effective Pt/Co/Ta multilayer used in the project (Woo et al., Nat. Mater. 15, 501 (2016); effective medium with
+	Co fraction f = 0.9/7.9), magnetized along the normal z. Isotropic magnetoelastic coupling B1 = B2 = f * B_Co.
+
+	Part A  uniaxial in-plane stress along x:  exx = eps, eyy = ezz = -nu eps,  eps = -2 ... +2 permil.
+	        Kittel: f = (gamma/2pi) (2/Ms) sqrt(Kx Ky),  Kx = K + B (exx - ezz),  Ky = K + B (eyy - ezz).
+	Part B  the same stress rotated by 45 degrees about z (exx = eyy = eps(1-nu)/2, exy = eps(1+nu)/2):
+	        must give the same frequency as part A -> checks the tensor-shear convention of the kernel.
+	        Same stress along y: same frequency (Kx <-> Ky).
+	Part C  static checks for a fixed oblique m: B_mel, Edens_mel and E_mel against the analytic expressions, for a
+	        diagonal strain (B1 only) and a pure shear strain (B2 only), with B1 != B2. Written to checks.txt.
+	Each ringdown restarts t = 0, so check.py splits the table at the time resets (order: cases of A, then B).
+*/
+SetGridSize(1, 1, 1)
+SetCellSize(4e-9, 4e-9, 10e-9)
+EnableDemag = false
+
+f     := 0.9 / 7.9
+Ms0   := 6e5
+mu0Hk := 0.5
+Ku0   := Ms0 * (mu0Hk + mu0*f*Ms0) / 2
+Ms    := f * Ms0
+Keff  := f*Ku0 - 0.5*mu0*Ms*Ms        // film shape anisotropy folded in (thin-film limit N_zz = 1)
+Msat   = Ms
+Aex    = 1e-12
+Ku1    = Keff
+anisU  = vector(0, 0, 1)
+alpha  = 1e-3
+
+BCo := 14.8e6                         // isotropic polycrystalline Co: -(3/2) lambda_s E/(1+nu), lambda_s = -62e-6
+Bme := f * BCo
+B1   = Bme
+B2   = Bme
+nu  := 0.31
+
+tilt := 1.0 * pi / 180
+TableAdd(B_mel)
+TableAdd(E_mel)
+TableAutoSave(1e-12)
+MaxDt = 2e-13
+Tring := 3e-9
+
+Fprintln("checks.txt", "# Ms", Ms, "Keff", Keff, "B1", Bme, "B2", Bme, "nu", nu, "Tring", Tring, "gammaLL", GammaLL)
+
+// ---- part A: uniaxial stress along x
+for k := -2.0; k <= 2.5; k += 1.0 {
+	eps := k * 1e-3
+	exx = eps
+	eyy = -nu * eps
+	ezz = -nu * eps
+	exy = 0
+	exz = 0
+	eyz = 0
+	m = Uniform(sin(tilt), 0, cos(tilt))
+	t = 0
+	TableAutoSave(1e-12)   // restart the autosave clock after the time reset
+	Fprintln("checks.txt", "ring A x", eps)
+	TableSave()
+	run(Tring)
+}
+
+// ---- part B: rotated by 45 deg about z, and along y
+for k := 1.0; k <= 2.5; k += 1.0 {
+	eps := k * 1e-3
+	exx = eps * (1 - nu) / 2
+	eyy = eps * (1 - nu) / 2
+	ezz = -nu * eps
+	exy = eps * (1 + nu) / 2
+	exz = 0
+	eyz = 0
+	m = Uniform(sin(tilt), 0, cos(tilt))
+	t = 0
+	TableAutoSave(1e-12)   // restart the autosave clock after the time reset
+	Fprintln("checks.txt", "ring B rot45", eps)
+	TableSave()
+	run(Tring)
+}
+exx = -nu * 1e-3
+eyy = 1e-3
+ezz = -nu * 1e-3
+exy = 0
+m = Uniform(sin(tilt), 0, cos(tilt))
+t = 0
+TableAutoSave(1e-12)
+Fprintln("checks.txt", "ring B y", 1e-3)
+TableSave()
+run(Tring)
+
+// ---- part C: static checks, oblique m, B1 != B2
+B1 = 2e6
+B2 = 3e6
+m = Uniform(1, 2, 3)
+// (i) diagonal strain only
+exx = 1e-3
+eyy = -2e-3
+ezz = 0.5e-3
+exy = 0
+exz = 0
+eyz = 0
+bm := B_mel.Average()
+Fprintln("checks.txt", "static diag", bm[0], bm[1], bm[2], Edens_mel.Average(), E_mel.Get())
+// (ii) pure shear (tensor components)
+exx = 0
+eyy = 0
+ezz = 0
+exy = 1e-3
+exz = -0.7e-3
+eyz = 0.4e-3
+bm = B_mel.Average()
+Fprintln("checks.txt", "static shear", bm[0], bm[1], bm[2], Edens_mel.Average(), E_mel.Get())
+Fprintln("checks.txt", "# cell volume", 4e-9*4e-9*10e-9)

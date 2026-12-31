@@ -18,6 +18,7 @@ reproduces the simplest curve of a published theory, simulation or experiment an
 | [C1](C1_sot_skyrmion_thiele) | SOT-driven skyrmion in a flat film: velocity and skyrmion Hall angle vs Thiele; `ext_Jhm` vs the standard FixedLayer recipe | Sampaio et al., Nat. Nanotechnol. 8, 839 (2013); Tomasello et al., Sci. Rep. 4, 6784 (2014) | PASS |
 | [C2](C2_skyrmion_nanotube_current) | Current-driven skyrmion on a nanotube: helical motion, v ∝ j; `ext_TangentCurrent` and `ext_TubeCurrent`; demo on a neck | Wang et al., arXiv:1812.11767 (2019) | PASS |
 | [C4](C4_spinwave_doppler_shift) | Current-induced spin-wave Doppler shift δω = u k | Vlaminck & Bailleul, Science 322, 410 (2008); Haidar et al., arXiv:1311.0676 | PASS |
+| [E1](E1_magnetoelastic_kittel) | Magnetoelastic coupling: Kittel shift under strain, tensor shear convention, per-cell strain OVFs from `mmfmr.strain` on a modulated tube | Vanderveken et al., Open Res. Europe 1, 35 (2021) | PASS |
 
 C benchmarks need the fork branch `tangent-current` (tangential currents, conserved tube current, Oersted field,
 curvilinear spin–orbit torque `ext_Jhm`); the build and commit used are recorded in each README.

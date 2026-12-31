@@ -1,0 +1,30 @@
+/*
+	Benchmark E1, part D: per-cell strain loaded from OVF files (the route used for nanotubes).
+	A modulated tube (outer radius R(z) = 50 nm - 10 nm exp(-(z/20 nm)^2), shell 10 nm, 2 nm cells), strain of an
+	axial force from tools/mmfmr/strain.py (all six Cartesian components nonzero), B1 != B2 and a random m.
+	check.py compares the saved B_mel and Edens_mel with the analytic field and energy of the same m and strain.
+	Files (made with: python -m mmfmr.strain axial --profile tube_profile.txt --R0 50 --thk 10
+	      --grid 64 64 24 --cell 2 2 2 --eps0 1e-3 -o .  ; and tube_profile.txt from tools/profile.py):
+	exx.ovf ... eyz.ovf, tube_profile.txt
+*/
+SetGridSize(64, 64, 24)
+SetCellSize(2e-9, 2e-9, 2e-9)
+EdgeSmooth = 0
+SetGeom(ext_ProfileTube("tube_profile.txt", 10e-9))
+EnableDemag = false
+Msat  = 6.84e4
+Aex   = 1e-12
+B1    = 2e6
+B2    = 3e6
+exx.Add(LoadFile("exx.ovf"), 1)
+eyy.Add(LoadFile("eyy.ovf"), 1)
+ezz.Add(LoadFile("ezz.ovf"), 1)
+exy.Add(LoadFile("exy.ovf"), 1)
+exz.Add(LoadFile("exz.ovf"), 1)
+eyz.Add(LoadFile("eyz.ovf"), 1)
+m = RandomMagSeed(7)
+SaveAs(m, "m_random")
+SaveAs(B_mel, "B_mel")
+SaveAs(Edens_mel, "Edens_mel")
+SaveAs(exz, "exz_loaded")
+Fprintln("checks.txt", "pipeline E_mel", E_mel.Get())

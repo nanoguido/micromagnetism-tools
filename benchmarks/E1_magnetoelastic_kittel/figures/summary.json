@@ -1,0 +1,17 @@
+{
+ "f0_GHz": 13.999979036275708,
+ "dfdeps_GHz_per_permil": 0.9113092010971849,
+ "dfdeps_linear_theory": 0.9048803627522068,
+ "max_rel_err": 0.00013131173115854544,
+ "B_rot45_+1_rel": 7.844708387105825e-06,
+ "B_rot45_+2_rel": 1.342310394236712e-05,
+ "B_y_+1_rel": 1.4253680406639546e-05,
+ "static_diag_B_relerr": 1.0159994805988914e-07,
+ "static_diag_Edens_ratio": 1.0000005004882813,
+ "static_shear_B_relerr": 9.28248202008645e-08,
+ "static_shear_Edens_ratio": 2.000000017691349,
+ "pipeline_B_relerr": 1.113046189427765e-07,
+ "pipeline_exz_maxdiff": 2.9084949618000955e-11,
+ "pipeline_Edens_B1_plus_2B2_relerr": 1.1305994947475818e-07,
+ "PASS": true
+}
