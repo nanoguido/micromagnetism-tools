@@ -28,14 +28,14 @@ This difference in order is why Néel and Bloch skyrmions respond so differently
 ## Run
 
 ```bash
-python tutorials/04_curved_to_flat/check.py                          # 19 symbolic checks, about 10 s
+python tutorials/04_curved_to_flat/check.py                          # 26 symbolic checks, about 15 s
 cd tutorials/04_curved_to_flat && latexmk -pdf derivation.tex        # rebuild the PDF
 ```
 
 `check.py` needs `sympy` and `matplotlib`. It verifies every boxed formula of the note, prints `PASS`/`FAIL` for each,
 and draws `figures/curvatures.png`.
 
-## What is in `derivation.tex` / `derivation.pdf` (8 pages)
+## What is in `derivation.tex` / `derivation.pdf` (11 pages)
 
 1. **Geometry of a general surface** r(u¹, u²):
    * the metric, the outward normal, the second fundamental form b_αβ and the Christoffel symbols;
@@ -56,7 +56,15 @@ and draws `figures/curvatures.png`.
    * the limits of validity.
 6. **Special surfaces**: surface of revolution R(z), cylinder, sphere, Gaussian bulge and neck, and a gently curved graph
    z = h(x, y).
-7. **How the code does it**: the mumax3 fork does not map anything. It simulates the shell on a Cartesian grid with a
+7. **Mechanical deformation and magnetoelastic coupling** (tube under an axial force F, thin-shell membrane theory):
+   * stress resultants N_s = F/(2πr cos θ) and N_φ = −N_s κ_s/κ_φ; plane-stress strains ε_ss, ε_φφ, ε_nn;
+   * strain at the centre of a Gaussian bulge or neck: the force concentrates as 1/r, corrected by 2A r/B²;
+   * displacements and the deformed profile: the change of curvature is of order ε and negligible;
+   * magnetoelastic energy in the local frame (B₁ = B₂ = B): an anisotropy along the normal
+     ΔK_mel = B(ε̄ − ε_nn) = −¾λ_s(σ_s + σ_φ), and an in-plane term (B/2)(ε_ss − ε_φφ)(m_s² − m_φ²) that adds to the
+     curvature term 2AHΔ;
+   * sensor sensitivity ΔK_mel(0)/F, and how `mmfmr.strain` and the mumax3 magnetoelastic module use it.
+8. **How the code does it**: the mumax3 fork does not map anything. It simulates the shell on a Cartesian grid with a
    per-cell normal (`ext_NormalFromProfile`, `ext_AnisUAlongNormal`, `ext_DindAlongNormal`). All of these terms, plus
    the non-local magnetostatics, appear by themselves. The flat model is used to predict and interpret the results.
 
@@ -85,6 +93,10 @@ and draws `figures/curvatures.png`.
 | sphere: G = a sin(r/a) = r − Kr³/6 | series |
 | Gaussian: κ_s(0) = 2A/B², κ_φ(0) = 1/R₀, H(0), K(0) | exact |
 | graph z = h(x, y): h_ab = −∂_a∂_b h | exact at a flat point |
+| membrane equilibrium, ε_nn = −2ν/(1−ν) ε̄, strains at the centre of a Gaussian | algebraic |
+| e_mel is frame invariant; decomposition into ΔK_mel m_n² and the in-plane term | rotation Q = (e_s, e_φ, n) |
+| ΔK_mel = B(1+ν)/(1−ν) ε̄ = −¾λ_s(σ_s + σ_φ); sensitivity ΔK_mel(0)/F | algebraic |
+| numbers in the text: ε_ss(0) = 1.258 ε₀ (A = −20 nm), F = 1.09 µN per ‰ | numeric |
 
 ## Try next
 

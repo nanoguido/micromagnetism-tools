@@ -9,6 +9,7 @@ Every boxed formula of derivation.tex is verified with sympy:
   6. Riemann normal coordinates on the sphere: G(r) = r - K r^3/6
   7. Gaussian modulation of a tube, values at the centre
   8. gently curved graph z = h(x, y)
+  9. membrane stresses and strains of a loaded tube, magnetoelastic energy in the local frame
 It also draws figures/curvatures.png (H, Delta, K along a Gaussian bulge and neck).
 
 Usage: python check.py [--no-figure]
@@ -211,6 +212,55 @@ bg = sp.Matrix(2, 2, lambda i, j: -(Xg.diff([xx, yy][i]).diff([xx, yy][j]).dot(n
 check("graph z = h(x,y): h_ab = -d_a d_b h, H = -lap(h)/2, K = det(d_a d_b h) at a flat point",
       all_zero(bg - sp.Matrix([[-hxx, -hxy], [-hxy, -hyy]])) and is_zero(bg.trace() / 2 + (hxx + hyy) / 2)
       and is_zero(bg.det() - (hxx * hyy - hxy**2)))
+
+# ------------------------------------------------------------------ 9. membrane stresses, strains, magnetoelastic energy
+F_, r_, d_, E_, nu, Bme, lam = sp.symbols("F r d E nu B_me lambda_s", positive=True)
+Am9, Bw = sp.symbols("A_m B_w", real=True)
+ks9, kp9 = sp.symbols("kappa_s kappa_phi", real=True)
+Ns = F_ / (2 * sp.pi * r_)                        # theta = 0 at the centre
+Np = -Ns * ks9 / kp9
+sig_s, sig_p = Ns / d_, Np / d_
+e_ss = (sig_s - nu * sig_p) / E_
+e_pp = (sig_p - nu * sig_s) / E_
+e_nn = -nu * (sig_s + sig_p) / E_
+ebar = (e_ss + e_pp) / 2
+check("membrane: N_s k_s + N_phi k_phi = 0 (no normal load); e_nn = -2 nu/(1-nu) ebar",
+      is_zero(Ns * ks9 + Np * kp9) and is_zero(e_nn + 2 * nu / (1 - nu) * ebar))
+cen = {ks9: 2 * Am9 / Bw**2, kp9: 1 / r_}
+check("Gaussian centre: ebar = (1-nu)F/(4 pi r d E)(1 - 2A r/B^2), e_ss - e_pp = (1+nu)F/(2 pi r d E)(1 + 2A r/B^2)",
+      is_zero(ebar.subs(cen) - (1 - nu) * F_ / (4 * sp.pi * r_ * d_ * E_) * (1 - 2 * Am9 * r_ / Bw**2))
+      and is_zero((e_ss - e_pp).subs(cen) - (1 + nu) * F_ / (2 * sp.pi * r_ * d_ * E_) * (1 + 2 * Am9 * r_ / Bw**2)))
+# frame invariance: m . (Q diag Q^T) m with Q = (e_s, e_phi, n) of a surface of revolution (slope angle th)
+th9, ph9 = sp.symbols("theta_9 phi_9", real=True)
+es9 = sp.Matrix([sp.sin(th9) * sp.cos(ph9), sp.sin(th9) * sp.sin(ph9), sp.cos(th9)])
+ep9 = sp.Matrix([-sp.sin(ph9), sp.cos(ph9), 0])
+en9 = sp.Matrix([sp.cos(th9) * sp.cos(ph9), sp.cos(th9) * sp.sin(ph9), -sp.sin(th9)])
+Q9 = sp.Matrix.hstack(es9, ep9, en9)
+a_ss, a_pp, a_nn = sp.symbols("a_ss a_pp a_nn", real=True)
+ms9, mp9, mn9 = sp.symbols("m_s m_phi m_n", real=True)
+eps_cart = Q9 * sp.diag(a_ss, a_pp, a_nn) * Q9.T
+mvec = ms9 * es9 + mp9 * ep9 + mn9 * en9
+# B1 = B2 = B: e = B1 sum m_i^2 e_ii + B2 sum_{i!=j} m_i m_j e_ij = B m.eps.m
+emel_cart = sum(mvec[i] * mvec[j] * eps_cart[i, j] for i in range(3) for j in range(3))
+check("e_mel (B1 = B2) is frame invariant: m.eps.m = e_ss m_s^2 + e_pp m_phi^2 + e_nn m_n^2",
+      is_zero(sp.trigsimp(emel_cart - (a_ss * ms9**2 + a_pp * mp9**2 + a_nn * mn9**2))))
+abar = (a_ss + a_pp) / 2
+emel_loc = Bme * (a_ss * ms9**2 + a_pp * mp9**2 + a_nn * mn9**2)
+dec = -Bme * (abar - a_nn) * mn9**2 + Bme / 2 * (a_ss - a_pp) * (ms9**2 - mp9**2) + Bme * abar
+check("e_mel = -B(ebar - e_nn) m_n^2 + (B/2)(e_ss - e_pp)(m_s^2 - m_phi^2) + B ebar   (eq. mel, |m| = 1)",
+      is_zero((emel_loc - dec).subs(ms9**2, 1 - mp9**2 - mn9**2)))
+Bl = -3 * lam * E_ / (2 * (1 + nu))
+dK = Bme * (ebar - e_nn)
+check("Delta K_mel = B(1+nu)/(1-nu) ebar = -(3/4) lambda_s (sigma_s + sigma_phi)   (eq. Kmel)",
+      is_zero(dK - Bme * (1 + nu) / (1 - nu) * ebar) and is_zero(dK.subs(Bme, Bl) + sp.Rational(3, 4) * lam * (sig_s + sig_p)))
+check("sensitivity at the centre: Delta K_mel(0)/F = B(1+nu)/(4 pi r d E)(1 - 2A r/B^2)   (eq. sens)",
+      is_zero(dK.subs(cen) / F_ - Bme * (1 + nu) / (4 * sp.pi * r_ * d_ * E_) * (1 - 2 * Am9 * r_ / Bw**2)))
+# numbers quoted in the text
+num = {nu: sp.Rational(35, 100), Am9: -20, Bw: 400, r_: 75}
+amp = sp.N(((e_ss.subs(cen)) * (2 * sp.pi * 95 * d_ * E_) / F_).subs(num))
+force = float(2 * sp.pi * 95e-9 * 10e-9 * 182e9 * 1e-3)
+check(f"numbers: e_ss(0) = {amp:.3f} eps0 for A=-20, r=75, r_c=95, B=400; F(1 permille) = {force * 1e6:.2f} uN",
+      abs(amp - 1.258) < 5e-4 and abs(force - 1.086e-6) < 5e-9)
 
 
 # ------------------------------------------------------------------ figure

@@ -37,7 +37,7 @@ forms. It treats the exchange interaction, interfacial (Néel) and bulk (Bloch) 
 normal, the local magnetostatic approximation and the Zeeman energy. It then writes the result as a flat model with
 effective parameters, which is the model one uses to predict skyrmion sizes, stability and modes, and specializes
 it to surfaces of revolution $R(z)$, the cylinder, the sphere, a Gaussian bump or neck on a tube, and a gently curved
-graph $z=h(x,y)$. Every boxed formula is checked symbolically by \texttt{check.py} (sympy). The last section explains how the
+graph $z=h(x,y)$. It also treats a mechanical load: the membrane stresses and strains of a tube under an axial force and the magnetoelastic energy in the local frame, which add anisotropies of the same form as the curvature terms. Every boxed formula is checked symbolically by \texttt{check.py} (sympy). The last section explains how the
 same physics enters a Cartesian micromagnetic code, the mumax3 fork used in mag-tools, where nothing is mapped and the
 curvature terms appear by themselves.
 \end{abstract}
@@ -337,7 +337,7 @@ keeps their gradients, and (iii) non-local magnetostatics is negligible, $d\ll r
 %=====================================================================================================
 \section{Special surfaces}
 
-\subsection{Surface of revolution $\rho=R(z)$}
+\subsection{Surface of revolution $\rho=R(z)$}\label{sec:rev}
 Take $\rr=(R(z)\cos\varphi,R(z)\sin\varphi,z)$, with meridional arc length $\dd s=g\,\dd z$, $g=\sqrt{1+R'^2}$, and
 $\rho(s)=R(z(s))$. The frame $(\ee_1,\ee_2,\nn)=(\ee_\varphi,\ee_s,\nn)$ is right-handed with outward normal
 $\nn=(\cos\varphi,\sin\varphi,-R')/g$. The principal directions are the meridian and the parallel, and
@@ -382,6 +382,137 @@ is useful for arbitrary bumps and ripples, and for strain-induced deformations.
 \verified{graph surface}
 
 %=====================================================================================================
+\section{Mechanical deformation and magnetoelastic coupling}\label{sec:mel}
+
+A force applied to the ends of a tube deforms it. The deformation enters the magnetic energy in two ways: through
+the \emph{strain} of the material (magnetostriction) and through the change of the \emph{geometry} ($H$, $\Delta$, $K$
+of the deformed surface). This section derives both for a thin shell of revolution under an axial force $F$, using
+membrane theory, and writes the magnetoelastic energy in the local frame, so that it joins the flat model of
+Sec.~\ref{sec:flat}. We assume linear isotropic elasticity (Young modulus $E$, Poisson ratio $\nu$), small strains,
+and a one-way coupling: the applied strain changes the magnetization, but the magnetostrictive strain produced by the
+magnetization (of order $\lambda_s\sim10^{-5}$) is neglected against the applied one.
+
+\subsection{Membrane equilibrium of a shell of revolution}
+Use the meridian--parallel frame of Sec.~\ref{sec:rev}, with the slope angle $\theta$ of the meridian, $\tan\theta=R'$,
+$\cos\theta=1/g$. In a thin shell loaded only at its ends, bending moments are negligible away from the ends and the
+load is carried by the in-plane \emph{stress resultants} (forces per unit length) $N_s$ (along the meridian) and
+$N_\varphi$ (along the parallel). Two equilibrium conditions fix them~\cite{Timoshenko1959}:
+\begin{itemize}
+\item \emph{axial balance} of the part of the tube on one side of a cut $z=\text{const}$: the force $F$ is carried by
+$N_s$ acting on the circumference $2\pi r$ of the mid-surface, projected on the axis, $2\pi r\,N_s\cos\theta=F$;
+\item \emph{normal balance} of a surface element without normal load, $N_s\kappa_s+N_\varphi\kappa_\varphi=p_n=0$
+(Laplace's law for membranes).
+\end{itemize}
+Hence
+\begin{equation}\label{eq:membrane}
+\boxed{\;
+N_s=\frac{F}{2\pi r\cos\theta},\qquad
+N_\varphi=-N_s\,\frac{\kappa_s}{\kappa_\varphi},\qquad
+\sigma_s=\frac{N_s}{d},\quad \sigma_\varphi=\frac{N_\varphi}{d}\;}
+\end{equation}
+with $d$ the shell thickness along the normal. On a cylinder $\kappa_s=0$: the hoop stress vanishes and
+$\sigma_s=F/(2\pi rd)$. On a modulated tube the meridional stress scales as $1/r$ (a neck concentrates it), and the
+meridional curvature produces a hoop stress: compressive in a bulge under tension ($\kappa_s>0$), tensile in a neck.
+
+\subsection{Strains (plane stress)}
+The stress normal to a thin shell vanishes, $\sigma_n=0$. Hooke's law then gives the strain in the local frame
+$(\ee_s,\ee_\varphi,\nn)$, which is diagonal for an axisymmetric membrane:
+\begin{equation}\label{eq:hooke}
+\boxed{\;
+\eps_{ss}=\frac{\sigma_s-\nu\sigma_\varphi}{E},\qquad
+\eps_{\varphi\varphi}=\frac{\sigma_\varphi-\nu\sigma_s}{E},\qquad
+\eps_{nn}=-\frac{\nu(\sigma_s+\sigma_\varphi)}{E}=-\frac{2\nu}{1-\nu}\,\bar\eps,\qquad
+\bar\eps=\tfrac12(\eps_{ss}+\eps_{\varphi\varphi}) .\;}
+\end{equation}
+The reference strain $\eps_0=F/(2\pi r_cdE)$ is the axial strain of the undeformed cylinder of mid radius $r_c$;
+$F=2\pi r_cdE\,\eps_0$ converts a strain into a force (for $r_c=95$~nm, $d=10$~nm, $E=182$~GPa: $1.09~\mu$N per
+$\eps_0=10^{-3}$).
+
+\paragraph{Centre of a Gaussian bulge or neck.} At $z=0$: $\theta=0$, $\kappa_s=2A_m/B^2$, $\kappa_\varphi=1/r$, so
+$N_\varphi=-N_s\,2A_mr/B^2$ and
+\begin{equation}\label{eq:strain0}
+\boxed{\;
+\bar\eps(0)=\frac{(1-\nu)F}{4\pi rdE}\Big(1-\frac{2A_mr}{B^2}\Big),\qquad
+\eps_{ss}-\eps_{\varphi\varphi}=\frac{(1+\nu)F}{2\pi rdE}\Big(1+\frac{2A_mr}{B^2}\Big) .\;}
+\end{equation}
+At constant force the strain at the centre is amplified with respect to the cylinder by the factor
+$(r_c/r)(1-2A_mr/B^2)$ for $\bar\eps$: mainly the $1/r$ concentration of the force (for $A_m=-20$~nm, $r=75$~nm, $r_c=95$~nm:
+$\eps_{ss}(0)=1.258\,\eps_0$), corrected by the meridional curvature, which is small when $B\gg\sqrt{|A_m|r}$.
+\verified{membrane equilibrium, Hooke, centre of the Gaussian, numbers}
+
+\subsection{Displacements and the deformed geometry}
+For an axisymmetric deformation the radial displacement of the mid-surface is exact,
+$u_\rho=r\,\eps_{\varphi\varphi}$, and the axial one follows from integrating the meridional strain,
+$\dd u_z/\dd z=\big(\eps_{ss}-\sin\theta\cos\theta\,\dd u_\rho/\dd z\big)/\cos^2\theta$. The deformed profile is
+$R(z)+u_\rho$ at $z+u_z$. The curvatures change by relative amounts of order $\eps$: on a cylinder
+$\delta\kappa_\varphi/\kappa_\varphi=-u_\rho/r=-\eps_{\varphi\varphi}=\nu\eps_0$. With $u_\rho\approx-33$~pm per
+$\eps_0=10^{-3}$, far below one cell, the \emph{geometric} effect of the deformation on the curvature terms of
+\eqref{eq:flat} is of relative order $10^{-3}$ and can be neglected against magnetostriction. The useful information is
+in the strain field itself.
+
+\subsection{The magnetoelastic energy in the local frame}
+For a cubic crystal with axes along $x,y,z$, the magnetoelastic energy density is~\cite{Vanderveken2021}
+\begin{equation}
+e_{\rm mel}=B_1\sum_i m_i^2\eps_{ii}+B_2\sum_{i\neq j}m_im_j\eps_{ij},
+\end{equation}
+with the tensor (not engineering) shear strain. For a polycrystalline or amorphous film take $B_1=B_2=B$; then
+$e_{\rm mel}=B\,\mm\cdot\bm\eps\,\mm$, a scalar that does not depend on the frame, and with the isotropic
+magnetostriction $\lambda_s$,
+\begin{equation}
+B=-\frac{3\lambda_sE}{2(1+\nu)} .
+\end{equation}
+In the local frame, with the diagonal strain \eqref{eq:hooke} and $m_s^2+m_\varphi^2=1-m_n^2$,
+\begin{equation}\label{eq:mel}
+\boxed{\;
+e_{\rm mel}=B\big(\eps_{ss}m_s^2+\eps_{\varphi\varphi}m_\varphi^2+\eps_{nn}m_n^2\big)
+=-B(\bar\eps-\eps_{nn})\,m_n^2+\frac B2(\eps_{ss}-\eps_{\varphi\varphi})(m_s^2-m_\varphi^2)+B\bar\eps .\;}
+\end{equation}
+\verified{frame invariance and decomposition of $e_{\rm mel}$, \eqref{eq:Kmel}, \eqref{eq:sens}}
+
+\noindent The strain therefore adds to the flat model two anisotropies of the same form as the curvature terms:
+\begin{itemize}
+\item an \textbf{anisotropy along the normal}, which shifts the effective anisotropy of \eqref{eq:flat},
+\begin{equation}\label{eq:Kmel}
+\boxed{\;
+K_c\;\to\;K_c+\Delta K_{\rm mel},\qquad
+\Delta K_{\rm mel}=B(\bar\eps-\eps_{nn})=B\,\frac{1+\nu}{1-\nu}\,\bar\eps=-\frac34\lambda_s(\sigma_s+\sigma_\varphi) ;\;}
+\end{equation}
+\item an \textbf{in-plane anisotropy} between the meridian and the parallel, which adds to the curvature term
+$2AH\Delta(m_2^2-m_1^2)$ (in Sec.~\ref{sec:rev}, $\ee_1=\ee_\varphi$, $\ee_2=\ee_s$):
+\begin{equation}\label{eq:Kpar}
+\boxed{\;
+2AH\Delta\;\to\;2AH\Delta+\frac B2(\eps_{ss}-\eps_{\varphi\varphi}) .\;}
+\end{equation}
+\end{itemize}
+For $B>0$ (Co-based films have $\lambda_s<0$), tension ($\bar\eps>0$) increases $K_c$: the skyrmion shrinks and its
+breathing frequency rises; compression does the opposite. Both terms are linear in the strain, so the shift of every
+mode is \emph{odd} in $F$ at first order, and the in-plane term deforms the skyrmion (it couples the azimuthal harmonics
+$\mu\leftrightarrow\mu\pm2$, like $\Delta$). With $B\simeq0.8$~MJ/m$^3$ (the effective multilayer of the project),
+on a cylinder ($\bar\eps=\tfrac12(1-\nu)\eps_0$) $\Delta K_{\rm mel}=\tfrac12B(1+\nu)\eps_0\simeq0.56$~kJ/m$^3$ per
+$\eps_0=10^{-3}$, a sizeable fraction of the curvature anisotropy $A/R^2=1.5$~kJ/m$^3$ ($A=15$~pJ/m, $R=100$~nm): a
+per-mille strain competes with the curvature.
+
+\paragraph{Sensor sensitivity.} Combining \eqref{eq:strain0} and \eqref{eq:Kmel}, the anisotropy shift at the centre of
+a modulation, per unit force, is
+\begin{equation}\label{eq:sens}
+\boxed{\;
+\frac{\Delta K_{\rm mel}(0)}{F}=\frac{B(1+\nu)}{4\pi rdE}\Big(1-\frac{2A_mr}{B^2}\Big),\qquad
+\frac{\partial f}{\partial F}=\frac{\partial f}{\partial K_c}\,\frac{\Delta K_{\rm mel}(0)}{F} .\;}
+\end{equation}
+The geometry enters twice: through the strain concentration ($1/r$ and the curvature factor) and through
+$\partial f/\partial K_c$, which itself depends on the curvature via $D_{\rm eff}$ and $K_c$ of \eqref{eq:Deff}. A neck
+therefore amplifies the response at fixed force. Note that $B^2$ in the curvature factor is the squared width of the
+modulation, not the magnetoelastic constant.
+
+\subsection{In the code}
+The mumax3 magnetoelastic module takes the six Cartesian components of $\bm\eps$ per cell. The local strain
+\eqref{eq:hooke} is rotated to Cartesian, $\bm\eps=\bm Q\,\mathrm{diag}(\eps_{ss},\eps_{\varphi\varphi},\eps_{nn})\,\bm Q^{\rm T}$
+with $\bm Q=(\ee_s,\ee_\varphi,\nn)$, and written as OVF files by \texttt{mmfmr.strain}; even a pure axial load gives
+nonzero Cartesian shear components on a tube. The energy density of upstream mumax3 counted the $B_2$ (shear) term
+twice; the field and the dynamics were correct. This is fixed in the fork (branch \texttt{curvilinear-fmr}, test
+\texttt{mel-energy.mx3}). Benchmark E1 checks the Kittel shift and the per-cell strain against the analytic field.
+
+%=====================================================================================================
 \section{How the code does it}\label{sec:code}
 
 The mumax3 fork in mag-tools does \emph{not} use the flat model. It simulates the shell as it is, on a Cartesian
@@ -413,6 +544,7 @@ bulk DMI & in-plane anisotropy $-2D\Delta\,m_1m_2$ & $\kappa$\\
 anisotropy along $\nn$ & nothing & --\\
 metric & $G=r-Kr^3/6$ in the area and in the connection & $\kappa^2$\\
 Zeeman & position-dependent field in the local frame & geometry\\
+magnetoelastic (strain) & $\Delta K_{\rm mel}=B(\bar\eps-\eps_{nn})$ along $\nn$, in-plane $\tfrac B2(\eps_{ss}-\eps_{\varphi\varphi})$ & $\eps$\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -427,5 +559,9 @@ curvature-stabilized skyrmions'', Phys.\ Rev.\ B \textbf{94}, 144402 (2016). doi
 \bibitem{Sheka2020} D.~D.~Sheka, O.~V.~Pylypovskyi, P.~Landeros, Y.~Gaididei, A.~K\'akay, D.~Makarov,
 ``Nonlocal chiral symmetry breaking in curvilinear magnetic shells'', Commun.\ Phys.\ \textbf{3}, 128 (2020).
 doi:10.1038/s42005-020-0387-2
+\bibitem{Timoshenko1959} S.~Timoshenko, S.~Woinowsky-Krieger, \emph{Theory of Plates and Shells}, 2nd ed.,
+McGraw-Hill (1959) (membrane theory of shells of revolution).
+\bibitem{Vanderveken2021} F.~Vanderveken \emph{et al.}, ``Finite difference magnetoelastic simulator'', Open Res.\ Europe \textbf{1}, 35 (2021).
+doi:10.12688/openreseurope.13302.1
 \end{thebibliography}
 \end{document}
