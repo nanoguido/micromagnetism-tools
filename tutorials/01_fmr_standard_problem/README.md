@@ -82,6 +82,13 @@ python -m mmfmr spectrum tutorials/01_fmr_standard_problem/input.out --m my
 
 The peak frequencies come from Lorentzian fits; the paper quotes the FFT bin (Δf = 0.05 GHz).
 
+## Part 2: dynamic susceptibility of nanopillars
+
+[`dao_nanopillars/`](dao_nanopillars) reproduces Dao *et al.*, Nanotechnology **15**, S634 (2004). It computes χ″ = Im[M(ω)/H(ω)]
+in absolute units for Co and Py pillars and Co spheroids and compares the resonances with Kittel's formula. Every point
+agrees with the paper within 0.3 GHz. It also shows why a pulse along a single axis gives a positive χ″, and how
+to Fourier-transform a pulse that starts with a jump.
+
 ## Try next
 
 * Plot `m_x` or `m_z` instead of `m_y` (`comp` in `mode_map`). Different components weight the modes differently.
