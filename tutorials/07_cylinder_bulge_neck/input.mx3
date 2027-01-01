@@ -1,0 +1,87 @@
+/*
+	Tutorial 07: a skyrmion on a cylinder, a bulge or a neck; Néel or Bloch, started from a seed.
+
+	Profile R(z) = 100 nm + A exp(-(z/400 nm)^2) (outer radius), A = -20 (neck), 0 (cylinder) or +20 nm (bulge):
+	choose it with `profile` below. Window z in [-64, 64] nm (open ends), 10 nm shell, full dipolar interaction.
+	Material: the Pt/Co/Ta multilayer of tutorials 02, 03 and 06 (Néel, interfacial DMI along the normal), or its Bloch
+	twin (same Ms, A, Ku; bulk DMI with D0 = 1.1 mJ/m2 per Co, which gives the same flat-film radius, 12.6 nm against
+	12.4 nm): choose it with `bloch`.
+	Cells: 1 x 1 x 2 nm for Néel (the mesh of the production runs of the README; the profile varies slowly along z)
+	and 1 x 1 x 1 nm for Bloch: from a seed, the smaller Bloch skyrmion collapses with 2 nm cells along z (it
+	survives at 2 nm only when started from a relaxed state, as in the production runs). Each case takes a few
+	hours on an RTX 2080 Ti. Do not use 2 nm cells in x and y either (see "Cheaper meshes" in the README).
+
+	1. relaxation: 1 ns of dynamics with alpha = 0.5, then on until MaxTorque < 2e-4 (checked every 0.5 ns, at most
+	   5 ns in all), logged to relax.txt. The first 1 ns is needed: from the seed, MaxTorque can dip below 2e-4
+	   long before the skyrmion has reached its size.
+	2. ringdown: alpha = 0.01, sinc pulse along x, y and z (fc = 40 GHz, t0 = 75 ps, 2 mT), 4 ns, table every 5 ps.
+	   The skyrmion sits at phi = 0, where (n, phi, s) ~ (x, y, z): m.region1 (a box around it) is tabulated.
+*/
+profile := "profiles/R100_A0_B400.txt"   // or profiles/R100_A-20_B400.txt (neck), profiles/R100_A20_B400.txt (bulge)
+bloch   := false                         // false: Néel (interfacial DMI along n); true: Bloch twin (bulk DMI)
+thk     := 10e-9
+
+cz := 2e-9
+nz := 64
+if bloch {
+	cz = 1e-9
+	nz = 128
+}
+SetGridSize(256, 256, nz)                // 256 x 256 x 128 nm: room for the bulge (R = 120 nm)
+SetCellSize(1e-9, 1e-9, cz)
+EdgeSmooth = 2
+SetGeom(ext_ProfileTube(profile, thk))
+EnableDemag = true
+
+f     := 0.9 / 7.9
+Ms0   := 6e5
+mu0Hk := 0.5
+Ku0   := Ms0 * (mu0Hk + mu0*f*Ms0) / 2
+A0    := (5.3e-3/4) * (5.3e-3/4) / (mu0Hk*Ms0/2)
+Msat  = f * Ms0
+Aex   = f * A0
+Ku1   = f * Ku0
+ext_NormalFromProfile(profile)
+ext_AnisUAlongNormal = true
+rsk := 20e-9                             // seed radius: Néel tube skyrmions have r ~ 19-25 nm
+if bloch {
+	Dbulk = f * 1.1e-3                   // bulk DMI needs no normal
+	rsk = 12e-9                          // Bloch tube skyrmions have r ~ 10-11 nm
+} else {
+	Dind = f * 1.3e-3
+	ext_DindAlongNormal = true
+}
+SaveAs(ext_normal, "normal")
+
+m = ext_NormalConfig()
+m.SetInShape(Circle(rsk).RotY(pi/2).Intersect(XRange(0, inf)), Uniform(-1, 0, 0))
+mn := Dot(m, ext_normal)
+DefRegion(1, XRange(0, inf).Intersect(YRange(-40e-9, 40e-9)).Intersect(ZRange(-40e-9, 40e-9)))
+TableAdd(E_total)
+TableAdd(MaxTorque)
+TableAdd(m.Region(1))
+
+alpha = 0.5
+run(1e-9)
+Fprintln("relax.txt", t, MaxTorque.Get(), E_total.Get())
+tend := 1e-9
+for i := 0; i < 8; i++ {
+	tend = tend + 0.5e-9
+	if MaxTorque.Get() > 2e-4 {
+		RunWhile(MaxTorque > 2e-4 && t < tend)
+	}
+	Fprintln("relax.txt", t, MaxTorque.Get(), E_total.Get())
+}
+SaveAs(m, "m_relaxed")
+SaveAs(mn, "mn_relaxed")
+
+alpha = 0.01
+t = 0
+fc := 40e9
+t0 := 75e-12
+b  := 2e-3
+B_ext = vector(b*sinc(2*pi*fc*(t-t0)), b*sinc(2*pi*fc*(t-t0)), b*sinc(2*pi*fc*(t-t0)))
+MaxDt = 5e-13
+TableAutoSave(5e-12)
+run(4e-9)
+SaveAs(mn, "mn_end")

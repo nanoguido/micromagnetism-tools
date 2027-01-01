@@ -18,8 +18,8 @@ square film to the modes of a skyrmion on a deformed nanotube.
 | [03](03_mode_maps) | Mode maps around a skyrmion | amplitude and phase of each mode in every cell, localization, azimuthal number n (breathing n = 0, gyration n = ±1) | localization spectrum, n-spectrum, mode maps | yes, ~40 min |
 | [04](04_curved_to_flat) | From a curved shell to a flat film | the theory: curvature-induced DMI and anisotropy for any surface (LaTeX + PDF), checked with sympy | curvatures of a bulge and a neck | no |
 | [05](05_curvilinear_anisotropy_dmi) | Anisotropy and DMI along the surface normal | curvature in mumax3: `hello_normal.mx3` (seconds), the three ways to give a normal, skyrmions on cylinders vs the flat model of 04, the staircase test | unrolled skyrmions, size vs curvature | yes, seconds to ~40 min |
-| 06 | Skyrmion modes on a nanotube | 02 + 03 on a curved film: local frame, unrolled mode maps | *in preparation* | |
-| 07 | Comparing spectra | cylinder, bulge and neck; Néel and Bloch: which modes shift and with which parity | *in preparation* | |
+| [06](06_tube_skyrmion_modes) | Skyrmion modes on a nanotube | 02 + 03 on a curved film: local frame, unrolled mode maps, azimuthal number on the tube, ParaView rendering | spectra, localization, n-spectrum, unrolled mode maps | yes, ~20 min (2 nm cells) |
+| [07](07_cylinder_bulge_neck) | Comparing spectra | cylinder, bulge and neck; Néel and Bloch: which modes shift and with which parity; why cheap meshes fail | spectra, shifts, odd/even parts | production mesh, hours per case (figures from production runs) |
 | [08](08_paraview_export) | Exporting mode maps to ParaView | `mmfmr vtk`: amplitude and phase of every component (Cartesian and local n, s, φ) as VTK files, frequency series and one-period animations; `render.py` for pvpython | amplitude and phase of the breathing and gyration modes in ParaView | no (uses the run of 03), seconds |
 
 All commands are given from the repository root; the analysis needs `PYTHONPATH=tools` (the `check.py` scripts add it

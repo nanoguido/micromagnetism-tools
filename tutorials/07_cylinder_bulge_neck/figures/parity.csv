@@ -1,0 +1,6 @@
+material,mode,f_A-20_GHz,f_A0_GHz,f_A+20_GHz,odd_GHz,even_GHz
+neel,breathing,1.663,2.151,2.453,0.395,-0.093
+neel,second,3.250,4.768,6.213,1.482,-0.036
+neel,in-plane,8.133,9.326,10.039,0.953,-0.240
+bloch,breathing,3.201,3.057,3.127,-0.037,0.107
+bloch,in-plane,10.843,10.870,11.094,0.126,0.098
