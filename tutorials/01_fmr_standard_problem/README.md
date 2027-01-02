@@ -1,18 +1,39 @@
 # 01 · The FMR standard problem
 
-**Goal:** get a ferromagnetic resonance spectrum and the spatial profile of every resonance in one run, with no
-snapshot series, no `.npy` files and no VTK conversion.
+> **Physics you need:** [1 · Magnetization, energy and the LLG equation](../theory/1_magnetization_energy_llg.md)
+> and [2 · FMR, Fourier transforms and the susceptibility](../theory/2_fmr_fourier_susceptibility.md).
+>
+> **You will learn:** what a ferromagnetic-resonance spectrum is, how to get it from one simulation, and how to see
+> *where* in the sample each resonance lives (its mode profile).
+>
+> **Reference:** A. Baker *et al.*, *Proposal of a micromagnetic standard problem for ferromagnetic resonance
+> simulations*, J. Magn. Magn. Mater. **421**, 428 (2017), [arXiv:1603.05419](https://arxiv.org/abs/1603.05419).
+>
+> **Cost:** one run of ~6 min on a GPU.
 
-**Physics.** A thin permalloy square sits in a static field. When the field direction changes suddenly, the
-magnetization rings down around its new equilibrium. The ringdown has the frequencies of the eigenmodes of the
-square. In this geometry there are two strong modes:
+## The physical system
+
+A thin square of permalloy, 120 × 120 × 10 nm³ ($`M_s`$ = 800 kA/m, $`A`$ = 13 pJ/m), sits in a static field of
+80 kA/m that points roughly along the diagonal of the square. The magnetization lies in the plane, almost along the
+field.
+
+A magnet of finite size has a discrete set of **eigenmodes** (chapter 1.5): ways of oscillating, each with its own
+frequency and its own spatial pattern. In an infinite film all the magnetization would precess together at one
+frequency. In a small square the field inside the magnet is not uniform: near the edges perpendicular to the
+magnetization, the magnetic "charges" weaken the internal field, so the magnetization there precesses at a different
+frequency from the centre. Two modes dominate:
 * the **bulk mode** at 8.25 GHz, which fills the square along a diagonal;
-* the **edge mode** at 11.25 GHz, which lives in the two corners and oscillates in antiphase with the centre.
+* the **edge mode** at 11.25 GHz, which lives in two corners and oscillates in antiphase with the centre.
 
-**Publication:** A. Baker *et al.*, *Proposal of a micromagnetic standard problem for
-ferromagnetic resonance simulations*, J. Magn. Magn. Mater. **421**, 428 (2017), [arXiv:1603.05419](https://arxiv.org/abs/1603.05419).
-The geometry is 120 × 120 × 10 nm³ with Ms = 800 kA/m and A = 13 pJ/m. The field is 80 kA/m along (1, 0.715, 0),
-then along (1, 0.7, 0). The damping is α = 0.008 and the ringdown lasts 20 ns.
+## The numerical experiment
+
+1. **Relaxation:** let the magnetization settle in the field of 80 kA/m along (1, 0.715, 0), with a large damping.
+2. **Kick:** turn the field suddenly to (1, 0.7, 0). The equilibrium moves a little and the magnetization starts to
+   precess around the new one, like a pendulum released from a slightly displaced position.
+3. **Ringdown:** record the average magnetization every 5 ps for 20 ns with the real damping of permalloy
+   ($`\alpha`$ = 0.008). The recorded signal is a sum of damped oscillations, one per eigenmode.
+4. **Fourier transform:** the spectrum of the ringdown has one peak per mode (chapter 2.4). Computing the same
+   transform in every cell gives the **mode maps**: where each mode lives.
 
 ## The old way and the new way
 
@@ -82,20 +103,13 @@ python -m mmfmr spectrum tutorials/01_fmr_standard_problem/input.out --m my
 
 The peak frequencies come from Lorentzian fits; the paper quotes the FFT bin (Δf = 0.05 GHz).
 
-## Part 2: dynamic susceptibility of nanopillars
-
-[`dao_nanopillars/`](dao_nanopillars) reproduces Dao *et al.*, Nanotechnology **15**, S634 (2004). It computes χ″ = Im[M(ω)/H(ω)]
-in absolute units for Co and Py pillars and Co spheroids and compares the resonances with Kittel's formula. Every point
-agrees with the paper within 0.3 GHz. It also shows why a pulse along a single axis gives a positive χ″, and how
-to Fourier-transform a pulse that starts with a jump.
-
 ## Try next
 
 * Plot `m_x` or `m_z` instead of `m_y` (`comp` in `mode_map`). Different components weight the modes differently.
 * Halve the ringdown (`run(10e-9)`). The lines broaden, because Δf = 0.1 GHz.
 * Change `ext_ModeMaps(m, 0.5e9, 20e9, 0.05e9)` to `ext_ModeMaps(m, 8e9, 12e9, 0.01e9)` for a fine grid around
   the two modes.
-* Replace the field step by a sinc pulse. Tutorial 02 does this for a skyrmion.
+* Replace the field step by a sinc pulse. Tutorial 03 does this for a skyrmion.
 
 ## Expected figures
 

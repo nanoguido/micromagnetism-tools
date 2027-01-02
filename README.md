@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="tutorials/README.md"><img src="https://img.shields.io/badge/tutorials-7-2F6FDC" alt="tutorials"></a>
+  <a href="tutorials/README.md"><img src="https://img.shields.io/badge/tutorials-10-2F6FDC" alt="tutorials"></a>
   <a href="benchmarks/README.md"><img src="https://img.shields.io/badge/benchmarks-10%20PASS-2CA25F" alt="benchmarks"></a>
   <a href="https://github.com/nanoguido/3"><img src="https://img.shields.io/badge/mumax3-fork-22B5D8" alt="mumax3 fork"></a>
   <img src="https://img.shields.io/badge/python-%E2%89%A53.9-2A3A58" alt="Python 3.9+">
@@ -27,14 +27,14 @@ during the run, spin-wave dispersion, and reproducible runs on a SLURM cluster. 
 
 <table>
   <tr>
-    <td align="center" width="33%"><a href="tutorials/05_curvilinear_anisotropy_dmi"><img src="tutorials/05_curvilinear_anisotropy_dmi/figures/skyrmions.png"></a><br><b>Skyrmions on curved shells</b></td>
-    <td align="center" width="33%"><a href="tutorials/03_mode_maps"><img src="tutorials/03_mode_maps/figures/maps.png"></a><br><b>Mode maps: amplitude and phase</b></td>
+    <td align="center" width="33%"><a href="tutorials/06_curvilinear_anisotropy_dmi"><img src="tutorials/06_curvilinear_anisotropy_dmi/figures/skyrmions.png"></a><br><b>Skyrmions on curved shells</b></td>
+    <td align="center" width="33%"><a href="tutorials/04_mode_maps"><img src="tutorials/04_mode_maps/figures/maps.png"></a><br><b>Mode maps: amplitude and phase</b></td>
     <td align="center" width="33%"><a href="benchmarks/A2_thin_film_dispersion"><img src="benchmarks/A2_thin_film_dispersion/figures/dispersion_A2.png"></a><br><b>Spin-wave dispersion ω(k)</b></td>
   </tr>
   <tr>
     <td align="center"><a href="benchmarks/A3_dmi_nonreciprocity"><img src="benchmarks/A3_dmi_nonreciprocity/figures/nonreciprocity_A3.png"></a><br><b>DMI nonreciprocity</b></td>
     <td align="center"><a href="benchmarks/C2_skyrmion_nanotube_current"><img src="benchmarks/C2_skyrmion_nanotube_current/figures/cylinder_velocity.png"></a><br><b>Current-driven skyrmions on tubes</b></td>
-    <td align="center"><a href="tutorials/08_paraview_export"><img src="tutorials/08_paraview_export/figures/modes_paraview.png"></a><br><b>Modes in ParaView</b></td>
+    <td align="center"><a href="tutorials/09_paraview_export"><img src="tutorials/09_paraview_export/figures/modes_paraview.png"></a><br><b>Modes in ParaView</b></td>
   </tr>
   <tr>
     <td align="center"><a href="benchmarks/B1_nanotube_asymmetric_dispersion"><img src="benchmarks/B1_nanotube_asymmetric_dispersion/figures/dispersion_fkn.png"></a><br><b>Nonreciprocal waves in nanotubes</b></td>
@@ -56,7 +56,7 @@ PYTHONPATH=tools python3 -m mmfmr vtk        <run>/input.out            # ParaVi
 ```
 
 > [!TIP]
-> New here? Start with [tutorial 01](tutorials/01_fmr_standard_problem): the FMR standard problem, spectrum and mode
+> New here? Read the [physics notes](tutorials/theory/README.md), then start with [tutorial 01](tutorials/01_fmr_standard_problem): the FMR standard problem, spectrum and mode
 > profiles from a single run, no snapshots.
 
 ## 🧭 What it does
@@ -98,13 +98,14 @@ An incremental path, from the FMR standard problem to skyrmion modes on curved n
 |---|---|
 | 🛠️ [00](tutorials/00_install) | Install the fork in one command (`install.sh`) and the tools |
 | 📡 [01](tutorials/01_fmr_standard_problem) | FMR standard problem: spectrum and mode profiles from one run, no snapshots |
-| 🌀 [02](tutorials/02_flat_skyrmion_modes) | Skyrmion modes in a flat film: sinc pulse, susceptibility, breathing and background modes |
-| 🗺️ [03](tutorials/03_mode_maps) | Mode maps around a skyrmion: amplitude, phase and azimuthal decomposition |
-| 📐 [04](tutorials/04_curved_to_flat) | From a curved shell to an equivalent flat film: full derivation (LaTeX/PDF) checked with sympy |
-| 🧲 [05](tutorials/05_curvilinear_anisotropy_dmi) | Anisotropy and DMI along the surface normal: a 5-second first example, skyrmions on cylinders, and the staircase test |
-| 🚧 06 | Skyrmion modes on a nanotube *(in preparation)* |
-| 🚧 07 | Comparing spectra: cylinder, bulge and neck; Néel and Bloch *(in preparation)* |
-| 🎨 [08](tutorials/08_paraview_export) | Exporting mode maps to ParaView: amplitude and phase per component, frequency series and animations |
+| 📶 [02](tutorials/02_nanopillar_susceptibility) | Dynamic susceptibility of nanopillars (Dao et al. 2004): absolute χ″, end and central modes, Kittel's formula |
+| 🌀 [03](tutorials/03_flat_skyrmion_modes) | Skyrmion modes in a flat film: sinc pulse, susceptibility, breathing and background modes |
+| 🗺️ [04](tutorials/04_mode_maps) | Mode maps around a skyrmion: amplitude, phase and azimuthal decomposition |
+| 📐 [05](tutorials/05_curved_to_flat) | From a curved shell to an equivalent flat film: full derivation (LaTeX/PDF) checked with sympy |
+| 🧲 [06](tutorials/06_curvilinear_anisotropy_dmi) | Anisotropy and DMI along the surface normal: a 5-second first example, skyrmions on cylinders, and the staircase test |
+| 🧪 [07](tutorials/07_tube_skyrmion_modes) | Skyrmion modes on a nanotube: local frame, unrolled mode maps, azimuthal number on the tube |
+| ⚖️ [08](tutorials/08_cylinder_bulge_neck) | Comparing spectra: cylinder, bulge and neck; Néel and Bloch; parity of the shifts |
+| 🎨 [09](tutorials/09_paraview_export) | Exporting mode maps to ParaView: amplitude and phase per component, frequency series and animations |
 
 ## 🧩 Fork extensions
 

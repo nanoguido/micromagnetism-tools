@@ -28,7 +28,7 @@ only be approximated by steps. The fork gives every cell its own axis instead.
 
 You need an NVIDIA GPU with its driver, the CUDA toolkit (≤ 12.9), Go 1.22 and gcc. The CUDA kernels are shipped
 precompiled (PTX) in the repository, so `nvcc` is only needed if you change a `.cu` file. For the analysis you need
-Python ≥ 3.9 with numpy, scipy and matplotlib; tutorial 04 also needs sympy.
+Python ≥ 3.9 with numpy, scipy and matplotlib; tutorial 05 also needs sympy.
 
 ## Install in one command
 
@@ -36,7 +36,7 @@ Python ≥ 3.9 with numpy, scipy and matplotlib; tutorial 04 also needs sympy.
 curl -O https://raw.githubusercontent.com/nanoguido/micromagnetism-tools/main/tutorials/00_install/install.sh
 bash install.sh                      # clones, builds and tests; about 30 s plus the tests
 export PATH="$PWD/mumax3-curvilinear/bin:$PATH"
-mumax3 hello_normal.mx3              # tutorials/05_curvilinear_anisotropy_dmi: runs in a few seconds
+mumax3 hello_normal.mx3              # tutorials/06_curvilinear_anisotropy_dmi: runs in a few seconds
 ```
 
 `install.sh` finds CUDA by itself (or takes `CUDA_HOME=...`), clones the branch `curvilinear-fmr`, builds `mumax3`
@@ -111,8 +111,8 @@ See the main README for details. Adapt the partition and paths to your cluster.
 ## Next
 
 * Tutorial 01: FMR spectrum and mode profiles in one run (the Baker standard problem).
-* Tutorials 02 and 03: the modes of a skyrmion in a flat film, and their maps.
-* Tutorial 04: the theory, from a curved film to an equivalent flat one.
-* Tutorial 05: anisotropy and DMI along the normal on tubes and tilted films.
-* Tutorials 06–07: skyrmion modes on nanotubes and comparing spectra (in preparation).
-* Tutorial 08: exporting the mode maps (amplitude and phase) to ParaView.
+* Tutorials 03 and 04: the modes of a skyrmion in a flat film, and their maps.
+* Tutorial 05: the theory, from a curved film to an equivalent flat one.
+* Tutorial 06: anisotropy and DMI along the normal on tubes and tilted films.
+* Tutorials 07–08: skyrmion modes on nanotubes and comparing spectra (in preparation).
+* Tutorial 09: exporting the mode maps (amplitude and phase) to ParaView.

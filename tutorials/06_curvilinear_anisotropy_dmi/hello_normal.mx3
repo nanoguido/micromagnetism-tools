@@ -1,0 +1,36 @@
+/*
+	Tutorial 06, first contact: anisotropy normal to a curved surface, with no extra files.
+
+	A tube whose easy axis is the local normal (radial here). Two checks, both exact:
+	  * m along the normal everywhere          -> E_anis = -Ku1 V (every cell on its easy axis)
+	  * m along x                              -> E_anis = -Ku1 V <cos²φ> = half of the above
+	Then m relaxes from x: each cell falls onto its easy axis, +n or -n (the axis is uniaxial),
+	so the tube splits into domains with |m·n| ≈ 1.
+	Runs in a few seconds:  mumax3 hello_normal.mx3
+*/
+SetGridSize(64, 64, 32)
+SetCellSize(2e-9, 2e-9, 2e-9)
+
+// a tube: outer radius 60 nm, inner radius 50 nm, length 64 nm
+SetGeom(Cylinder(120e-9, inf).Sub(Cylinder(100e-9, inf)))
+
+Msat  = 800e3
+Aex   = 13e-12
+Ku1   = 5e5
+alpha = 1
+
+ext_NormalFromGeom(4e-9)      // 1. normal of every cell, from the shape itself
+ext_AnisUAlongNormal = true   // 2. the easy axis follows that normal
+SaveAs(ext_normal, "normal")
+
+m = ext_NormalConfig()        // m = n in every cell
+En := E_anis.Get()
+m = Uniform(1, 0, 0)
+Ex := E_anis.Get()
+print("E_anis(m = x) / E_anis(m = n) =", Ex/En, "  (exact: 0.5)")
+expect("ratio", Ex/En, 0.5, 0.01)
+
+relax()
+mn := Dot(m, ext_normal)      // m·n = +1 or -1 inside the domains, 0 in the walls
+SaveAs(m, "m_relaxed")
+SaveAs(mn, "mn")

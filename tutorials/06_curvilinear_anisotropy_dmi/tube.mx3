@@ -1,0 +1,49 @@
+/*
+	Tutorial 06: a Néel skyrmion on a cylinder, with the anisotropy axis and the interfacial
+	DMI following the local surface normal.
+
+	Material: Pt/Co/AlOx (Costilla et al., arXiv:2612.27145), 4 nm film. The dipolar interaction
+	is replaced by its local part, included in Ku1 (= K_eff). The tube is periodic along z.
+	To change the radius: use profiles/cylinder_R72.txt or _R52.txt and shrink the grid
+	(SetGridSize: 2*(R + 2 nm)/c cells in x and y; 296 for R72, 216 for R52).
+*/
+profile := "profiles/cylinder_R102.txt"   // two columns z, R (m); R is the OUTER radius (mid-surface: 100 nm)
+thk     := 4e-9                           // film thickness, measured radially inwards
+rsk     := 8e-9                           // radius of the reversed core used as a seed
+
+c := 0.5e-9                               // cells must be much smaller than the skyrmion
+SetGridSize(416, 416, 128)                // 208 x 208 x 64 nm
+SetCellSize(c, c, c)
+SetPBC(0, 0, 1)                           // periodic along the tube axis
+
+// 1. geometry: a tube with radius profile R(z)
+SetGeom(ext_ProfileTube(profile, thk))
+EnableDemag = false
+
+Msat  = 1.1e6
+Aex   = 1.6e-11
+Ku1   = 5.8e5
+Dind  = 2.8e-3
+alpha = 0.5
+
+// 2. the surface normal n(r) in every cell, from the same profile
+ext_NormalFromProfile(profile)
+
+// 3. anisotropy axis and interfacial DMI along n instead of a fixed axis
+ext_AnisUAlongNormal = true
+ext_DindAlongNormal  = true
+
+// 4. initial state: m = n everywhere, with a reversed core at phi = 0, z = 0
+m = ext_NormalConfig()
+m.SetInShape(Circle(2*rsk).RotY(pi/2).Intersect(XRange(0, inf)), Uniform(-1, 0, 0))
+
+mn := Dot(m, ext_normal)                  // m·n: +1 in the background, -1 in the core
+TableAdd(mn)
+TableAdd(MaxTorque)
+SaveAs(ext_normal, "normal")
+
+relax()
+TableSave()
+SaveAs(m, "m_relaxed")
+SaveAs(mn, "mn_relaxed")
+print("relaxed: E_total:", E_total.Get())

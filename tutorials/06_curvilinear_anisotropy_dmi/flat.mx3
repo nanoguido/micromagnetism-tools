@@ -1,0 +1,26 @@
+/*
+	Tutorial 06: reference skyrmion in a flat film of the same material and cell size.
+	Here the normal is z everywhere, so the standard Ku1/anisU and Dind are enough.
+*/
+c := 0.5e-9
+SetGridSize(200, 200, 8)                 // 100 x 100 x 4 nm
+SetCellSize(c, c, c)
+EnableDemag = false
+
+Msat  = 1.1e6
+Aex   = 1.6e-11
+Ku1   = 5.8e5
+anisU = vector(0, 0, 1)
+Dind  = 2.8e-3
+alpha = 0.5
+
+m = Uniform(0, 0, 1)
+m.SetInShape(Circle(16e-9), Uniform(0, 0, -1))
+
+mz := m.Comp(2)
+TableAdd(MaxTorque)
+relax()
+TableSave()
+SaveAs(m, "m_relaxed")
+SaveAs(mz, "mn_relaxed")                 // here m·n = m_z
+print("relaxed: E_total:", E_total.Get())

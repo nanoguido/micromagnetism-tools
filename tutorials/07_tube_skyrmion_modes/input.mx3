@@ -1,0 +1,78 @@
+/*
+	Tutorial 07: the modes of a skyrmion on a nanotube.
+
+	Material: the Pt/Co/Ta multilayer of tutorials 03 and 04 (Woo et al., Nat. Mater. 15, 501 (2016)) as an
+	effective medium, now wrapped into a cylinder: outer radius 100 nm, 10 nm shell (mid-surface radius 95 nm),
+	window z in [-64, 64] nm (open ends), full dipolar interaction, zero field. The anisotropy axis and the
+	interfacial DMI follow the local normal (tutorial 06).
+	Cells are 2 nm (twice the production mesh, see tutorial 08): the run takes well under an hour on an RTX 2080 Ti.
+
+	1. relaxation: dynamics with alpha = 0.5 until MaxTorque < 2e-4 (checked every 0.5 ns, at most 5 ns).
+	2. ringdown: alpha = 0.01, a sinc pulse along x, y and z (fc = 40 GHz, t0 = 75 ps, 2 mT), 4 ns, table every 5 ps,
+	   and mode maps (ext_ModeMaps) from 0.5 to 11 GHz every 0.25 GHz (86 OVF files, ~0.8 GB).
+	The skyrmion sits at phi = 0 (x > 0), where the local frame (n, phi, s) is (x, y, z): region 1 is a box around it,
+	and its average magnetization m.region1 is tabulated.
+*/
+profile := "cylinder_R100.txt"     // z, R (m); R is the OUTER radius
+thk     := 10e-9                   // shell thickness, measured radially inwards
+rsk     := 20e-9                   // radius of the reversed seed (the relaxed skyrmion has r ~ 20 nm)
+
+c := 2e-9
+SetGridSize(108, 108, 64)          // 216 x 216 x 128 nm
+SetCellSize(c, c, c)
+EdgeSmooth = 2                     // smooth the staircase of the curved shell for the demag field
+SetGeom(ext_ProfileTube(profile, thk))
+EnableDemag = true
+
+f     := 0.9 / 7.9                 // magnetic fraction of the multilayer
+Ms0   := 6e5
+mu0Hk := 0.5
+Ku0   := Ms0 * (mu0Hk + mu0*f*Ms0) / 2
+A0    := (5.3e-3/4) * (5.3e-3/4) / (mu0Hk*Ms0/2)
+D0    := 1.3e-3
+Msat  = f * Ms0
+Aex   = f * A0
+Ku1   = f * Ku0
+Dind  = f * D0
+
+ext_NormalFromProfile(profile)     // analytic normal of the surface of revolution, in every cell
+ext_AnisUAlongNormal = true        // easy axis = n
+ext_DindAlongNormal  = true        // interfacial DMI with respect to n
+SaveAs(ext_normal, "normal")       // needed by mmfmr modes / vtk for the local frame
+
+// 1. relaxation from a reversed disk at phi = 0, z = 0
+m = ext_NormalConfig()
+m.SetInShape(Circle(rsk).RotY(pi/2).Intersect(XRange(0, inf)), Uniform(-1, 0, 0))
+mn := Dot(m, ext_normal)           // m·n: +1 in the background, -1 in the core
+DefRegion(1, XRange(0, inf).Intersect(YRange(-40e-9, 40e-9)).Intersect(ZRange(-40e-9, 40e-9)))
+TableAdd(E_total)
+TableAdd(MaxTorque)
+TableAdd(m.Region(1))
+
+// the table is only written during the ringdown (one time axis for the FFT); the relaxation goes to relax.txt
+alpha = 0.5
+tend := 0.0
+for i := 0; i < 10; i++ {
+	tend = tend + 0.5e-9
+	if MaxTorque.Get() > 2e-4 {
+		RunWhile(MaxTorque > 2e-4 && t < tend)
+	}
+	Fprintln("relax.txt", t, MaxTorque.Get(), E_total.Get())
+}
+SaveAs(m, "m_relaxed")
+SaveAs(mn, "mn_relaxed")
+print("relaxed: t =", t, " MaxTorque =", MaxTorque.Get(), " E_total =", E_total.Get())
+
+// 2. ringdown with a sinc pulse along x, y and z, and mode maps
+alpha = 0.01
+t = 0
+fc := 40e9
+t0 := 75e-12
+b  := 2e-3
+B_ext = vector(b*sinc(2*pi*fc*(t-t0)), b*sinc(2*pi*fc*(t-t0)), b*sinc(2*pi*fc*(t-t0)))
+ext_ModeMaps(m, 0.5e9, 11e9, 0.25e9)
+MaxDt = 5e-13
+TableAutoSave(5e-12)
+run(4e-9)
+ext_SaveModeMaps()                 // modemap_f<f>GHz_re.ovf and _im.ovf
+SaveAs(mn, "mn_end")

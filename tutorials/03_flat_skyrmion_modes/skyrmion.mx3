@@ -1,0 +1,45 @@
+/*
+	Tutorial 03: the modes of a Néel skyrmion in a flat film.
+
+	Material: Pt/Co/Ta multilayer [Pt(3)/Co(0.9)/Ta(4)]x15 (Woo et al., Nat. Mater. 15, 501 (2016)) as an effective
+	medium: every parameter is scaled by the magnetic fraction f = 0.9/7.9, and the film is 10 nm thick with the full
+	dipolar interaction. Zero field. The skyrmion is relaxed, then a short sinc pulse along x and z excites every mode
+	below 40 GHz and the magnetization rings down for 8 ns.
+	Runs in about 35 minutes on an RTX 2080 Ti.
+*/
+f     := 0.9 / 7.9          // magnetic fraction of the multilayer
+Ms0   := 6e5                // Co: Ms (A/m)
+mu0Hk := 0.5                // effective anisotropy field of the multilayer (T)
+Ku0   := Ms0 * (mu0Hk + mu0*f*Ms0) / 2
+A0    := (5.3e-3/4) * (5.3e-3/4) / (mu0Hk*Ms0/2)
+D0    := 1.3e-3             // interfacial DMI (J/m²)
+Msat  = f * Ms0
+Aex   = f * A0
+Ku1   = f * Ku0
+Dind  = f * D0
+anisU = vector(0, 0, 1)
+
+SetGridSize(256, 256, 10)   // 512 x 512 x 10 nm
+SetCellSize(2e-9, 2e-9, 1e-9)
+SetPBC(2, 2, 0)             // periodic in the plane: an infinite film with a lattice of distant skyrmions
+EnableDemag = true
+
+// 1. relax a skyrmion: a reversed disk relaxes to the equilibrium profile
+alpha = 0.02
+m = Uniform(0, 0, 1)
+m.SetInShape(Circle(24e-9), Uniform(0, 0, -1))
+relax()
+SaveAs(m, "m_relaxed")
+print("relaxed: <mz> =", m.Average()[2])
+
+// 2. sinc pulse: flat spectrum up to fc = 40 GHz, 2 mT, centred at t0
+t  = 0
+fc := 40e9
+t0 := 75e-12
+b  := 2e-3
+B_ext = vector(b*sinc(2*pi*fc*(t-t0)), 0, b*sinc(2*pi*fc*(t-t0)))
+
+// 3. ringdown: <m>(t) every 5 ps, 8 ns -> resolution 0.125 GHz
+MaxDt = 5e-13
+TableAutoSave(5e-12)
+run(8e-9)
