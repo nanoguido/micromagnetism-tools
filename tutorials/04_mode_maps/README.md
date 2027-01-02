@@ -1,4 +1,12 @@
-# 03 · Mode maps around a skyrmion
+# 04 · Mode maps around a skyrmion
+
+> **Physics you need:** [2.6 · Mode maps](../theory/2_fmr_fourier_susceptibility.md#26-susceptibility-power-spectrum-and-mode-maps) and [3.4 · The modes of a skyrmion](../theory/3_skyrmions_and_modes.md#34-the-modes-of-a-skyrmion).
+>
+> **You will learn:** to see *where* each mode lives and *how* it moves: amplitude and phase in every cell, the azimuthal number n, and whether a mode is localized on the skyrmion.
+>
+> **Reference:** M. Mochizuki, Phys. Rev. Lett. **108**, 017601 (2012).
+>
+> **Cost:** one run of ~40 min on a GPU.
 
 **Goal:** see *where* each mode of tutorial 03 lives and *how* it moves: its amplitude and phase in every cell, its
 azimuthal number n, and whether it is localized on the skyrmion or spread over the film.
@@ -10,19 +18,35 @@ and a few seconds of analysis.
 
 ## Physics
 
-The modes of a skyrmion are classified by how the deviation δm_z turns around its centre,
-δm_z(r, θ, t) ∝ cos(ωt − nθ):
+The modes of a skyrmion are classified by how the deviation $`\delta m_z`$ turns around its centre
+(chapter 3.4):
 
-* n = 0, **breathing**: the whole wall moves in and out together; the phase is the same all around.
-* n = ±1, **gyration**: the deformation turns around the skyrmion; the phase winds once around the centre. For an
+```math
+\delta m_z(r, \theta, t) \propto \cos(\omega t - n\theta) .
+```
+
+
+* $`n = 0`$, **breathing**: the whole wall moves in and out together; the phase is the same all around.
+* $`n = \pm 1`$, **gyration**: the deformation turns around the skyrmion; the phase winds once around the centre. For an
   isolated skyrmion in an infinite film one of the two (the gyrotropic or translational mode) is at zero frequency: it
   is just a shift of the skyrmion, which costs no energy. The other one is at high frequency, below the Kittel gap.
-* |n| ≥ 2, **elliptical, triangular... deformations**: they appear for larger skyrmions, close to their elliptic
+* $`|n| \ge 2`$, **elliptical, triangular... deformations**: they appear for larger skyrmions, close to their elliptic
   instability.
 
-**Convention.** `ext_ModeMaps` stores A(r, f) = (2/T) ∫ δm(r, t) e^{−iω(t−t₀)} dt, so a signal a·cos(ωt + φ) gives
-A = a·e^{iφ}. A pattern cos(ωt − nθ) turns counter-clockwise (seen from +z) for n > 0 and gives A ∝ e^{−inθ}, so we
-project on e^{+inθ}: c_n = ⟨A(θ) e^{inθ}⟩_θ, on rings between 0.5 and 1.5 r_sk.
+**Convention.** `ext_ModeMaps` stores
+
+```math
+A(\mathbf{r}, f) = \frac{2}{T}\int \delta\mathbf{m}(\mathbf{r}, t)\, e^{-i\omega(t - t_0)}\, dt ,
+```
+
+so a signal $`a\cos(\omega t + \phi)`$ gives $`A = a\,e^{i\phi}`$. A pattern $`\cos(\omega t - n\theta)`$ turns
+counter-clockwise (seen from $`+z`$) for $`n > 0`$ and gives $`A \propto e^{-in\theta}`$, so we project on $`e^{+in\theta}`$:
+
+```math
+c_n = \big\langle A(\theta)\, e^{in\theta} \big\rangle_\theta ,
+```
+
+averaged on rings between 0.5 and 1.5 skyrmion radii.
 
 ## Run
 
@@ -52,7 +76,7 @@ at the end. To save disk, ask only for the band you need, e.g. `ext_ModeMaps(m, 
 * **`maps.png`.** Top: the amplitude |A_z| is a ring on the skyrmion wall (white circle) for both modes. Bottom: the
   phase. For the breathing mode it is the same everywhere; for the 12.0 GHz mode it winds once, counter-clockwise, which
   is what n = +1 means.
-* **Why the 12 GHz mode is weak in χ_xx (tutorial 03).** A field in the plane couples to the n = ±1 modes only through
+* **Why the 12 GHz mode is weak in $`\chi_{xx}`$ (tutorial 03).** A field in the plane couples to the n = ±1 modes only through
   the skyrmion, which occupies a tiny part of the 512 nm film, while the Kittel mode involves every cell. The mode maps
   see it clearly because they look at each cell separately.
 
@@ -64,7 +88,7 @@ at the end. To save disk, ask only for the band you need, e.g. `ext_ModeMaps(m, 
 | gyration (CCW) | 12.0 | +1 | 1.00 | 179 |
 | Kittel (background) | 14.0 | — | — | < 1 |
 
-The frequency grid of the maps is 0.2 GHz (the step of `ext_ModeMaps`); the peaks agree with the χ″ peaks of tutorial
+The frequency grid of the maps is 0.2 GHz (the step of `ext_ModeMaps`); the peaks agree with the $`\chi''`$ peaks of tutorial
 03 (3.20 and ~12.1 GHz).
 
 ## Try next
@@ -87,6 +111,6 @@ The frequency grid of the maps is 0.2 GHz (the step of `ext_ModeMaps`); the peak
 
 ![n spectrum](figures/n_spectrum.png)
 
-**`maps.png`**: amplitude and phase of δm_z for the two skyrmion modes.
+**`maps.png`**: amplitude and phase of $`\delta m_z`$ for the two skyrmion modes.
 
 ![maps](figures/maps.png)

@@ -1,22 +1,30 @@
-# 02 · From a curved shell to an equivalent flat film
+# 05 · From a curved shell to an equivalent flat film
+
+> **Physics you need:** [4 · Magnetism on curved surfaces](../theory/4_curved_surfaces.md) (and [6 · Magnetoelasticity](../theory/6_magnetoelasticity.md) for section 7).
+>
+> **You will learn:** why a film on a curved surface behaves like a flat film with extra DMI and anisotropy, with the full derivation for any surface.
+>
+> **Reference:** Y. Gaididei, V. P. Kravchuk, D. D. Sheka, Phys. Rev. Lett. **112**, 257203 (2014); V. P. Kravchuk *et al.*, Phys. Rev. B **94**, 144402 (2016).
+>
+> **Cost:** no GPU: `check.py` runs 26 symbolic checks in ~15 s.
 
 **Goal:** understand, with the full derivation, why a thin film on a curved surface behaves like a flat film with
 extra DMI and anisotropy, and get the effective parameters for any surface.
 
 **Physics.** On a curved film the natural magnetization components are taken in a frame that follows the surface:
-two tangential components and the normal one, m_n = m·n. Written in this frame, the exchange energy produces three
+two tangential components and the normal one, $`m_n`$ = m·n. Written in this frame, the exchange energy produces three
 extra terms:
-* a **DMI** of strength 2AH, where H is the mean curvature;
-* an **anisotropic DMI** of strength 2AΔ, where Δ is the difference of the principal curvatures;
-* an **anisotropy** A(H² + Δ²).
+* a **DMI** of strength $`2AH`$, where $`H`$ is the mean curvature;
+* an **anisotropic DMI** of strength $`2A\Delta`$, where $`\Delta`$ is the difference of the principal curvatures;
+* an **anisotropy** $`A(H^2 + \Delta^2)`$.
 
-The material's own DMI adds further terms: 2DH m_n² for interfacial DMI and −2DΔ m₁m₂ for bulk DMI. At second order
+The material's own DMI adds further terms: $`2DH\,m_n^2`$ for interfacial DMI and $`-2D\Delta\,m_1 m_2`$ for bulk DMI. At second order
 the metric is also curved. Put together, these give a flat model with effective parameters:
 
 | skyrmion | effective DMI | effective anisotropy |
 |---|---|---|
-| Néel (interfacial DMI) | D + 2AH, first order | K_eff − 2DH − A(H² + Δ²) |
-| Bloch (bulk DMI) | √(D² + 4A²H²), second order | K_eff − A(H² + Δ²) |
+| Néel (interfacial DMI) | $`D + 2AH`$ (first order) | $`K_{\rm eff} - 2DH - A(H^2 + \Delta^2)`$ |
+| Bloch (bulk DMI) | $`\sqrt{D^2 + 4A^2H^2}`$ (second order) | $`K_{\rm eff} - A(H^2 + \Delta^2)`$ |
 
 This difference in order is why Néel and Bloch skyrmions respond so differently to the same deformation of a tube.
 
@@ -42,11 +50,11 @@ and draws `figures/curvatures.png`.
    * the curvatures H, Δ and K;
    * the orthonormal Darboux frame (e₁, e₂, n), with D_a e_b = ω_a ε_bc e_c − h_ab n and D_a n = h_ab e_b.
 2. **Derivative of m in the local frame**, the central formula:
-   (D_a m)_c = 𝒟_a m_c + h_ac m_n and (D_a m)_n = D_a m_n − h_ab m_b.
+   (D_a m)_c = 𝒟_a m_c + h_ac $`m_n`$ and (D_a m)_n = D_a $`m_n`$ − h_ab m_b.
    The connection ω (from the Christoffel symbols) is intrinsic; the terms with h are extrinsic and produce all of the
    curvature-induced chirality.
 3. **Thin-shell reduction**: when the reduction holds and what it drops.
-4. **Energy terms** for any surface: exchange, interfacial DMI (with the two possible conventions for m_n), bulk DMI,
+4. **Energy terms** for any surface: exchange, interfacial DMI (with the two possible conventions for $`m_n`$), bulk DMI,
    anisotropy along the normal, local magnetostatics, and the Zeeman energy (a uniform field is not uniform in the
    local frame).
 5. **The equivalent flat model**:
@@ -73,7 +81,7 @@ and draws `figures/curvatures.png`.
 * **Signs.** The normal points outwards, κ > 0 means convex seen from outside, and the frame (e₁, e₂, n) is
   right-handed. For a tube, e₁ = e_φ and e₂ = e_s (along the meridian). Changing the heavy-metal side (D → −D) is
   equivalent to H → −H, so the same bulge can enlarge or shrink a Néel skyrmion.
-* **Convention for m_n in the interfacial DMI.** If m_n = m·n is differentiated as a scalar field (the gradient of n
+* **Convention for $`m_n`$ in the interfacial DMI.** If $`m_n`$ = m·n is differentiated as a scalar field (the gradient of n
   included), the curvature term is 2DH m_n². If n is held fixed, it becomes DH m_n² + DΔ(m₂² − m₁²). `check.py` verifies
   both. The code uses the first, because its kernel computes ∇(m·n).
 * **Bloch on a sphere.** Δ = 0 on a sphere, so a Bloch film feels no first-order term from its own DMI. Its whole

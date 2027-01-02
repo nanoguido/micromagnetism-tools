@@ -1,4 +1,12 @@
-# 08 · Exporting mode maps to ParaView
+# 09 · Exporting mode maps to ParaView
+
+> **Physics you need:** [2.6 · Mode maps](../theory/2_fmr_fourier_susceptibility.md#26-susceptibility-power-spectrum-and-mode-maps).
+>
+> **You will learn:** to look at the amplitude and the phase of every mode in 3D, on a film or on a curved tube, and to animate one period.
+>
+> **Reference:** —.
+>
+> **Cost:** no GPU: seconds (uses the run of tutorial 04).
 
 **Goal:** look at the amplitude **and the phase** of every mode in 3D, cell by cell, in ParaView: on a film or on the
 whole surface of a curved nanotube, with the components in the local frame of the surface (normal n, meridional s,
@@ -11,9 +19,12 @@ hand-written VTK converter: `ext_ModeMaps` already holds the complex amplitude A
 
 ## What is exported
 
-`ext_ModeMaps` stores A = (2/T) ∫ δm e^{−iωt} dt, so every component of the magnetization moves as
+`ext_ModeMaps` stores $`A = (2/T)\int \delta\mathbf{m}\, e^{-i\omega t}\, dt`$ (chapter 2.6), so every component of the
+magnetization moves as
 
-    δm_i(r, t) = Re[A_i e^{iωt}] = |A_i| cos(ωt + φ_i).
+```math
+\delta m_i(\mathbf{r}, t) = {\rm Re}\big[A_i\, e^{i\omega t}\big] = |A_i| \cos(\omega t + \phi_i) .
+```
 
 For every frequency, `mmfmr vtk` writes these cell arrays:
 
@@ -90,7 +101,7 @@ pvpython render.py vtk figures --component n
 
 ![Amplitude and phase of the two skyrmion modes, rendered by ParaView](figures/modes_paraview.png)
 
-* **Breathing mode, 3.2 GHz:** the amplitude is a ring on the skyrmion wall, and the phase of m_z is the same all
+* **Breathing mode, 3.2 GHz:** the amplitude is a ring on the skyrmion wall, and the phase of $`m_z`$ is the same all
   around (one colour). The whole wall moves in and out together: n = 0.
 * **Gyration, 12.0 GHz:** the same ring of amplitude, but the phase winds once around the core. It decreases by 360°
   going counter-clockwise, so A ∝ e^{−iθ}: n = +1, a deformation that turns counter-clockwise. This is the

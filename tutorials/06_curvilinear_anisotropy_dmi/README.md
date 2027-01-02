@@ -1,4 +1,12 @@
-# 03 · Anisotropy and DMI along the surface normal
+# 06 · Anisotropy and DMI along the surface normal
+
+> **Physics you need:** [4 · Magnetism on curved surfaces](../theory/4_curved_surfaces.md), sections 4.4 and 4.5.
+>
+> **You will learn:** to run mumax3 on curved films whose anisotropy and DMI follow the surface normal, and to test the equivalent flat model of tutorial 05.
+>
+> **Reference:** V. P. Kravchuk *et al.*, Phys. Rev. B **94**, 144402 (2016).
+>
+> **Cost:** seconds (`hello_normal.mx3`) to ~40 min.
 
 **Goal:** run mumax3 on curved films whose anisotropy axis and interfacial DMI follow the local surface normal, and
 check the result against the flat model of tutorial 05.
@@ -14,8 +22,14 @@ ext_AnisUAlongNormal = true      // E = -Ku1 (m·n)² - Ku2 (m·n)⁴
 ext_DindAlongNormal  = true      // E = Dind [ m_n ∇·m - (m·∇) m_n ],  m_n = m·n
 ```
 
-Tutorial 05 predicts that a Néel skyrmion on a surface of mean curvature H behaves like a flat skyrmion with
-D_eff = D + 2AH and K_c = K − 2DH − A(H² + Δ²). Here we test that prediction on cylinders of three radii.
+Tutorial 05 predicts that a Néel skyrmion on a surface of mean curvature $`H`$ behaves like a flat skyrmion with
+(chapter 4.4)
+
+```math
+D_{\rm eff} = D + 2AH, \qquad K_c = K_{\rm eff} - 2DH - A(H^2 + \Delta^2) .
+```
+
+Here we test that prediction on cylinders of three radii.
 
 **Publications:** V. P. Kravchuk *et al.*, Phys. Rev. B **94**, 144402 (2016), for the curvilinear DMI. The material
 (Pt/Co/AlOx) is that of J. I. Costilla *et al.*, arXiv:2612.27145 (2026).
@@ -29,7 +43,8 @@ mumax3 hello_normal.mx3
 The tube is built from two cylinders (`Cylinder(120e-9, inf).Sub(Cylinder(100e-9, inf))`), so no profile file is
 needed. `ext_NormalFromGeom(4e-9)` computes the normal of every cell from the shape itself, and
 `ext_AnisUAlongNormal = true` makes it the easy axis. The script checks one exact number: with m = n every cell sits on
-its easy axis, with m = x̂ only cos²φ of it does, so E_anis(m = x̂)/E_anis(m = n) = ⟨cos²φ⟩ = 1/2. It prints
+its easy axis, with $`\mathbf{m} = \hat{\mathbf{x}}`$ only $`\cos^2\varphi`$ of it does, so
+$`E_{\rm anis}(\hat{\mathbf{x}})/E_{\rm anis}(\mathbf{n}) = \langle\cos^2\varphi\rangle = 1/2`$. It prints
 
 ```
 //E_anis(m = x) / E_anis(m = n) = 0.5   (exact: 0.5)
@@ -98,8 +113,8 @@ skyrmion size should therefore not depend on θ. Run `tilt.mx3` with `th := 0`, 
 
 The skyrmion grows by 30–70 % with curvature, and the flat model follows it within 2–8 %. The staircase alone spreads
 the radius by 4 %, so the R = 100 nm point is within it. The difference that remains grows with H, and it has a
-clear origin: a cylinder is curved along φ only (Δ = −H), which gives the two anisotropic terms of tutorial 05,
-2AΔ in the DMI and 2AHΔ(m₂² − m₁²) in the anisotropy. They make the skyrmion slightly elliptic (axial/azimuthal width
+clear origin: a cylinder is curved along $`\varphi`$ only ($`\Delta = -H`$ in the convention of tutorial 05), which
+gives its two anisotropic terms, $`2A\Delta`$ in the DMI and $`2AH\Delta\,(m_2^2 - m_1^2)`$ in the anisotropy. They make the skyrmion slightly elliptic (axial/azimuthal width
 1.16 at R = 50 nm, visible in `skyrmions.png`), and the radial model, which assumes a round skyrmion, leaves them out.
 The relaxations take 4–15 minutes each on an RTX 2080 Ti (22 M cells for R = 100 nm).
 

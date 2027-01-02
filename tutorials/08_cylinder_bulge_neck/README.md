@@ -1,4 +1,12 @@
-# 07 · Comparing spectra: cylinder, bulge and neck, Néel and Bloch
+# 08 · Comparing spectra: cylinder, bulge and neck, Néel and Bloch
+
+> **Physics you need:** [4.4 · The equivalent flat film](../theory/4_curved_surfaces.md#44-the-equivalent-flat-film) and [3.4 · The modes of a skyrmion](../theory/3_skyrmions_and_modes.md#34-the-modes-of-a-skyrmion).
+>
+> **You will learn:** how a bulge or a neck moves the modes of a skyrmion, and why Néel and Bloch skyrmions respond so differently (linear vs quadratic in the curvature).
+>
+> **Reference:** the equivalent flat model of tutorial 05.
+>
+> **Cost:** production mesh, hours per case; the figures come from production runs.
 
 **Goal:** see how a smooth change of the tube radius moves the modes of a skyrmion sitting on it. We compare a
 cylinder, a bulge and a neck, with a Néel skyrmion (interfacial DMI along the normal) and with a Bloch skyrmion
@@ -14,17 +22,21 @@ runs from a seed; the section "Cheaper meshes" below explains why it cannot be m
 
 ## Physics
 
-The outer radius of the tube is
+The outer radius of the tube is (chapter 4.2)
 
-    R(z) = R₀ + A exp(−z²/B²),   R₀ = 100 nm,  B = 400 nm,  A = −20 (neck), 0 (cylinder), +20 nm (bulge).
+```math
+R(z) = R_0 + A\,e^{-z^2/B^2}, \qquad R_0 = 100\ {\rm nm},\quad B = 400\ {\rm nm},
+```
+
+with $`A`$ = −20 nm (neck), 0 (cylinder) and +20 nm (bulge).
 
 The skyrmion sits at z = 0, the centre of the modulation. There the mid-surface radius is 75, 95 or 115 nm, and the
-meridional curvature R″ = −2A/B² is small: the window (±64 nm) is much shorter than B. To a first approximation,
-the skyrmion therefore sees a cylinder of a different radius. On a surface of mean curvature H, tutorial 05 gives:
-* **Néel.** The curvature adds an effective DMI and anisotropy at first order: D_eff = D + 2AH, K_c = K − 2DH − ….
+meridional curvature $`\kappa_s = 2A/B^2`$ is small: the window (±64 nm) is much shorter than B. To a first approximation,
+the skyrmion therefore sees a cylinder of a different radius. On a surface of mean curvature $`H`$, tutorial 05 gives:
+* **Néel.** The curvature adds an effective DMI and anisotropy at first order: $`D_{\rm eff} = D + 2AH`$, $`K_c = K_{\rm eff} - 2DH - \dots`$
   A neck (larger H) has a larger D_eff and a lower K_c, so the skyrmion swells and softens. A bulge does the
   opposite. The change is **odd** in the sign of A.
-* **Bloch.** The bulk DMI has no first-order curvature term. What remains is the exchange term A(H² + Δ²), and the
+* **Bloch.** The bulk DMI has no first-order curvature term. What remains is the exchange term $`A(H^2 + \Delta^2)`$, and the
   shift should be weak and closer to **even** in A. This is the parity test of the project's theory notes
   (`notes/theory_modes`).
 
@@ -45,7 +57,7 @@ The relaxed states are the project's production relaxations (1 nm cells, z ∈ [
 Each state was then:
 1. cropped to z ∈ [−64, 64] nm and averaged to 2 nm along z;
 2. re-relaxed (α = 0.5, MaxTorque < 10⁻⁴);
-3. rung down with α = 0.01 and a sinc pulse along x, y and z (f_c = 40 GHz, t₀ = 75 ps, 2 mT) for 3 ns, with the
+3. rung down with α = 0.01 and a sinc pulse along x, y and z ($`f_c`$ = 40 GHz, t₀ = 75 ps, 2 mT) for 3 ns, with the
    table every 5 ps.
 
 The template is `studies/S1_strain_sensor/tube.mx3.tmpl` at zero strain. The runs are in `~/micromagnetism/run/`
